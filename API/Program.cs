@@ -1,3 +1,4 @@
+using API.Middleware;
 using Core.Entities;
 using Infrastructure.Data;
 using Microsoft.AspNetCore.Identity;
@@ -25,6 +26,16 @@ public class Program
         builder.Services.AddControllers();
         builder.Services.AddEndpointsApiExplorer();
         builder.Services.AddSwaggerGen();
+        
+        builder.Services.AddCors(options =>
+        {
+            options.AddPolicy("AllowReactApp", options =>
+            {
+                options.AllowAnyHeader()
+                    .AllowAnyMethod()
+                    .WithOrigins(builder.Configuration["Cors:AllowReactApp"].Split(","));
+            });
+        });
 
         var app = builder.Build();
         using var scope = app.Services.CreateScope();
@@ -44,11 +55,16 @@ public class Program
             throw;
         }
 
+        app.UseMiddleware<ExceptionMiddleware>();
         app.UseSwagger();
         app.UseSwaggerUI();
+        app.UseStatusCodePagesWithReExecute("/errors/{0}");
         app.UseHttpsRedirection();
-        app.UseAuthorization();
+        app.UseStaticFiles();
+        app.UseCors("AllowReactApp");
         app.MapControllers();
+        app.UseAuthentication();
+        app.UseAuthorization();
         app.Run();
     }
 }
