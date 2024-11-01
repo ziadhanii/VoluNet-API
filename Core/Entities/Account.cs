@@ -9,5 +9,6 @@ public class Account : IdentityUser
     public string? Description { get; set; }
     public string? Address { get; set; }
     public bool HasAcceptedTerms { get; set; } = false;
+    public List<RefreshToken>? RefreshTokens { get; set; }
 
 }

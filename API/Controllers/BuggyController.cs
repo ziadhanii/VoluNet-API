@@ -1,3 +1,4 @@
+using API.DTOs;
 using API.Errors;
 using Microsoft.AspNetCore.Mvc;
 
@@ -34,12 +35,9 @@ public class BuggyController : BaseApiController
     }
 
 
-    // [HttpPost("validation-error")]
-    // public IActionResult GetValidationError([FromBody] CreateProductDto product)
-    // {
-    //     if (product == null || string.IsNullOrWhiteSpace(product.Name))
-    //         return BadRequest(new ApiResponse(422));
-    //
-    //     return Ok(new ApiResponse(200, "Product created successfully."));
-    // }
+    [HttpPost("validation-error")]
+    public IActionResult GetValidationError(RegisterVolunteerDto volunteer)
+    {
+        return Ok();
+    }
 }
