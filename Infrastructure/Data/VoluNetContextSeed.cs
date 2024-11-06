@@ -1,6 +1,10 @@
 using Core;
 using Core.Entities;
 using Microsoft.AspNetCore.Identity;
+using Newtonsoft.Json;
+using System.Text.Json;
+using System.IO;
+using JsonSerializer = System.Text.Json.JsonSerializer;
 
 namespace Infrastructure.Data;
 
@@ -10,6 +14,26 @@ public static class VoluNetContextSeed
     {
         try
         {
+            if (!context.VolunteerOpportunities.Any())
+            {
+                if (!context.VolunteerOpportunities.Any())
+                {
+                    var VolunteerOpportunityData =
+                        await File.ReadAllTextAsync("../Infrastructure/Data/DataSeed/VolunteerOpportunity.json");
+                    var VolunteerOpportunity =
+                        JsonSerializer.Deserialize<List<VolunteerOpportunity>>(VolunteerOpportunityData);
+
+                    if (VolunteerOpportunity != null && VolunteerOpportunity.Count > 0)
+                    {
+                        await context.VolunteerOpportunities.AddRangeAsync(VolunteerOpportunity);
+                        await context.SaveChangesAsync();
+                    }
+                }
+                else
+                {
+                    Console.WriteLine("VolunteerOpportunity.json file not found.");
+                }
+            }
         }
         catch (Exception ex)
         {
@@ -43,15 +67,21 @@ public static class VoluNetContextSeed
                 UserName = adminEmail,
                 Email = adminEmail,
                 FullName = "Admin User",
-                Description = "i am an admin",
+                Description = "I am the admin of the platform.",
                 PhoneNumber = "1234567890",
-                PictureImageUrl = "url",
+                PictureImageUrl = "https://example.com/admin.png",
                 HasAcceptedTerms = true
             };
+
             var result = await userManager.CreateAsync(adminUser, adminPassword);
             if (result.Succeeded)
             {
                 await userManager.AddToRoleAsync(adminUser, Roles.Admin);
+            }
+            else
+            {
+                Console.WriteLine(
+                    $"Failed to create admin user: {string.Join(", ", result.Errors.Select(e => e.Description))}");
             }
         }
     }

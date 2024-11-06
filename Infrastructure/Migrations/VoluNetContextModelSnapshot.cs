@@ -37,7 +37,54 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("CharityId");
 
-                    b.ToTable("VolunteerInCharities", (string)null);
+                    b.ToTable("VolunteerInCharities");
+                });
+
+            modelBuilder.Entity("Core.Entities.VolunteerOpportunity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CharityId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime>("EndDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Location")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Requirements")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("StartDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CharityId");
+
+                    b.ToTable("VolunteerOpportunities", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
@@ -317,6 +364,17 @@ namespace Infrastructure.Migrations
                     b.Navigation("Volunteer");
                 });
 
+            modelBuilder.Entity("Core.Entities.VolunteerOpportunity", b =>
+                {
+                    b.HasOne("Core.Entities.Charity", "Charity")
+                        .WithMany("VolunteerOpportunities")
+                        .HasForeignKey("CharityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Charity");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -376,7 +434,7 @@ namespace Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.OwnsMany("Core.Entities.Account.RefreshTokens#Core.Entities.RefreshToken", "RefreshTokens", b1 =>
+                    b.OwnsMany("Core.Models.Auth.RefreshToken", "RefreshTokens", b1 =>
                         {
                             b1.Property<string>("AccountId")
                                 .HasColumnType("nvarchar(450)");
@@ -432,6 +490,8 @@ namespace Infrastructure.Migrations
             modelBuilder.Entity("Core.Entities.Charity", b =>
                 {
                     b.Navigation("VolunteerCharities");
+
+                    b.Navigation("VolunteerOpportunities");
                 });
 
             modelBuilder.Entity("Core.Entities.Volunteer", b =>

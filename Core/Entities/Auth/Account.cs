@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using Core.Models.Auth;
+using Microsoft.AspNetCore.Identity;
 
 namespace Core.Entities;
 

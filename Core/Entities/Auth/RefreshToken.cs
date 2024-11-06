@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 
-namespace Core.Entities;
+namespace Core.Models.Auth;
 
 [Owned]
 public class RefreshToken

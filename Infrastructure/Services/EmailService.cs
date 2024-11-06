@@ -1,0 +1,111 @@
+using Core.Configurations;
+using Core.Interfaces;
+using MailKit.Net.Smtp;
+using MailKit.Security;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Options;
+using MimeKit;
+
+namespace Infrastructure.Services;
+
+public class EmailService : IEmailService
+{
+    private readonly OtpSettings _otpSettings;
+    private readonly EmailSettings _mailSettings;
+
+    public EmailService(IOptions<EmailSettings> mailSettings, IOptions<OtpSettings> otpSettings)
+    {
+        _otpSettings = otpSettings.Value;
+        _mailSettings = mailSettings.Value;
+    }
+
+    public async Task SendEmailAsync(string recipientEmail, string subject, string bodyContent,
+        IList<IFormFile>? attachments = null)
+    {
+        var emailMessage = CreateEmailMessage(recipientEmail, subject, bodyContent, attachments);
+
+        using var smtpClient = new SmtpClient();
+        try
+        {
+            await smtpClient.ConnectAsync(_mailSettings.Host, _mailSettings.Port, SecureSocketOptions.StartTls);
+            await smtpClient.AuthenticateAsync(_mailSettings.Email, _mailSettings.Password);
+            await smtpClient.SendAsync(emailMessage);
+        }
+        catch (Exception ex)
+        {
+            throw new InvalidOperationException("Failed to send email.", ex);
+        }
+        finally
+        {
+            await smtpClient.DisconnectAsync(true);
+        }
+    }
+
+    public async Task SendOtpEmailAsync(string email, string otp)
+    {
+        const string subject = "Password Reset";
+        var body = $@"
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+    <meta charset='UTF-8'>
+    <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+    <title>One-Time Password (OTP) Confirmation</title>
+</head>
+<body style='font-family: Arial, sans-serif; color: #333;'>
+    <div style='max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e0e0e0; border-radius: 8px;'>
+        <h2 style='color: #4CAF50;'>One-Time Password (OTP) Confirmation</h2>
+        <p>Dear User,</p>
+        <p>Your one-time password (OTP) is:</p>
+        <h3 style='background-color: #f4f4f4; padding: 10px; border-radius: 5px; text-align: center;'>
+            <b>{otp}</b>
+        </h3>
+        <p>This OTP is valid for the next <b>{_otpSettings.OtpValidityDurationMinutes}</b> minutes. Please use it to complete your authentication process.</p>
+        <p>If you did not request this OTP, please ignore this email or contact our support team.</p>
+        <p>Best regards,<br>VoluNet</p>
+        <hr style='border: none; border-top: 1px solid #e0e0e0;' />
+        <p style='font-size: 0.9em; color: #999;'>This is an automated message. Please do not reply.</p>
+    </div>
+</body>
+</html>
+";
+        await SendEmailAsync(email, subject, body);
+    }
+
+    private MimeMessage CreateEmailMessage(string recipientEmail, string subject, string bodyContent,
+        IList<IFormFile>? attachments)
+    {
+        var emailMessage = new MimeMessage
+        {
+            Subject = subject,
+            Body = new TextPart("html") { Text = bodyContent }
+        };
+
+        emailMessage.From.Add(new MailboxAddress(_mailSettings.DisplayName, _mailSettings.Email));
+        emailMessage.To.Add(MailboxAddress.Parse(recipientEmail));
+
+        var bodyBuilder = new BodyBuilder { HtmlBody = bodyContent };
+
+        if (attachments != null && attachments.Count > 0)
+        {
+            AttachFiles(bodyBuilder, attachments);
+        }
+
+        emailMessage.Body = bodyBuilder.ToMessageBody();
+
+        return emailMessage;
+    }
+
+    private void AttachFiles(BodyBuilder bodyBuilder, IList<IFormFile> attachments)
+    {
+        foreach (var file in attachments)
+        {
+            if (file.Length > 0)
+            {
+                using var memoryStream = new MemoryStream();
+                file.CopyTo(memoryStream);
+                bodyBuilder.Attachments.Add(file.FileName, memoryStream.ToArray(), ContentType.Parse(file.ContentType));
+            }
+        }
+    }
+}

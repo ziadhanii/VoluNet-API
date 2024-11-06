@@ -11,6 +11,7 @@ public class VoluNetContext : IdentityDbContext<IdentityUser>
     public DbSet<Volunteer> Volunteers { get; set; }
     public DbSet<Charity> Charities { get; set; }
     public DbSet<VolunteerInCharity> VolunteerInCharities { get; set; }
+    public DbSet<VolunteerOpportunity> VolunteerOpportunities { get; set; }
 
     public VoluNetContext(DbContextOptions<VoluNetContext> options)
         : base(options)

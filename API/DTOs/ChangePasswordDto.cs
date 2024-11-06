@@ -1,18 +1,31 @@
 using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
 
 namespace API.DTOs;
 
+/// <summary>
+/// Data transfer object for changing a user's password.
+/// </summary>
 public class ChangePasswordDto
 {
-    [Required] public string CurrentPassword { get; set; }
-
+    /// <summary>
+    /// Gets or sets the current password of the user.
+    /// </summary>
     [Required]
-    [RegularExpression(@"^.{6,}$", ErrorMessage = "Password must be at least 6 characters long.")]
+    [DataType(DataType.Password)]
+    public string CurrentPassword { get; set; }
+
+    /// <summary>
+    /// Gets or sets the new password that the user wants to set.
+    /// </summary>
+    [Required(ErrorMessage = "New password is required.")]
+    [DataType(DataType.Password)]
     public string NewPassword { get; set; }
 
-    [Required]
-    [NotMapped]
-    [Compare("NewPassword", ErrorMessage = "The new password and confirmation password do not match.")]
-    public string ConfirmNewPassword { get; set; }
+    /// <summary>
+    /// Gets or sets the confirmation of the new password.
+    /// </summary>
+    [Required(ErrorMessage = "Please confirm your new password.")]
+    [DataType(DataType.Password)]
+    [Compare("NewPassword", ErrorMessage = "The password and confirmation password do not match.")]
+    public string ConfirmPassword { get; set; }
 }

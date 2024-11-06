@@ -1,0 +1,222 @@
+[
+  {
+    "OpportunityId": 1,
+    "CharityId": "7691233c-42e0-44ca-9d83-7d19b0f0abbb",
+    "Title": "تعليم الأطفال",
+    "Description": "تطوع لتعليم الأطفال في المناطق الريفية القراءة والكتابة.",
+    "Location": "الجيزة",
+    "StartDate": "2024-12-01",
+    "EndDate": "2025-03-01",
+    "Requirements": "خبرة في التعليم أو مهارات التواصل مع الأطفال.",
+    "CreatedAt": "2024-11-06"
+  },
+  {
+    "OpportunityId": 2,
+    "CharityId": "7691233c-42e0-44ca-9d83-7d19b0f0abbb",
+    "Title": "رعاية الأيتام",
+    "Description": "مساعدة في رعاية الأطفال الأيتام وتقديم الدعم العاطفي لهم.",
+    "Location": "الإسكندرية",
+    "StartDate": "2024-12-15",
+    "EndDate": "2025-04-15",
+    "Requirements": "صبر ومهارات تواصل جيدة.",
+    "CreatedAt": "2024-11-06"
+  },
+  {
+    "OpportunityId": 3,
+    "CharityId": "7691233c-42e0-44ca-9d83-7d19b0f0abbb",
+    "Title": "تنظيم حملات توعية",
+    "Description": "المشاركة في حملات توعية حول النظافة الشخصية والصحة العامة.",
+    "Location": "القاهرة",
+    "StartDate": "2024-11-20",
+    "EndDate": "2025-01-20",
+    "Requirements": "خبرة في التنظيم وقيادة الفرق.",
+    "CreatedAt": "2024-11-06"
+  },
+  {
+    "OpportunityId": 4,
+    "CharityId": "7691233c-42e0-44ca-9d83-7d19b0f0abbb",
+    "Title": "توزيع المواد الغذائية",
+    "Description": "المساعدة في توزيع المواد الغذائية للأسر المحتاجة.",
+    "Location": "الفيوم",
+    "StartDate": "2024-11-25",
+    "EndDate": "2025-02-25",
+    "Requirements": "تحمل العمل البدني والرغبة في المساعدة.",
+    "CreatedAt": "2024-11-06"
+  },
+  {
+    "OpportunityId": 5,
+    "CharityId": "7691233c-42e0-44ca-9d83-7d19b0f0abbb",
+    "Title": "تنظيف الشواطئ",
+    "Description": "المساهمة في تنظيف شواطئ البحر المتوسط من النفايات.",
+    "Location": "مطروح",
+    "StartDate": "2025-01-01",
+    "EndDate": "2025-03-31",
+    "Requirements": "حب الطبيعة والعمل البيئي.",
+    "CreatedAt": "2024-11-06"
+  },
+  {
+    "OpportunityId": 6,
+    "CharityId": "7691233c-42e0-44ca-9d83-7d19b0f0abbb",
+    "Title": "محو الأمية",
+    "Description": "مساعدة الكبار على تعلم القراءة والكتابة.",
+    "Location": "بني سويف",
+    "StartDate": "2024-12-10",
+    "EndDate": "2025-06-10",
+    "Requirements": "صبر ومهارات تدريسية.",
+    "CreatedAt": "2024-11-06"
+  },
+  {
+    "OpportunityId": 7,
+    "CharityId": "7691233c-42e0-44ca-9d83-7d19b0f0abbb",
+    "Title": "رعاية الحيوانات الأليفة",
+    "Description": "المساعدة في رعاية الحيوانات في الملاجئ.",
+    "Location": "أسيوط",
+    "StartDate": "2024-11-15",
+    "EndDate": "2025-03-15",
+    "Requirements": "حب الحيوانات ورعاية الرفق بها.",
+    "CreatedAt": "2024-11-06"
+  },
+  {
+    "OpportunityId": 8,
+    "CharityId": "7691233c-42e0-44ca-9d83-7d19b0f0abbb",
+    "Title": "التوعية ضد التنمر",
+    "Description": "حملات توعية في المدارس حول مخاطر التنمر.",
+    "Location": "القليوبية",
+    "StartDate": "2024-12-01",
+    "EndDate": "2025-02-28",
+    "Requirements": "مهارات تواصل جيدة وحس إنساني.",
+    "CreatedAt": "2024-11-06"
+  },
+  {
+    "OpportunityId": 9,
+    "CharityId": "7691233c-42e0-44ca-9d83-7d19b0f0abbb",
+    "Title": "دعم المتضررين من الأمطار",
+    "Description": "المساعدة في تجهيز الملاجئ وتوزيع البطاطين للأسر المتضررة.",
+    "Location": "كفر الشيخ",
+    "StartDate": "2024-12-05",
+    "EndDate": "2025-03-05",
+    "Requirements": "القدرة على العمل تحت ضغط والرغبة في المساعدة.",
+    "CreatedAt": "2024-11-06"
+  },
+  {
+    "OpportunityId": 10,
+    "CharityId": "7691233c-42e0-44ca-9d83-7d19b0f0abbb",
+    "Title": "إعادة تدوير النفايات",
+    "Description": "تطوع في جمع وفرز المواد القابلة للتدوير.",
+    "Location": "بورسعيد",
+    "StartDate": "2025-02-01",
+    "EndDate": "2025-05-01",
+    "Requirements": "اهتمام بالبيئة والوعي بأهمية التدوير.",
+    "CreatedAt": "2024-11-06"
+  },
+  {
+    "OpportunityId": 11,
+    "CharityId": "6112fe6e-e732-47c8-8acb-83281fa3307d",
+    "Title": "توزيع الملابس",
+    "Description": "توزيع الملابس المستعملة بحالة جيدة على المحتاجين.",
+    "Location": "الأقصر",
+    "StartDate": "2024-12-20",
+    "EndDate": "2025-02-20",
+    "Requirements": "تنظيم وتوزيع.",
+    "CreatedAt": "2024-11-06"
+  },
+  {
+    "OpportunityId": 12,
+    "CharityId": "6112fe6e-e732-47c8-8acb-83281fa3307d",
+    "Title": "مساعدة المرضى في المستشفيات",
+    "Description": "مساعدة المرضى وكبار السن في المستشفيات.",
+    "Location": "المنصورة",
+    "StartDate": "2025-01-10",
+    "EndDate": "2025-03-10",
+    "Requirements": "مهارات تواصل وحس إنساني.",
+    "CreatedAt": "2024-11-06"
+  },
+  {
+    "OpportunityId": 13,
+    "CharityId": "6112fe6e-e732-47c8-8acb-83281fa3307d",
+    "Title": "جمع التبرعات",
+    "Description": "المساعدة في تنظيم فعاليات لجمع التبرعات.",
+    "Location": "الزقازيق",
+    "StartDate": "2024-12-15",
+    "EndDate": "2025-05-15",
+    "Requirements": "مهارات تنظيم وتواصل.",
+    "CreatedAt": "2024-11-06"
+  },
+  {
+    "OpportunityId": 14,
+    "CharityId": "6112fe6e-e732-47c8-8acb-83281fa3307d",
+    "Title": "دروس تقوية مجانية",
+    "Description": "تقديم دروس تقوية لطلبة المدارس.",
+    "Location": "الفيوم",
+    "StartDate": "2025-01-01",
+    "EndDate": "2025-06-01",
+    "Requirements": "خلفية تعليمية.",
+    "CreatedAt": "2024-11-06"
+  },
+  {
+    "OpportunityId": 15,
+    "CharityId": "6112fe6e-e732-47c8-8acb-83281fa3307d",
+    "Title": "تنظيم ورش عمل للشباب",
+    "Description": "إقامة ورش عمل للشباب لتعزيز المهارات المهنية.",
+    "Location": "سوهاج",
+    "StartDate": "2024-12-01",
+    "EndDate": "2025-03-01",
+    "Requirements": "خبرة في التدريب.",
+    "CreatedAt": "2024-11-06"
+  },
+  {
+    "OpportunityId": 16,
+    "CharityId": "6112fe6e-e732-47c8-8acb-83281fa3307d",
+    "Title": "رعاية المسنين",
+    "Description": "مساعدة ورعاية المسنين في دور الرعاية.",
+    "Location": "دمياط",
+    "StartDate": "2024-12-25",
+    "EndDate": "2025-04-25",
+    "Requirements": "حس إنساني وصبر.",
+    "CreatedAt": "2024-11-06"
+  },
+  {
+    "OpportunityId": 17,
+    "CharityId": "6112fe6e-e732-47c8-8acb-83281fa3307d",
+    "Title": "حملات نظافة الشوارع",
+    "Description": "تنظيم حملات لتنظيف الشوارع والأماكن العامة.",
+    "Location": "الشرقية",
+    "StartDate": "2024-11-30",
+    "EndDate": "2025-03-30",
+    "Requirements": "رغبة في الحفاظ على البيئة.",
+    "CreatedAt": "2024-11-06"
+  },
+  {
+    "OpportunityId": 18,
+    "CharityId": "6112fe6e-e732-47c8-8acb-83281fa3307d",
+    "Title": "إعداد الوجبات للمحتاجين",
+    "Description": "المساعدة في تجهيز وتوزيع الوجبات.",
+    "Location": "القاهرة",
+    "StartDate": "2025-02-01",
+    "EndDate": "2025-04-01",
+    "Requirements": "التعاون والعمل بروح الفريق.",
+    "CreatedAt": "2024-11-06"
+  },
+  {
+    "OpportunityId": 19,
+    "CharityId": "6112fe6e-e732-47c8-8acb-83281fa3307d",
+    "Title": "الدعم النفسي للمرضى",
+    "Description": "تقديم الدعم النفسي للمرضى في المستشفيات.",
+    "Location": "طنطا",
+    "StartDate": "2025-01-15",
+    "EndDate": "2025-03-15",
+    "Requirements": "مهارات تواصل وحس إنساني.",
+    "CreatedAt": "2024-11-06"
+  },
+  {
+    "OpportunityId": 20,
+    "CharityId": "6112fe6e-e732-47c8-8acb-83281fa3307d",
+    "Title": "ترميم منازل المتضررين",
+    "Description": "المساعدة في ترميم منازل المتضررين من الكوارث الطبيعية.",
+    "Location": "المنوفية",
+    "StartDate": "2024-12-01",
+    "EndDate": "2025-06-01",
+    "Requirements": "مهارات فنية وقدرة على العمل البدني.",
+    "CreatedAt": "2024-11-06"
+  }
+]
