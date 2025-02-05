@@ -1,0 +1,333 @@
+﻿namespace Infrastructure.Services.Internal_Services;
+
+public class AuthService(
+    UserManager<Volunteer> volunteerManager,
+    UserManager<Charity> charityManager,
+    UserManager<Account> accountManager,
+    
+    
+    IOptions<JwtSettings> jwt,
+    IEmailService emailService,
+    IOTPService otpService,
+    IConfiguration config)
+    : IAuthService
+{
+    private readonly JwtSettings _jwtSettings = jwt.Value;
+
+    public async Task<AuthModelToReturn> RegisterVolunteerAsync(RegisterVolunteerModel model)
+    {
+        var volunteer = new Volunteer()
+        {
+            FullName = model.DisplayName,
+            UserName = model.Email.Split('@')[0],
+            Email = model.Email,
+            PhoneNumber = model.PhoneNumber,
+            HasAcceptedTerms = model.HasAcceptedTerms
+        };
+        await volunteerManager.CreateAsync(volunteer, model.Password);
+        await volunteerManager.AddToRoleAsync(volunteer, Roles.Volunteer);
+        return await GenerateAuthModel(volunteer);
+    }
+
+    public async Task<AuthModelToReturn> RegisterCharityAsync(RegisterCharityModel model)
+    {
+        var charity = new Charity()
+        {
+            FullName = model.CharityName,
+            UserName = model.Email.Split('@')[0],
+            Email = model.Email,
+            PhoneNumber = model.PhoneNumber,
+            FacebookLink = model.FacebookLink,
+            InstagramLink = model.InstagramLink,
+            WebsiteUrl = model.WebsiteUrl,
+            Address = model.Address,
+            RegistrationNumber = model.RegistrationNumber,
+            HasAcceptedTerms = model.HasAcceptedTerms
+        };
+        var result = await charityManager.CreateAsync(charity, model.Password);
+
+        if (!result.Succeeded)
+        {
+            return new AuthModelToReturn { Message = string.Join(", ", result.Errors.Select(e => e.Description)) };
+        }
+
+        await charityManager.AddToRoleAsync(charity, Roles.Charity);
+        return await GenerateAuthModel(charity);
+    }
+
+    public async Task<AuthModelToReturn> LoginAsync(LoginModel model)
+    {
+        var user = await accountManager.FindByEmailAsync(model.Email);
+        if (user == null || !await accountManager.CheckPasswordAsync(user, model.Password))
+            return new AuthModelToReturn { Message = "Email or Password is incorrect!" };
+
+        return await GenerateAuthModel(user);
+    }
+
+    public async Task<AuthModelToReturn> LoginWithGoogleAsync(string idToken)
+    {
+        var payload = await GoogleJsonWebSignature.ValidateAsync(idToken);
+
+        if (payload == null)
+            throw new Exception("Invalid Google ID Token");
+
+
+        var profileImageUrl = payload.Picture;
+        var account = await FindOrCreateAccountAsync(payload.Email, payload.Name, profileImageUrl);
+        return await GenerateAuthModel(account);
+    }
+
+    public async Task<AuthModelToReturn> LoginWithFacebookAsync(string accessToken)
+    {
+        var fbClient = new FacebookClient(accessToken);
+        dynamic userInfo = await fbClient.GetTaskAsync("me?fields=id,name,email,picture");
+        var email = userInfo.email;
+        var profileImageUrl = userInfo.picture?.data?.url;
+
+        if (string.IsNullOrEmpty(email))
+        {
+            throw new ArgumentNullException(nameof(email), "Email cannot be null or empty.");
+        }
+
+        var account = await FindOrCreateAccountAsync(email, userInfo.name, profileImageUrl);
+
+        return await GenerateAuthModel(account);
+    }
+
+    public async Task<AuthModelToReturn> LoginWithTwitterAsync(string accessToken, string accessTokenSecret)
+    {
+        try
+        {
+            var consumerKey = config["Authentication:Twitter:ConsumerKey"];
+            var consumerSecret = config["Authentication:Twitter:ConsumerSecret"];
+
+            var appCredentials = new TwitterCredentials(consumerKey, consumerSecret, accessToken, accessTokenSecret);
+            var userClient = new TwitterClient(appCredentials);
+
+            var twitterUser = await userClient.Users.GetAuthenticatedUserAsync();
+
+            if (twitterUser == null)
+                throw new Exception("Unable to authenticate user with the provided Twitter Access Token");
+
+
+            var email = twitterUser.Email;
+            var profileImageUrl = twitterUser.ProfileImageUrl;
+
+            if (string.IsNullOrEmpty(email))
+                throw new Exception("Twitter account does not provide an email address.");
+
+
+            var account = await FindOrCreateAccountAsync(email, twitterUser.Name, profileImageUrl);
+
+            return await GenerateAuthModel(account);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error in LoginWithTwitterAsync: {ex.Message}");
+            throw new Exception("An error occurred during the Twitter login process. Please try again later");
+        }
+    }
+
+    public async Task<AuthModelToReturn> GetCurrentUserAsync(string email)
+    {
+        var user = await accountManager.FindByEmailAsync(email);
+        if (user == null) return null;
+
+        return await GenerateAuthModel(user);
+    }
+
+    public async Task<List<Volunteer>> GetAllVolunteersAsync()
+    {
+        var volunteers = await volunteerManager.Users.ToListAsync();
+        return volunteers;
+    }
+
+    public async Task<IdentityResult> ChangePasswordAsync(string email, string currentPassword, string newPassword)
+    {
+        var user = await accountManager.FindByEmailAsync(email);
+        if (user == null) return IdentityResult.Failed(new IdentityError { Description = "User not found." });
+
+        return await accountManager.ChangePasswordAsync(user, currentPassword, newPassword);
+    }
+
+    public async Task<bool> RequestPasswordResetAsync(string email)
+    {
+        var user = await accountManager.FindByEmailAsync(email);
+        if (user == null) return false;
+
+        var otp = await otpService.GenerateOtpAsync(email);
+        await emailService.SendOtpEmailAsync(email, otp);
+
+        return true;
+    }
+
+    public async Task<bool> VerifyOtpAndResetPasswordAsync(string email, string otp, string newPassword)
+    {
+        if (!await otpService.VerifyOtpAsync(email, otp)) return false;
+
+        var user = await accountManager.FindByEmailAsync(email);
+        if (user == null) return false;
+
+        var resetToken = await accountManager.GeneratePasswordResetTokenAsync(user);
+        var result = await accountManager.ResetPasswordAsync(user, resetToken, newPassword);
+
+        return result.Succeeded;
+    }
+
+    public async Task<bool> DeleteAccount(string email)
+    {
+        var user = await accountManager.FindByEmailAsync(email);
+        if (user == null) return false;
+        await accountManager.DeleteAsync(user);
+        return true;
+    }
+
+    public async Task<AuthModelToReturn> RefreshTokenAsync(string token)
+    {
+        var authModel = new AuthModelToReturn();
+
+        var user = await accountManager.Users.SingleOrDefaultAsync(u => u.RefreshTokens.Any(t => t.Token == token));
+
+        if (user == null)
+        {
+            authModel.Message = "Invalid token";
+            return authModel;
+        }
+
+        var refreshToken = user.RefreshTokens.Single(t => t.Token == token);
+
+        if (!refreshToken.IsActive)
+        {
+            authModel.Message = "Inactive token";
+            return authModel;
+        }
+
+        refreshToken.RevokedOn = DateTime.UtcNow;
+
+        var newRefreshToken = GenerateRefreshToken();
+        user.RefreshTokens.Add(newRefreshToken);
+        await accountManager.UpdateAsync(user);
+
+        var jwtToken = await CreateJwtToken(user);
+        authModel.IsAuthenticated = true;
+        authModel.Token = new JwtSecurityTokenHandler().WriteToken(jwtToken);
+        authModel.Email = user.Email;
+        authModel.FullName = user.UserName;
+        var roles = await accountManager.GetRolesAsync(user);
+        authModel.Role = roles.FirstOrDefault();
+        authModel.ExpiresOn = DateTime.UtcNow.AddDays(_jwtSettings.DurationInDays);
+        authModel.RefreshToken = newRefreshToken.Token;
+
+        authModel.RefreshTokenExpiration = newRefreshToken.ExpiresOn;
+
+        return authModel;
+    }
+
+    public async Task<bool> RevokeTokenAsync(string token)
+    {
+        var user = await accountManager.Users.SingleOrDefaultAsync(u => u.RefreshTokens.Any(t => t.Token == token));
+
+        if (user == null)
+            return false;
+
+        var refreshToken = user.RefreshTokens.Single(t => t.Token == token);
+
+        if (!refreshToken.IsActive)
+            return false;
+
+        refreshToken.RevokedOn = DateTime.UtcNow;
+
+        await accountManager.UpdateAsync(user);
+
+        return true;
+    }
+
+    private async Task<JwtSecurityToken> CreateJwtToken(Account account)
+    {
+        var userClaims = await accountManager.GetClaimsAsync(account);
+        var role = await accountManager.GetRolesAsync(account);
+        var roleClaims = role.Select(role => new Claim("role", role));
+
+        var claims = new[]
+            {
+                new Claim("uid", account.Id),
+                new Claim("FullName", account.FullName),
+                new Claim("UserName", account.UserName),
+                new Claim("Email", account.Email),
+                new Claim("Jti", Guid.NewGuid().ToString()),
+            }
+            .Union(userClaims)
+            .Union(roleClaims);
+
+        var symmetricSecurityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtSettings.Key));
+        var signingCredentials = new SigningCredentials(symmetricSecurityKey, SecurityAlgorithms.HmacSha256);
+
+        return new JwtSecurityToken(
+            issuer: _jwtSettings.Issuer,
+            audience: _jwtSettings.Audience,
+            claims: claims,
+            expires: DateTime.UtcNow.AddDays(_jwtSettings.DurationInDays),
+            signingCredentials: signingCredentials);
+    }
+
+    private RefreshToken GenerateRefreshToken()
+    {
+        var randomNumber = new byte[32];
+        using var generator = RandomNumberGenerator.Create();
+        generator.GetBytes(randomNumber);
+
+        return new RefreshToken
+        {
+            Token = Convert.ToBase64String(randomNumber),
+            ExpiresOn = DateTime.UtcNow.AddDays(_jwtSettings.RefreshTokenDurationInDays),
+            CreatedOn = DateTime.UtcNow
+        };
+    }
+
+    private async Task<AuthModelToReturn> GenerateAuthModel(Account account)
+    {
+        account.RefreshTokens = account.RefreshTokens
+            .Where(t => t.IsActive)
+            .ToList();
+
+        var token = await CreateJwtToken(account);
+        var refreshToken = GenerateRefreshToken();
+        if (account.RefreshTokens == null)
+        {
+            account.RefreshTokens = new List<RefreshToken>();
+        }
+
+        account.RefreshTokens.Add(refreshToken);
+        await accountManager.UpdateAsync(account);
+
+        return new AuthModelToReturn
+        {
+            IsAuthenticated = true,
+            Token = new JwtSecurityTokenHandler().WriteToken(token),
+            Email = account.Email,
+            FullName = account.FullName,
+            ExpiresOn = token.ValidTo,
+            Role = (await accountManager.GetRolesAsync(account)).FirstOrDefault(),
+            RefreshToken = refreshToken.Token,
+            RefreshTokenExpiration = refreshToken.ExpiresOn
+        };
+    }
+
+    private async Task<Account> FindOrCreateAccountAsync(string email, string fullName, string profileImageUrl = null)
+    {
+        var account = await volunteerManager.FindByEmailAsync(email);
+        if (account != null) return account;
+        account = new Volunteer()
+        {
+            FullName = fullName,
+            UserName = email.Split('@')[0],
+            Email = email,
+            PictureUrl = profileImageUrl,
+            HasAcceptedTerms = true
+        };
+        await volunteerManager.CreateAsync(account);
+        await volunteerManager.AddToRoleAsync(account, Roles.Volunteer);
+
+        return account;
+    }
+}

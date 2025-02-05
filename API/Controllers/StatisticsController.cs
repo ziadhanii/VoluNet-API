@@ -1,0 +1,123 @@
+namespace API.Controllers;
+
+[ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
+public class StatisticsController(VoluNetContext context) : BaseApiController
+{
+    /// <summary>
+    /// Gets the total volunteer hours from all volunteers.
+    /// إجمالي ساعات العمل التطوعية من جميع المتطوعين
+    /// </summary>
+    /// <returns>The total volunteer hours wrapped in a <see cref="TotalVolunteerHoursDto"/>.</returns>
+    [HttpGet("total-volunteer-hours")]
+    public async Task<ActionResult<TotalVolunteerHoursDto>> GetTotalVolunteerHours()
+    {
+        var totalVolunteerHours = await context.Volunteers
+            .SumAsync(v => v.VolunteerHours);
+
+        if (totalVolunteerHours == 0)
+            return NotFound(new ApiResponse(404, "No volunteers found"));
+
+        return Ok(new TotalVolunteerHoursDto { TotalVolunteerHours = totalVolunteerHours });
+    }
+
+    /// <summary>
+    /// Gets the percentage of hours completed in each category.
+    /// النسب المئوية للفرص في كل فئة
+    /// </summary>
+    /// <returns>A list of category hours with percentage of completion.</returns>
+    [HttpGet("category-hours-percentages")]
+    public async Task<ActionResult<IEnumerable<CategoryPercentageDto>>> GetCategoryHoursPercentages()
+    {
+        var totalHours = await context.Opportunities
+            .SumAsync(o => o.TotalHours);
+
+        if (totalHours == 0)
+            return NotFound(new ApiResponse(404, "No opportunities found"));
+
+        var categoryHourPercentages = await context.Opportunities
+            .GroupBy(o => o.Category)
+            .Select(g => new CategoryPercentageDto
+            {
+                Category = g.Key.ToString(),
+                Percentage = totalHours > 0 ? (int)Math.Round((double)g.Sum(o => o.TotalHours) / totalHours * 100) : 0
+            })
+            .ToListAsync();
+
+        return Ok(categoryHourPercentages);
+    }
+
+    /// <summary>
+    /// Gets the completion percentage of volunteer opportunities per category.
+    /// النسبة المئوية للفرص التطوعية المكتملة حسب الفئة
+    /// </summary>
+    /// <returns>A list of <see cref="CategoryPercentageDto"/> containing category-wise completion percentages.</returns>
+    [HttpGet("category-volunteer-completion-percentages")]
+    public async Task<ActionResult<IEnumerable<CategoryPercentageDto>>> GetCategoryVolunteerCompletionPercentages()
+    {
+        var allOpportunities = await context.Opportunities
+            .Include(o => o.VolunteerOpportunities)
+            .ThenInclude(vo => vo.Volunteer)
+            .ToListAsync();
+
+        if (allOpportunities.Count == 0)
+            return NotFound(new ApiResponse(404, "No opportunities found"));
+
+        var totalCompletedHours = allOpportunities
+            .Sum(o => o.VolunteerOpportunities
+                .Where(vo => vo.Status == VolunteerOpportunityStatus.Approved && vo.OpportunityId != null)
+                .Sum(vo => Math.Min(vo.Volunteer.VolunteerHours, o.TotalHours)));
+
+        if (totalCompletedHours == 0)
+            return Ok(new List<CategoryPercentageDto>());
+
+        var categoryCompletionPercentages = allOpportunities
+            .GroupBy(o => o.Category)
+            .Select(g => new CategoryPercentageDto
+            {
+                Category = g.Key.ToString(),
+                Percentage = totalCompletedHours > 0
+                    ? (int)Math.Round(
+                        g.Sum(o => o.VolunteerOpportunities
+                            .Where(vo => vo.Status == VolunteerOpportunityStatus.Approved && vo.OpportunityId != null)
+                            .Sum(vo => Math.Min(vo.Volunteer.VolunteerHours, o.TotalHours)))
+                        / (double)totalCompletedHours * 100)
+                    : 0
+            })
+            .ToList();
+
+
+        return Ok(categoryCompletionPercentages);
+    }
+
+    /// <summary>
+    /// Gets the total volunteer hours contributed per year.
+    /// إجمالي الساعات التطوعية حسب السنة
+    /// </summary>
+    /// <returns>A list of <see cref="VolunteerHoursPerYearDto"/> containing volunteer hours for each year.</returns>
+    [HttpGet("volunteer-hours-per-year")]
+    public async Task<IActionResult> GetVolunteerHoursPerYear()
+    {
+        var volunteerHoursPerYear = await context.VolunteersInOpportunities
+            .Include(vo => vo.Opportunity)
+            .Include(vo => vo.Volunteer)
+            .GroupBy(vo => vo.Opportunity.StartDate.Year)
+            .Select(group => new
+            {
+                Year = group.Key,
+                TotalVolunteerHours = group.Sum(vo => vo.Volunteer.VolunteerHours)
+            })
+            .OrderBy(stat => stat.Year)
+            .ToListAsync();
+
+        if (volunteerHoursPerYear.Count == 0)
+            return NotFound(new ApiResponse(404, "No volunteer hours data found"));
+
+        var result = volunteerHoursPerYear.Select(v => new VolunteerHoursPerYearDto
+        {
+            Year = v.Year,
+            TotalVolunteerHours = v.TotalVolunteerHours
+        }).ToList();
+
+        return Ok(result);
+    }
+}

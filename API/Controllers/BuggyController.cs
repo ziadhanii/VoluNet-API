@@ -1,8 +1,3 @@
-using API.Errors;
-using Core.Entities;
-using Core.Models.Auth;
-using Microsoft.AspNetCore.Mvc;
-
 namespace API.Controllers;
 
 /// <summary>

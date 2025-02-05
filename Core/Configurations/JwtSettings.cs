@@ -1,11 +1,11 @@
-namespace Core;
+namespace Core.Configurations;
 
 public class JwtSettings
 {
-    public string Key { get; set; }
-    public string Issuer { get; set; }
-    public string Audience { get; set; }
-    public double DurationInMinutes { get; set; }
+    public required string Key { get; init; }
+    public required string Issuer { get; init; }
+    public required string Audience { get; init; }
+    public double DurationInDays { get; init; }
     
-    public double RefreshTokenDurationInDays { get; set; }
+    public double RefreshTokenDurationInDays { get; init; }
 }

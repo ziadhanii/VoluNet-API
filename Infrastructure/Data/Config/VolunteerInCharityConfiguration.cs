@@ -1,6 +1,4 @@
-using Core.Entities;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
 
 namespace Infrastructure.Data.Config;
 
@@ -11,7 +9,7 @@ public class VolunteerInCharityConfiguration : IEntityTypeConfiguration<Voluntee
         builder.HasKey(vc => new { vc.VolunteerId, vc.CharityId });
 
         builder.HasOne(vc => vc.Volunteer)
-            .WithMany(v => v.VolunteerCharities)
+            .WithMany(v => v.volunteerInCharity)
             .HasForeignKey(vc => vc.VolunteerId)
             .OnDelete(DeleteBehavior.NoAction);
 

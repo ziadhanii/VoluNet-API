@@ -1,4 +1,3 @@
-using Microsoft.EntityFrameworkCore;
 
 namespace Core.Models.Auth;
 

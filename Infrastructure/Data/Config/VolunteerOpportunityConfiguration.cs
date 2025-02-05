@@ -1,26 +1,37 @@
-using Core.Entities;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Core.Constants;
 
 namespace Infrastructure.Data.Config;
 
-public class VolunteerOpportunityConfiguration : IEntityTypeConfiguration<VolunteerOpportunity>
+public class VolunteerOpportunityConfiguration : IEntityTypeConfiguration<VolunteerInOpportunity>
 {
-    public void Configure(EntityTypeBuilder<VolunteerOpportunity> builder)
+    public void Configure(EntityTypeBuilder<VolunteerInOpportunity> builder)
     {
-        builder.ToTable("VolunteerOpportunities");
+        builder.ToTable("VolunteersInOpportunities");
 
         builder.HasKey(vo => vo.Id);
-        builder.Property(vo => vo.Title).IsRequired().HasMaxLength(100);
-        builder.Property(vo => vo.Description).IsRequired().HasMaxLength(500);
-        builder.Property(vo => vo.Location).IsRequired().HasMaxLength(100);
-        builder.Property(vo => vo.StartDate).IsRequired();
-        builder.Property(vo => vo.EndDate).IsRequired();
-        builder.Property(vo => vo.CharityId).IsRequired();
 
-        builder.HasOne(vo => vo.Charity)
-            .WithMany(c => c.VolunteerOpportunities)
-            .HasForeignKey(vo => vo.CharityId)
+        builder.HasIndex(vo => new { vo.VolunteerId, vo.OpportunityId })
+            .IsUnique();
+
+        builder.HasOne(vo => vo.Volunteer)
+            .WithMany(v => v.volunteerInOpportunity)
+            .HasForeignKey(vo => vo.VolunteerId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(vo => vo.Opportunity)
+            .WithMany(o => o.VolunteerOpportunities)
+            .HasForeignKey(vo => vo.OpportunityId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Property(vo => vo.Status)
+            .IsRequired()
+            .HasMaxLength(50)
+            .HasConversion(
+                v => v.ToString(), 
+                v => (VolunteerOpportunityStatus)Enum.Parse(typeof(VolunteerOpportunityStatus),v)
+            );
+
+        builder.Property(vo => vo.ApplicationDate)
+            .IsRequired();
     }
 }

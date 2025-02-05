@@ -1,17 +1,14 @@
-﻿using System.Reflection;
-using Core.Entities;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore;
-
-namespace Infrastructure.Data;
+﻿namespace Infrastructure.Data;
 
 public class VoluNetContext : IdentityDbContext<IdentityUser>
 {
-    public DbSet<Volunteer> Volunteers { get; set; }
+    public DbSet<Volunteer?> Volunteers { get; set; }
     public DbSet<Charity> Charities { get; set; }
     public DbSet<VolunteerInCharity> VolunteerInCharities { get; set; }
-    public DbSet<VolunteerOpportunity> VolunteerOpportunities { get; set; }
+    public DbSet<Opportunity> Opportunities { get; set; }
+    public DbSet<VolunteerInOpportunity> VolunteersInOpportunities { get; set; }
+    public DbSet<Notification> Notifications { get; set; }
+    public DbSet<DailyTask> DailyTasks { get; set; }
 
     public VoluNetContext(DbContextOptions<VoluNetContext> options)
         : base(options)
