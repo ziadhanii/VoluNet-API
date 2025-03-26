@@ -40,7 +40,6 @@ global using MimeKit;
 global using StackExchange.Redis;
 
 // External APIs
-global using Facebook;
 global using Google.Apis.Auth;
 global using Microsoft.Extensions.Configuration;
 global using Tweetinvi;

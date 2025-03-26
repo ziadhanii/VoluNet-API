@@ -50,3 +50,8 @@ global using System.Text.Json.Serialization;
 global using Infrastructure.Services.External_Services.SignalR;
 global using API.Extensions;
 global using Infrastructure.Settings;
+
+global using System.Text;
+global using API.Helpers.Mapping;
+global using API.Helpers.Swagger;
+global using StackExchange.Redis;

@@ -1,11 +1,11 @@
-﻿namespace Infrastructure.Services.Internal_Services;
+﻿using Facebook;
+
+namespace Infrastructure.Services.Internal_Services;
 
 public class AuthService(
     UserManager<Volunteer> volunteerManager,
     UserManager<Charity> charityManager,
     UserManager<Account> accountManager,
-    
-    
     IOptions<JwtSettings> jwt,
     IEmailService emailService,
     IOTPService otpService,
@@ -22,9 +22,27 @@ public class AuthService(
             UserName = model.Email.Split('@')[0],
             Email = model.Email,
             PhoneNumber = model.PhoneNumber,
-            HasAcceptedTerms = model.HasAcceptedTerms
+            HasAcceptedTerms = model.HasAcceptedTerms,
+
+            DateOfBirth = model.DateOfBirth,
+            Gender = model.Gender,
+            Governorate = model.Governorate,
+            City = model.City,
+            Bio = model.Bio,
+            FacebookProfile = model.FacebookProfile,
+            WhatsAppNumber = model.WhatsAppNumber,
+            Education = model.Education,
+            AvailableVolunteeringHours = model.AvailableVolunteeringHours,
+            Interests = model.Interests ?? new List<InterestType>(),
+            Skills = model.Skills ?? new List<SkillType>()
         };
-        await volunteerManager.CreateAsync(volunteer, model.Password);
+
+        var result = await volunteerManager.CreateAsync(volunteer, model.Password);
+        if (!result.Succeeded)
+        {
+            throw new Exception(string.Join(", ", result.Errors.Select(e => e.Description)));
+        }
+
         await volunteerManager.AddToRoleAsync(volunteer, Roles.Volunteer);
         return await GenerateAuthModel(volunteer);
     }
@@ -102,7 +120,7 @@ public class AuthService(
             var consumerSecret = config["Authentication:Twitter:ConsumerSecret"];
 
             var appCredentials = new TwitterCredentials(consumerKey, consumerSecret, accessToken, accessTokenSecret);
-            var userClient = new TwitterClient(appCredentials);
+            var userClient = new Tweetinvi.TwitterClient(appCredentials);
 
             var twitterUser = await userClient.Users.GetAuthenticatedUserAsync();
 

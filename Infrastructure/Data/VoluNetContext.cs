@@ -9,6 +9,10 @@ public class VoluNetContext : IdentityDbContext<IdentityUser>
     public DbSet<VolunteerInOpportunity> VolunteersInOpportunities { get; set; }
     public DbSet<Notification> Notifications { get; set; }
     public DbSet<DailyTask> DailyTasks { get; set; }
+    
+    
+    public DbSet<Attendance> Attendances { get; set; }
+    
 
     public VoluNetContext(DbContextOptions<VoluNetContext> options)
         : base(options)

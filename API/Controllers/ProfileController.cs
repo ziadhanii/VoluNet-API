@@ -1,3 +1,5 @@
+using Core.Entities.Auth;
+
 namespace API.Controllers;
 
 public class ProfileController(

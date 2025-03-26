@@ -1,4 +1,6 @@
 
+using Core.Entities;
+
 namespace Core.Models.Auth
 {
     /// <summary>
@@ -50,5 +52,19 @@ namespace Core.Models.Auth
         [Required(ErrorMessage = "Acceptance of terms is required.")]
         [SwaggerSchema("Indicates whether the volunteer has accepted the terms and conditions.")]
         public bool HasAcceptedTerms { get; set; } = false;
+        
+        
+        public DateTime? DateOfBirth { get; set; }
+        public GenderType? Gender { get; set; }
+        public Governorate Governorate { get; set; }
+        public string? City { get; set; }
+        public string? Bio { get; set; }
+        public string? FacebookProfile { get; set; }
+        public string? WhatsAppNumber { get; set; }
+        public EducationType? Education { get; set; }
+        public int? AvailableVolunteeringHours { get; set; }
+
+        public List<InterestType>? Interests { get; set; }
+        public List<SkillType>? Skills { get; set; }
     }
 }

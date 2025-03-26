@@ -17,10 +17,44 @@ namespace Infrastructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.10")
+                .HasAnnotation("ProductVersion", "9.0.3")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
+
+            modelBuilder.Entity("Core.Entities.Attendance", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CharityId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime>("CheckInTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("CheckOutTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("VolunteerId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CharityId");
+
+                    b.HasIndex("VolunteerId");
+
+                    b.ToTable("Attendances");
+                });
 
             modelBuilder.Entity("Core.Entities.DailyTask", b =>
                 {
@@ -415,7 +449,7 @@ namespace Infrastructure.Migrations
                     b.ToTable("UserTokens", "security");
                 });
 
-            modelBuilder.Entity("Core.Entities.Account", b =>
+            modelBuilder.Entity("Core.Entities.Auth.Account", b =>
                 {
                     b.HasBaseType("Microsoft.AspNetCore.Identity.IdentityUser");
 
@@ -443,7 +477,7 @@ namespace Infrastructure.Migrations
 
             modelBuilder.Entity("Core.Entities.Charity", b =>
                 {
-                    b.HasBaseType("Core.Entities.Account");
+                    b.HasBaseType("Core.Entities.Auth.Account");
 
                     b.Property<string>("FacebookLink")
                         .HasMaxLength(100)
@@ -466,12 +500,73 @@ namespace Infrastructure.Migrations
 
             modelBuilder.Entity("Core.Entities.Volunteer", b =>
                 {
-                    b.HasBaseType("Core.Entities.Account");
+                    b.HasBaseType("Core.Entities.Auth.Account");
+
+                    b.Property<int?>("AvailableVolunteeringHours")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Bio")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("City")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("DateOfBirth")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("Education")
+                        .HasColumnType("int");
+
+                    b.Property<string>("FacebookProfile")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("Gender")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Governorate")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("HoursForDailyTasks")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("HoursForOpportunities")
+                        .HasColumnType("int");
+
+                    b.PrimitiveCollection<string>("Interests")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.PrimitiveCollection<string>("Skills")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("TotalYearsOfExperienceInVolunteering")
+                        .HasColumnType("int");
 
                     b.Property<int>("VolunteerHours")
                         .HasColumnType("int");
 
+                    b.Property<string>("WhatsAppNumber")
+                        .HasColumnType("nvarchar(max)");
+
                     b.ToTable("Volunteers", (string)null);
+                });
+
+            modelBuilder.Entity("Core.Entities.Attendance", b =>
+                {
+                    b.HasOne("Core.Entities.Charity", "Charity")
+                        .WithMany()
+                        .HasForeignKey("CharityId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.Volunteer", "Volunteer")
+                        .WithMany()
+                        .HasForeignKey("VolunteerId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Charity");
+
+                    b.Navigation("Volunteer");
                 });
 
             modelBuilder.Entity("Core.Entities.DailyTask", b =>
@@ -584,11 +679,11 @@ namespace Infrastructure.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Core.Entities.Account", b =>
+            modelBuilder.Entity("Core.Entities.Auth.Account", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", null)
                         .WithOne()
-                        .HasForeignKey("Core.Entities.Account", "Id")
+                        .HasForeignKey("Core.Entities.Auth.Account", "Id")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -629,7 +724,7 @@ namespace Infrastructure.Migrations
 
             modelBuilder.Entity("Core.Entities.Charity", b =>
                 {
-                    b.HasOne("Core.Entities.Account", null)
+                    b.HasOne("Core.Entities.Auth.Account", null)
                         .WithOne()
                         .HasForeignKey("Core.Entities.Charity", "Id")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -638,7 +733,7 @@ namespace Infrastructure.Migrations
 
             modelBuilder.Entity("Core.Entities.Volunteer", b =>
                 {
-                    b.HasOne("Core.Entities.Account", null)
+                    b.HasOne("Core.Entities.Auth.Account", null)
                         .WithOne()
                         .HasForeignKey("Core.Entities.Volunteer", "Id")
                         .OnDelete(DeleteBehavior.Cascade)

@@ -1,7 +1,6 @@
-using API.Helpers.Mapping;
-using API.Helpers.Swagger;
+using Core.Entities.Auth;
 using DotnetGeminiSDK;
-using StackExchange.Redis;
+using Infrastructure.Services;
 
 namespace API;
 
@@ -69,7 +68,7 @@ public class Program
             });
         builder.Services.AddHttpClient();
         builder.Services.AddHttpContextAccessor();
-        
+
         // Authentication with Google and Facebook
         builder.Services.AddAuthentication()
             .AddGoogle(options =>
@@ -104,6 +103,8 @@ public class Program
         builder.Services.AddScoped<IEmailService, EmailService>();
         builder.Services.AddScoped<INotificationService, NotificationService>();
         builder.Services.AddScoped<IAuthService, AuthService>();
+        builder.Services.AddScoped<IAttendanceService, AttendanceService>();
+        builder.Services.AddScoped<IQRCodeService, QRCodeService>();
         builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
         builder.Services.AddScoped(typeof(IUnitOfWork), typeof(UnitOfWork));
         builder.Services.AddAutoMapper(typeof(MappingProfiles).Assembly);
@@ -124,15 +125,34 @@ public class Program
             options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
             options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
         });
-        builder.Services.AddGeminiClient(config =>
-        {
-            config.ApiKey = "AIzaSyCFOUX9c0jc1DUs5Yfd_5Bp3P4j3VskAAc";
-        });
+        builder.Services.AddGeminiClient(config => { config.ApiKey = "AIzaSyDNO3-xhg4L4jTjM5r9gDFUFmJxZ71kl-4";  });
         builder.Services.AddEndpointsApiExplorer();
+
+
         builder.Services.AddSwaggerGen(c =>
         {
-            c.SwaggerDoc(SwaggerDocsConstant.Volunteer, new OpenApiInfo { Title = "Volunteer API", Version = "v1" });
-            c.SwaggerDoc(SwaggerDocsConstant.Charity, new OpenApiInfo { Title = "Charity API", Version = "v1" });
+            c.SwaggerDoc(SwaggerDocsConstant.Volunteer, new OpenApiInfo 
+            {
+                Title = "Volunteer API", Version = "v1" ,
+                Description = "API for Volunteer functionalities",
+                Contact = new OpenApiContact
+                {
+                    Name = "VoluNet Team",
+                    Email = "ziadhani64@gmail.com",
+                    Url = new Uri("https://www.linkedin.com/in/ziad-hani")
+                }
+            });
+            c.SwaggerDoc(SwaggerDocsConstant.Charity, new OpenApiInfo
+            {
+                Title = "Charity API", Version = "v1" , Description = "API for Charity functionalities",
+                Contact = new OpenApiContact
+                {
+                    Name = "VoluNet Team",
+                    Email = "ziadhani64@gmail.com",
+                    Url = new Uri("https://www.linkedin.com/in/ziad-hani")
+                }
+            });
+            
             c.OperationFilter<MultipleGroupOperationFilter>();
 
             var xmlFile = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
@@ -214,15 +234,16 @@ public class Program
 
         // Middleware Configuration
         app.UseMiddleware<ExceptionMiddleware>();
-        
+
         app.UseSwagger();
         app.UseSwaggerUI(c =>
         {
             c.SwaggerEndpoint("/swagger/charity/swagger.json", "Charity API V1");
             c.SwaggerEndpoint("/swagger/volunteer/swagger.json", "Volunteer API V1");
-
             c.RoutePrefix = string.Empty;
+            c.DisplayRequestDuration();
         });
+        
         
         app.UseStatusCodePagesWithReExecute("/errors/{0}");
         app.UseHttpsRedirection();

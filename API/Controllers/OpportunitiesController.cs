@@ -1,5 +1,6 @@
 using API.Helpers.Cache;
 using API.Helpers.Pagination;
+using Core.Entities.Auth;
 
 namespace API.Controllers;
 
