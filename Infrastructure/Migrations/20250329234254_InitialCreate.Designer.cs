@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Infrastructure.Migrations
 {
     [DbContext(typeof(VoluNetContext))]
-    [Migration("20250326140804_AddRatingEntity")]
-    partial class AddRatingEntity
+    [Migration("20250329234254_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -24,6 +24,40 @@ namespace Infrastructure.Migrations
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
+
+            modelBuilder.Entity("Core.Entities.Attendance", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CharityId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime>("CheckInTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("CheckOutTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("VolunteerId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CharityId");
+
+                    b.HasIndex("VolunteerId");
+
+                    b.ToTable("Attendances");
+                });
 
             modelBuilder.Entity("Core.Entities.DailyTask", b =>
                 {
@@ -157,43 +191,6 @@ namespace Infrastructure.Migrations
                     b.HasIndex("CharityId");
 
                     b.ToTable("Opportunities", (string)null);
-                });
-
-            modelBuilder.Entity("Core.Entities.Rating", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("Comment")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("RatedId")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(450)");
-
-                    b.Property<string>("RaterId")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(450)");
-
-                    b.Property<int>("RatingType")
-                        .HasColumnType("int");
-
-                    b.Property<int>("Stars")
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("RatedId");
-
-                    b.HasIndex("RaterId");
-
-                    b.ToTable("Ratings");
                 });
 
             modelBuilder.Entity("Core.Entities.VolunteerInCharity", b =>
@@ -556,6 +553,25 @@ namespace Infrastructure.Migrations
                     b.ToTable("Volunteers", (string)null);
                 });
 
+            modelBuilder.Entity("Core.Entities.Attendance", b =>
+                {
+                    b.HasOne("Core.Entities.Charity", "Charity")
+                        .WithMany()
+                        .HasForeignKey("CharityId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.Volunteer", "Volunteer")
+                        .WithMany()
+                        .HasForeignKey("VolunteerId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Charity");
+
+                    b.Navigation("Volunteer");
+                });
+
             modelBuilder.Entity("Core.Entities.DailyTask", b =>
                 {
                     b.HasOne("Core.Entities.Volunteer", "Volunteer")
@@ -575,25 +591,6 @@ namespace Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Charity");
-                });
-
-            modelBuilder.Entity("Core.Entities.Rating", b =>
-                {
-                    b.HasOne("Core.Entities.Auth.Account", "Rated")
-                        .WithMany()
-                        .HasForeignKey("RatedId")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
-
-                    b.HasOne("Core.Entities.Auth.Account", "Rater")
-                        .WithMany()
-                        .HasForeignKey("RaterId")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
-
-                    b.Navigation("Rated");
-
-                    b.Navigation("Rater");
                 });
 
             modelBuilder.Entity("Core.Entities.VolunteerInCharity", b =>

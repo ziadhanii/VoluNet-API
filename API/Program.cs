@@ -11,11 +11,10 @@ public class Program
         var builder = WebApplication.CreateBuilder(args);
 
         builder.Services.AddSignalR();
-        // Database Configuration
+
         var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ??
                                throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
         builder.Services.AddDbContext<VoluNetContext>(options => options.UseSqlServer(connectionString));
-        builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
         // Identity Configuration
         builder.Services.AddIdentity<Account, IdentityRole>(options =>
@@ -219,8 +218,8 @@ public class Program
         try
         {
             await dbContext.Database.MigrateAsync();
-            await VoluNetContextSeed.SeedDataAsync(dbContext, userManagerCharity);
             await VoluNetContextSeed.SeedRolesAsync(roleManager);
+            await VoluNetContextSeed.SeedDataAsync(dbContext, userManagerCharity);
             await VoluNetContextSeed.SeedDailyTasksData(dbContext);
             await VoluNetContextSeed.SeedOpportunitiesAsync(dbContext);
             await VoluNetContextSeed.SeedAdminAsync(userManager, roleManager);

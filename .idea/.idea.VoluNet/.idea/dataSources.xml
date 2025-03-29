@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="DataSourceManagerImpl" format="xml" multifile-model="true">
-    <data-source source="LOCAL" name="Microsoft SQL Server (JetBrains)" uuid="0e3d808d-3427-49c7-8f72-059b65c3d0ab">
+    <data-source source="LOCAL" name="Microsoft SQL Server (JetBrains)" uuid="154f8264-fbfb-4c2e-8a94-78c14e55330b">
       <driver-ref>sqlserver.jb</driver-ref>
       <synchronize>true</synchronize>
       <configured-by-url>true</configured-by-url>
       <jdbc-driver>com.jetbrains.jdbc.sqlserver.SqlServerDriver</jdbc-driver>
-      <jdbc-url>Server=db10466.public.databaseasp.net; Database=db10466; User Id=db10466; Password=Ma9@=Xy4Ci8?; Encrypt=True; TrustServerCertificate=True; MultipleActiveResultSets=True;</jdbc-url>
+      <jdbc-url>Server=db16464.public.databaseasp.net; Database=db16464; User Id=db16464; Password=Ry8@?5Je2Lp=; Encrypt=True; TrustServerCertificate=True; MultipleActiveResultSets=True;</jdbc-url>
       <working-dir>$ProjectFileDir$</working-dir>
     </data-source>
   </component>

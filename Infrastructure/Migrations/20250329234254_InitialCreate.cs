@@ -15,6 +15,23 @@ namespace Infrastructure.Migrations
                 name: "security");
 
             migrationBuilder.CreateTable(
+                name: "Notifications",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    UserId = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Message = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    CharityName = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    IsRead = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Notifications", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Roles",
                 schema: "security",
                 columns: table => new
@@ -85,7 +102,7 @@ namespace Infrastructure.Migrations
                 {
                     Id = table.Column<string>(type: "nvarchar(450)", nullable: false),
                     FullName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    PictureImageUrl = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    PictureUrl = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     Description = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
                     Address = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
                     HasAcceptedTerms = table.Column<bool>(type: "bit", nullable: false)
@@ -247,7 +264,22 @@ namespace Infrastructure.Migrations
                 name: "Volunteers",
                 columns: table => new
                 {
-                    Id = table.Column<string>(type: "nvarchar(450)", nullable: false)
+                    Id = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    VolunteerHours = table.Column<int>(type: "int", nullable: false),
+                    HoursForOpportunities = table.Column<int>(type: "int", nullable: true),
+                    TotalYearsOfExperienceInVolunteering = table.Column<int>(type: "int", nullable: true),
+                    HoursForDailyTasks = table.Column<int>(type: "int", nullable: true),
+                    DateOfBirth = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    Gender = table.Column<int>(type: "int", nullable: true),
+                    Governorate = table.Column<int>(type: "int", nullable: false),
+                    City = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Bio = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    FacebookProfile = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    WhatsAppNumber = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Education = table.Column<int>(type: "int", nullable: true),
+                    AvailableVolunteeringHours = table.Column<int>(type: "int", nullable: true),
+                    Interests = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Skills = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -273,9 +305,12 @@ namespace Infrastructure.Migrations
                     Location = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     StartDate = table.Column<DateOnly>(type: "date", nullable: false),
                     EndDate = table.Column<DateOnly>(type: "date", nullable: false),
-                    Requirements = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Requirements = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
                     PictureUrl = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
+                    Category = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    MaxVolunteers = table.Column<int>(type: "int", nullable: false),
+                    TotalHours = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -286,6 +321,60 @@ namespace Infrastructure.Migrations
                         principalTable: "Charities",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Attendances",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    CheckInTime = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CheckOutTime = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    VolunteerId = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CharityId = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    Notes = table.Column<string>(type: "nvarchar(max)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Attendances", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Attendances_Charities_CharityId",
+                        column: x => x.CharityId,
+                        principalTable: "Charities",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_Attendances_Volunteers_VolunteerId",
+                        column: x => x.VolunteerId,
+                        principalTable: "Volunteers",
+                        principalColumn: "Id");
+                });
+
+            migrationBuilder.CreateTable(
+                name: "DailyTask",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Title = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Description = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Hours = table.Column<int>(type: "int", nullable: false),
+                    Instructions = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Benefits = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Location = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    PictureUrl = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    IsCompleted = table.Column<bool>(type: "bit", nullable: false),
+                    VolunteerId = table.Column<string>(type: "nvarchar(450)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_DailyTask", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_DailyTask_Volunteers_VolunteerId",
+                        column: x => x.VolunteerId,
+                        principalTable: "Volunteers",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.SetNull);
                 });
 
             migrationBuilder.CreateTable(
@@ -312,7 +401,7 @@ namespace Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "VolunteerOpportunities",
+                name: "VolunteersInOpportunities",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -320,24 +409,41 @@ namespace Infrastructure.Migrations
                     VolunteerId = table.Column<string>(type: "nvarchar(450)", nullable: false),
                     OpportunityId = table.Column<int>(type: "int", nullable: false),
                     ApplicationDate = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    Status = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false)
+                    Status = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    Rating = table.Column<int>(type: "int", nullable: true),
+                    RejectionReason = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_VolunteerOpportunities", x => x.Id);
+                    table.PrimaryKey("PK_VolunteersInOpportunities", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_VolunteerOpportunities_Opportunities_OpportunityId",
+                        name: "FK_VolunteersInOpportunities_Opportunities_OpportunityId",
                         column: x => x.OpportunityId,
                         principalTable: "Opportunities",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_VolunteerOpportunities_Volunteers_VolunteerId",
+                        name: "FK_VolunteersInOpportunities_Volunteers_VolunteerId",
                         column: x => x.VolunteerId,
                         principalTable: "Volunteers",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                 });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Attendances_CharityId",
+                table: "Attendances",
+                column: "CharityId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Attendances_VolunteerId",
+                table: "Attendances",
+                column: "VolunteerId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_DailyTask_VolunteerId",
+                table: "DailyTask",
+                column: "VolunteerId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Opportunities_CharityId",
@@ -396,13 +502,13 @@ namespace Infrastructure.Migrations
                 column: "CharityId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_VolunteerOpportunities_OpportunityId",
-                table: "VolunteerOpportunities",
+                name: "IX_VolunteersInOpportunities_OpportunityId",
+                table: "VolunteersInOpportunities",
                 column: "OpportunityId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_VolunteerOpportunities_VolunteerId_OpportunityId",
-                table: "VolunteerOpportunities",
+                name: "IX_VolunteersInOpportunities_VolunteerId_OpportunityId",
+                table: "VolunteersInOpportunities",
                 columns: new[] { "VolunteerId", "OpportunityId" },
                 unique: true);
         }
@@ -410,6 +516,15 @@ namespace Infrastructure.Migrations
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.DropTable(
+                name: "Attendances");
+
+            migrationBuilder.DropTable(
+                name: "DailyTask");
+
+            migrationBuilder.DropTable(
+                name: "Notifications");
+
             migrationBuilder.DropTable(
                 name: "RefreshTokens",
                 schema: "security");
@@ -438,7 +553,7 @@ namespace Infrastructure.Migrations
                 name: "VolunteerInCharities");
 
             migrationBuilder.DropTable(
-                name: "VolunteerOpportunities");
+                name: "VolunteersInOpportunities");
 
             migrationBuilder.DropTable(
                 name: "Roles",
