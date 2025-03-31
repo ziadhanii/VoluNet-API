@@ -23,4 +23,5 @@ public class VolunteerProfileToReturnDto
     public List<InterestType>? Interests { get; set; }
     public List<SkillType>? Skills { get; set; }
     public int? Age { get; set; }
+    public double TrustScore { get; set; }
 }

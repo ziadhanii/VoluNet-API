@@ -1,5 +1,7 @@
-using API.Controllers;
+namespace API.Controllers;
 
+[Authorize(Roles = Roles.Charity)]
+[ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
 public class VolunteerController(VoluNetContext context, IEmailService emailService) : BaseApiController
 {
     /// <summary>
@@ -10,8 +12,6 @@ public class VolunteerController(VoluNetContext context, IEmailService emailServ
     /// <response code="401">User is not authorized.</response>
     /// <response code="404">No volunteers found.</response>
     [HttpGet("opportunities")]
-    [Authorize(Roles = Roles.Charity)]
-    [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
     public async Task<IActionResult> GetVolunteersInOpportunitiesByCharity()
     {
         var charityId = User.GetId();
@@ -44,7 +44,8 @@ public class VolunteerController(VoluNetContext context, IEmailService emailServ
                 Education = v.Volunteer.Education,
                 AvailableVolunteeringHours = v.Volunteer.AvailableVolunteeringHours,
                 Interests = v.Volunteer.Interests,
-                Skills = v.Volunteer.Skills
+                Skills = v.Volunteer.Skills,
+                TrustScore = v.Volunteer.TrustScore
             })
             .GroupBy(v => v.Id)
             .Select(g => g.First())
@@ -64,8 +65,6 @@ public class VolunteerController(VoluNetContext context, IEmailService emailServ
     /// <response code="401">User is not authorized.</response>
     /// <response code="404">No volunteers found.</response>
     [HttpGet("charities")]
-    [Authorize(Roles = Roles.Charity)]
-    [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
     public async Task<IActionResult> GetVolunteersInCharityByCharity()
     {
         var charityId = User.GetId();
@@ -98,7 +97,8 @@ public class VolunteerController(VoluNetContext context, IEmailService emailServ
                 Education = v.Volunteer.Education,
                 AvailableVolunteeringHours = v.Volunteer.AvailableVolunteeringHours,
                 Interests = v.Volunteer.Interests,
-                Skills = v.Volunteer.Skills
+                Skills = v.Volunteer.Skills,
+                TrustScore = v.Volunteer.TrustScore
             })
             .ToListAsync();
 
@@ -118,7 +118,6 @@ public class VolunteerController(VoluNetContext context, IEmailService emailServ
     /// <response code="404">Volunteer not found.</response>
     /// <response code="400">Invalid notification type.</response>
     [HttpPost("notify")]
-    [Authorize(Roles = Roles.Charity)]
     public async Task<IActionResult> SendNotificationOrEmail([FromForm] NotificationRequest request)
     {
         var charityId = User.GetId();
@@ -137,8 +136,8 @@ public class VolunteerController(VoluNetContext context, IEmailService emailServ
             case NotifyType.Notification:
                 var notification = new Notification
                 {
-                    UserId = volunteer.Id,
-                    CharityName = request.Title,
+                    ReceiverId = volunteer.Id,
+                    SenderName = request.Title,
                     Message = request.Message,
                     CreatedAt = DateTime.UtcNow
                 };
@@ -167,7 +166,6 @@ public class VolunteerController(VoluNetContext context, IEmailService emailServ
     /// <response code="401">User is not authorized.</response>
     /// <response code="404">Volunteer not found.</response>
     [HttpGet("{volunteerId}")]
-    [Authorize(Roles = Roles.Charity)]
     public async Task<IActionResult> GetVolunteerById(string volunteerId)
     {
         var charityId = User.GetId();
@@ -208,7 +206,8 @@ public class VolunteerController(VoluNetContext context, IEmailService emailServ
                 Education = v.Education,
                 AvailableVolunteeringHours = v.AvailableVolunteeringHours,
                 Interests = v.Interests,
-                Skills = v.Skills
+                Skills = v.Skills,
+                TrustScore = v.TrustScore
             })
             .FirstOrDefaultAsync();
 
@@ -216,7 +215,6 @@ public class VolunteerController(VoluNetContext context, IEmailService emailServ
             return NotFound(new ApiResponse(404, "Volunteer not found"));
 
         return Ok(volunteer);
-
     }
 }
 
@@ -282,4 +280,6 @@ public class VolunteerDTO
     public int? AvailableVolunteeringHours { get; set; }
     public List<InterestType>? Interests { get; set; }
     public List<SkillType>? Skills { get; set; }
+
+    public double TrustScore { get; set; }
 }

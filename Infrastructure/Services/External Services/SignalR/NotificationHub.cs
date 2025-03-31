@@ -1,12 +1,13 @@
 using Microsoft.AspNetCore.SignalR;
 
+
 namespace Infrastructure.Services.External_Services.SignalR;
 
 public class NotificationHub : Hub
 {
-    public async Task SendNotification(string userId, string message)
+    public async Task SendNotification(string userId, string message, string charityName = null)
     {
-        await Clients.User(userId).SendAsync("ReceiveNotification", message);
+        await Clients.User(userId).SendAsync("ReceiveNotification", message, charityName);
     }
 
     public async Task UpdateNotifications(string userId, List<Notification> notifications)

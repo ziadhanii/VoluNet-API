@@ -1,4 +1,5 @@
 using Core.Entities.Auth;
+using Core.Interfaces.Services;
 using DotnetGeminiSDK;
 using Infrastructure.Services;
 
@@ -104,15 +105,20 @@ public class Program
         builder.Services.AddScoped<IAuthService, AuthService>();
         builder.Services.AddScoped<IAttendanceService, AttendanceService>();
         builder.Services.AddScoped<IQRCodeService, QRCodeService>();
+        // builder.Services.AddScoped<IPostService, PostService>();
         builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
-        builder.Services.AddScoped(typeof(IUnitOfWork), typeof(UnitOfWork));
+        builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+        builder.Services.AddScoped<IIdentityVerificationService, IdentityVerificationService>();
+        
+        
         builder.Services.AddAutoMapper(typeof(MappingProfiles).Assembly);
 
         builder.Services.AddCors(options =>
         {
             options.AddPolicy("AllowReactApp", policy =>
             {
-                policy.WithOrigins(builder.Configuration["Cors:AllowReactApp"].Split(','))
+                //WithOrigins(builder.Configuration["Cors:AllowReactApp"].Split(',')) 
+                policy.AllowAnyOrigin()
                     .AllowAnyMethod()
                     .AllowAnyHeader();
             });
@@ -144,6 +150,17 @@ public class Program
             c.SwaggerDoc(SwaggerDocsConstant.Charity, new OpenApiInfo
             {
                 Title = "Charity API", Version = "v1" , Description = "API for Charity functionalities",
+                Contact = new OpenApiContact
+                {
+                    Name = "VoluNet Team",
+                    Email = "ziadhani64@gmail.com",
+                    Url = new Uri("https://www.linkedin.com/in/ziad-hani")
+                }
+            });
+            
+            c.SwaggerDoc(SwaggerDocsConstant.Admin, new OpenApiInfo
+            {
+                Title = "Admin API", Version = "v1" , Description = "API for Admin functionalities",
                 Contact = new OpenApiContact
                 {
                     Name = "VoluNet Team",
@@ -205,7 +222,7 @@ public class Program
 
         var app = builder.Build();
 
-        app.MapHub<NotificationHub>("/notification");
+        app.MapHub<NotificationHub>("/notificationHub");
 
         // Database Migration and Seeding
         using var scope = app.Services.CreateScope();
@@ -239,6 +256,8 @@ public class Program
         {
             c.SwaggerEndpoint("/swagger/charity/swagger.json", "Charity API V1");
             c.SwaggerEndpoint("/swagger/volunteer/swagger.json", "Volunteer API V1");
+            c.SwaggerEndpoint("/swagger/admin/swagger.json", "Admin API V1");
+            
             c.RoutePrefix = string.Empty;
             c.DisplayRequestDuration();
         });

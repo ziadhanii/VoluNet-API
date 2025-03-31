@@ -4,7 +4,7 @@ namespace Core.Interfaces;
 
 public interface INotificationService
 {
-    Task AddNotificationAsync(string userId, string message, string? charityName = null);
+    Task AddNotificationAsync(string userId, string message, string? senderName = null);
     Task<List<Notification>> GetUserNotificationsAsync(string userId);
     Task<bool> MarkNotificationAsReadAsync(int notificationId);
     Task MarkAllNotificationsAsReadAsync(string userId);

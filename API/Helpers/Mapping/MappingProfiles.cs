@@ -1,5 +1,7 @@
 using API.DTOs.Charity;
 using API.Helpers.PictureResolver;
+using Core.DTOs;
+using Infrastructure.Services;
 
 namespace API.Helpers.Mapping;
 
@@ -109,5 +111,31 @@ public class MappingProfiles : Profile
         CreateMap<Volunteer, VolunteerHoursDto>()
             .ForMember(dest => dest.PictureUrl, opt => opt.MapFrom<PictureUrlResolver<Volunteer, VolunteerHoursDto>>())
             .ForMember(dest => dest.Hours, opt => opt.MapFrom(src => src.VolunteerHours));
+
+
+        CreateMap<Post, PostDto>()
+            .ForMember(d => d.AuthorName, o => o.MapFrom(s => s.Author.FullName))
+            .ForMember(d => d.CommentsCount, o => o.MapFrom(s => s.Comments.Count))
+            .ForMember(d => d.LikesCount, o => o.MapFrom(s => s.Likes.Count));
+
+        CreateMap<CreatePostDto, Post>();
+
+        CreateMap<UpdatePostDto, Post>();
+
+        CreateMap<Comment, CommentToReturnDto>()
+            .ForMember(d => d.AuthorName, o => o.MapFrom(s => s.Author.FullName));
+
+        CreateMap<CreateCommentDto, Comment>();
+
+        CreateMap<UpdateCommentDto, Comment>();
+
+        CreateMap<Report, ReportToReturnDto>()
+            .ForMember(d => d.ReporterName, o => o.MapFrom(s => s.Reporter.FullName));
+
+        CreateMap<CreateReportDto, Report>();
+
+        CreateMap<IdentityVerification, IdentityVerificationToReturnDto>()
+            .ForMember(dest => dest.PictureUrl,
+                opt => opt.MapFrom<PictureUrlResolver<IdentityVerification, IdentityVerificationToReturnDto>>());
     }
 }

@@ -24,4 +24,5 @@ public class UpdateVolunteerProfile
     public int? AvailableVolunteeringHours { get; set; }
     public List<InterestType>? Interests { get; set; }
     public List<SkillType>? Skills { get; set; }
+    public double TrustScore { get; set; }
 }

@@ -62,7 +62,8 @@ public class DailyTasksController(
     /// <returns>The created <see cref="DailyTaskToReturnDto"/> object.</returns>
     [HttpPost]
     [InvalidateCache("DailyTasks")]
-    [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
+    [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Admin)]
+    [Authorize(Roles = Roles.Admin)]
     public async Task<ActionResult> CreateDailyTask([FromForm] CreateDailyTaskDto taskDto)
     {
         if (taskDto.Hours <= 0)
@@ -88,7 +89,8 @@ public class DailyTasksController(
     /// <returns>The updated <see cref="DailyTaskToReturnDto"/> object.</returns>
     [HttpPut("{id:int}")]
     [InvalidateCache("DailyTasks")]
-    [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
+    [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Admin)]
+    [Authorize(Roles = Roles.Admin)]
     public async Task<ActionResult> UpdateDailyTask(int id, [FromForm] UpdateDailyTaskDto taskDto)
     {
         var task = await unitOfWork.Repository<DailyTask>().GetByIdAsync(id);
@@ -200,7 +202,8 @@ public class DailyTasksController(
     /// <returns>A success message upon deletion.</returns>
     [HttpDelete("{id:int}")]
     [InvalidateCache("DailyTasks")]
-    [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
+    [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Admin)]
+    [Authorize(Roles = Roles.Admin)]
     public async Task<ActionResult> DeleteDailyTask(int id)
     {
         var task = await unitOfWork.Repository<DailyTask>().GetByIdAsync(id);

@@ -4,41 +4,67 @@ using Microsoft.AspNetCore.SignalR;
 
 namespace Infrastructure.Services.Internal_Services;
 
-public class NotificationService(VoluNetContext context, IHubContext<NotificationHub> hubContext)
+public class NotificationService(
+    VoluNetContext context,
+    IHubContext<NotificationHub> hubContext,
+    IEmailService emailService)
     : INotificationService
 {
-    public async Task AddNotificationAsync(string userId, string message, string? charityName = null)
+    private Notification? _currentNotification;
+
+    public async Task AddNotificationAsync(string userId, string message, string? senderName = null)
     {
         if (string.IsNullOrWhiteSpace(userId) || string.IsNullOrWhiteSpace(message))
             return;
 
-        var notification = new Notification
+        _currentNotification = new Notification
         {
-            UserId = userId,
+            ReceiverId = userId,
             Message = message,
-            CharityName = charityName,
+            SenderName = senderName,
             CreatedAt = DateTime.UtcNow,
             IsRead = false
         };
 
-        await context.Notifications.AddAsync(notification);
+        await context.Notifications.AddAsync(_currentNotification);
         await context.SaveChangesAsync();
 
-        if (!string.IsNullOrWhiteSpace(charityName))
+        await SendEmailNotification(userId, message, senderName); 
+        await SendRealTimeNotification(userId, message, senderName); 
+    }
+
+    private async Task SendEmailNotification(string userId, string message, string? charityName)
+    {
+        if (_currentNotification == null) return;
+
+        var user = await context.Users.FindAsync(userId);
+        if (user == null || string.IsNullOrWhiteSpace(user.Email)) return;
+
+        var subject = charityName != null 
+            ? $"New notification from {charityName}" 
+            : "New notification";
+
+        await emailService.SendEmailAsync(user.Email, subject, message);
+    }
+    
+    private async Task SendRealTimeNotification(string userId, string message, string? charityName)
+    {
+        if (_currentNotification == null) return;
+
+        var notificationMessage = new Notification()
         {
-            await hubContext.Clients.User(userId).SendAsync("ReceiveNotification", new
-            {
-                message = message,
-                charityName = charityName
-            });
-        }
-        else
-        {
-            await hubContext.Clients.User(userId).SendAsync("ReceiveNotification", new
-            {
-                message = message
-            });
-        }
+            SenderId = _currentNotification.SenderId,
+            SenderName = _currentNotification.SenderName,
+            SenderPictureUrl = _currentNotification.SenderPictureUrl,
+            ReceiverId = _currentNotification.ReceiverId,
+            ReceiverName = _currentNotification.ReceiverName,
+            Title = _currentNotification.Title,
+            Message = _currentNotification.Message,
+            IsRead = _currentNotification.IsRead,
+            CreatedAt = _currentNotification.CreatedAt
+        };
+
+        await hubContext.Clients.User(userId).SendAsync("ReceiveNotification", notificationMessage);
     }
 
     public async Task<List<Notification>> GetUserNotificationsAsync(string userId)
@@ -47,7 +73,7 @@ public class NotificationService(VoluNetContext context, IHubContext<Notificatio
             return new List<Notification>();
 
         var notifications = await context.Notifications
-            .Where(n => n.UserId == userId && !n.IsRead)
+            .Where(n => n.ReceiverId == userId && !n.IsRead)
             .OrderByDescending(n => n.CreatedAt)
             .ToListAsync();
 
@@ -61,7 +87,7 @@ public class NotificationService(VoluNetContext context, IHubContext<Notificatio
             return new List<Notification>();
 
         var notifications = await context.Notifications
-            .Where(n => n.UserId == userId && n.IsRead)
+            .Where(n => n.ReceiverId == userId && n.IsRead)
             .OrderByDescending(n => n.CreatedAt)
             .ToListAsync();
 
@@ -78,7 +104,7 @@ public class NotificationService(VoluNetContext context, IHubContext<Notificatio
         notification.IsRead = true;
         await context.SaveChangesAsync();
 
-        await hubContext.Clients.User(notification.UserId).SendAsync("NotificationRead", notificationId);
+        await hubContext.Clients.User(notification.ReceiverId).SendAsync("NotificationRead", notificationId);
         return true;
     }
 
@@ -88,7 +114,7 @@ public class NotificationService(VoluNetContext context, IHubContext<Notificatio
             return;
 
         var notifications = await context.Notifications
-            .Where(n => n.UserId == userId && !n.IsRead)
+            .Where(n => n.ReceiverId == userId && !n.IsRead)
             .ToListAsync();
 
         notifications.ForEach(n => n.IsRead = true);
@@ -100,7 +126,7 @@ public class NotificationService(VoluNetContext context, IHubContext<Notificatio
     public async Task<bool> DeleteNotificationAsync(int notificationId, string userId)
     {
         var notification = await context.Notifications
-            .FirstOrDefaultAsync(n => n.Id == notificationId && n.UserId == userId);
+            .FirstOrDefaultAsync(n => n.Id == notificationId && n.ReceiverId == userId);
 
         if (notification == null)
             return false;
@@ -115,7 +141,7 @@ public class NotificationService(VoluNetContext context, IHubContext<Notificatio
     public async Task<bool> DeleteReadNotificationsAsync(string userId)
     {
         var readNotifications = await context.Notifications
-            .Where(n => n.IsRead && n.UserId == userId)
+            .Where(n => n.IsRead && n.ReceiverId == userId)
             .ToListAsync();
 
         if (readNotifications.Count == 0)
@@ -131,7 +157,7 @@ public class NotificationService(VoluNetContext context, IHubContext<Notificatio
     public async Task<bool> DeleteAllNotificationsAsync(string userId)
     {
         var notifications = await context.Notifications
-            .Where(n => n.UserId == userId)
+            .Where(n => n.ReceiverId == userId)
             .ToListAsync();
 
         if (notifications == null || notifications.Count == 0)
