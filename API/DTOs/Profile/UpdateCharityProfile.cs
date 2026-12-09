@@ -10,7 +10,6 @@ public class UpdateCharityProfile
     public string? Description { get; set; }
 
     [AllowedExtensions(FileSettings.AllowedExtensions)]
-    [MaxFileSize(FileSettings.MaxFileSizeInBytes)]
     public IFormFile? PictureImage { get; set; }
 
     public string? WebsiteUrl { get; set; }

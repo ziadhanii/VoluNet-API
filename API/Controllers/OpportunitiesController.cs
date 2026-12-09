@@ -38,7 +38,6 @@ public class OpportunitiesController(
     [ProducesResponseType(typeof(Pagination<OpportunityToReturnDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
-    
     public async Task<ActionResult<Pagination<OpportunityToReturnDto>>> GetOpportunities(
         [FromQuery] OpportunitySpecParams specParams)
 
@@ -76,6 +75,67 @@ public class OpportunitiesController(
         var data = mapper.Map<IReadOnlyList<OpportunityToReturnDto>>(opportunities);
 
         return Ok(new Pagination<OpportunityToReturnDto>(specParams.PageIndex, specParams.PageSize, count, data));
+    }
+
+    /// <summary>
+    /// Retrieves a complete list of volunteer opportunities based on the user's account type without pagination.
+    /// </summary>
+    /// <returns>
+    /// A complete list of volunteer opportunities.
+    /// - Returns 200 OK with the list of opportunities if successful.
+    /// - Returns 400 Bad Request if the user is not authenticated or the account type is unsupported.
+    /// - Returns 404 Not Found if the user does not exist.
+    /// </returns>
+    /// <remarks>
+    /// This endpoint is accessible only to users with the "Volunteer" or "Charity" roles.
+    /// </remarks>
+    /// <response code="200">Successfully retrieves a complete list of opportunities.</response>
+    /// <response code="400">The user is not authenticated or their account type is unsupported.</response>
+    /// <response code="404">The user was not found in the system.</response>
+    [HttpGet("all")]
+    [Authorize(Roles = $"{Roles.Volunteer},{Roles.Charity}")]
+    [ProducesResponseType(typeof(IReadOnlyList<OpportunityToReturnDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<IReadOnlyList<OpportunityToReturnDto>>> GetAllOpportunities()
+    {
+        var userEmail = User.FindFirstValue("Email");
+
+        if (string.IsNullOrWhiteSpace(userEmail))
+            return BadRequest(new ApiResponse(400,
+                "We couldn't verify your email. Please make sure you're logged in and try again."));
+
+        var user = await accountManager.FindByEmailAsync(userEmail);
+
+        if (user == null)
+            return NotFound(new ApiResponse(404,
+                "User not found. Please check your email or sign up for an account."));
+
+        // Create a spec with default parameters that will be ignored for pagination
+        var defaultSpecParams = new OpportunitySpecParams { PageIndex = 1, PageSize = int.MaxValue };
+        OpportunityWithCharitySpecifications spec;
+
+        if (user is Charity charity)
+        {
+            spec = new OpportunityWithCharitySpecifications(defaultSpecParams, charityId: charity.Id);
+        }
+        else if (user is Volunteer volunteer)
+        {
+            spec = new OpportunityWithCharitySpecifications(defaultSpecParams, volunteerId: volunteer.Id);
+        }
+        else
+        {
+            return BadRequest(new ApiResponse(400, "Your account type is not supported for this feature."));
+        }
+
+        var opportunities = await unitOfWork.Repository<Opportunity>().GetAllWithSpecAsync(spec);
+
+        if (opportunities == null || !opportunities.Any())
+            return Ok(new List<OpportunityToReturnDto>());
+
+        var data = mapper.Map<IReadOnlyList<OpportunityToReturnDto>>(opportunities);
+
+        return Ok(data);
     }
 
     /// <summary>
@@ -185,16 +245,9 @@ public class OpportunitiesController(
     [ProducesResponseType(typeof(IReadOnlyList<string>), StatusCodes.Status200OK)]
     public async Task<ActionResult<IReadOnlyList<string>>> GetCharitiesNames()
     {
-        try
-        {
-            var charities = await unitOfWork.Repository<Charity>().GetAllAsync();
-            var charityNames = charities.Select(c => c.FullName).Distinct().ToList();
-            return Ok(charityNames);
-        }
-        catch
-        {
-            return null;
-        }
+        var charities = await unitOfWork.Repository<Charity>().GetAllAsync();
+        var charityNames = charities.Select(c => c.FullName).Distinct().ToList();
+        return Ok(charityNames);
     }
 
 

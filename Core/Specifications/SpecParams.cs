@@ -2,8 +2,8 @@ namespace Core.Specifications;
 
 public class SpecParams
 {
-    private const int MaxPageSize = 30;
-    private int pageSize = 20;
+    private const int MaxPageSize = 10;
+    private int pageSize = 8;
     public int PageIndex { get; set; } = 1;
 
     public int PageSize

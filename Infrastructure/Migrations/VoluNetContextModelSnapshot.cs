@@ -56,6 +56,45 @@ namespace Infrastructure.Migrations
                     b.ToTable("Attendances");
                 });
 
+            modelBuilder.Entity("Core.Entities.Chat.ChatMessage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsRead")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ReceiverId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("ReceiverType")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SenderId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("SenderType")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("SentAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SenderId", "ReceiverId");
+
+                    b.ToTable("ChatMessages");
+                });
+
             modelBuilder.Entity("Core.Entities.Comment", b =>
                 {
                     b.Property<int>("Id")
@@ -91,6 +130,36 @@ namespace Infrastructure.Migrations
                     b.ToTable("Comments");
                 });
 
+            modelBuilder.Entity("Core.Entities.ConnectedUser", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("ConnectedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ConnectionId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("LastActivity")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ConnectedUsers");
+                });
+
             modelBuilder.Entity("Core.Entities.DailyTask", b =>
                 {
                     b.Property<int>("Id")
@@ -112,9 +181,6 @@ namespace Infrastructure.Migrations
                     b.Property<string>("Instructions")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<bool>("IsCompleted")
-                        .HasColumnType("bit");
-
                     b.Property<string>("Location")
                         .HasColumnType("nvarchar(max)");
 
@@ -125,12 +191,7 @@ namespace Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("VolunteerId")
-                        .HasColumnType("nvarchar(450)");
-
                     b.HasKey("Id");
-
-                    b.HasIndex("VolunteerId");
 
                     b.ToTable("DailyTask", (string)null);
                 });
@@ -387,6 +448,67 @@ namespace Infrastructure.Migrations
                     b.ToTable("Reports");
                 });
 
+            modelBuilder.Entity("Core.Entities.Reward", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PictureUrl")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("PointsRequired")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Reward");
+                });
+
+            modelBuilder.Entity("Core.Entities.VolunteerDailyTask", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("DailyTaskId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsCompleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("VolunteerId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DailyTaskId");
+
+                    b.HasIndex("VolunteerId");
+
+                    b.ToTable("VolunteerDailyTasks");
+                });
+
             modelBuilder.Entity("Core.Entities.VolunteerInCharity", b =>
                 {
                     b.Property<string>("VolunteerId")
@@ -442,6 +564,39 @@ namespace Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("VolunteersInOpportunities", (string)null);
+                });
+
+            modelBuilder.Entity("Core.Entities.VolunteerReward", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("EarnedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsRedeemed")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("RedeemedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("RewardId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("VolunteerId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RewardId");
+
+                    b.HasIndex("VolunteerId");
+
+                    b.ToTable("VolunteerReward");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
@@ -735,13 +890,16 @@ namespace Infrastructure.Migrations
                     b.PrimitiveCollection<string>("Skills")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("TotalPoints")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TotalVolunteerHours")
+                        .HasColumnType("int");
+
                     b.Property<int?>("TotalYearsOfExperienceInVolunteering")
                         .HasColumnType("int");
 
                     b.Property<int>("VerificationStatus")
-                        .HasColumnType("int");
-
-                    b.Property<int>("VolunteerHours")
                         .HasColumnType("int");
 
                     b.Property<string>("WhatsAppNumber")
@@ -786,16 +944,6 @@ namespace Infrastructure.Migrations
                     b.Navigation("Author");
 
                     b.Navigation("Post");
-                });
-
-            modelBuilder.Entity("Core.Entities.DailyTask", b =>
-                {
-                    b.HasOne("Core.Entities.Volunteer", "Volunteer")
-                        .WithMany("DailyTasks")
-                        .HasForeignKey("VolunteerId")
-                        .OnDelete(DeleteBehavior.SetNull);
-
-                    b.Navigation("Volunteer");
                 });
 
             modelBuilder.Entity("Core.Entities.IdentityVerification", b =>
@@ -873,6 +1021,25 @@ namespace Infrastructure.Migrations
                     b.Navigation("Reporter");
                 });
 
+            modelBuilder.Entity("Core.Entities.VolunteerDailyTask", b =>
+                {
+                    b.HasOne("Core.Entities.DailyTask", "DailyTask")
+                        .WithMany("VolunteerDailyTasks")
+                        .HasForeignKey("DailyTaskId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.Volunteer", "Volunteer")
+                        .WithMany("VolunteerDailyTasks")
+                        .HasForeignKey("VolunteerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("DailyTask");
+
+                    b.Navigation("Volunteer");
+                });
+
             modelBuilder.Entity("Core.Entities.VolunteerInCharity", b =>
                 {
                     b.HasOne("Core.Entities.Charity", "Charity")
@@ -907,6 +1074,25 @@ namespace Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Opportunity");
+
+                    b.Navigation("Volunteer");
+                });
+
+            modelBuilder.Entity("Core.Entities.VolunteerReward", b =>
+                {
+                    b.HasOne("Core.Entities.Reward", "Reward")
+                        .WithMany("VolunteerRewards")
+                        .HasForeignKey("RewardId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.Volunteer", "Volunteer")
+                        .WithMany("VolunteerRewards")
+                        .HasForeignKey("VolunteerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Reward");
 
                     b.Navigation("Volunteer");
                 });
@@ -1023,6 +1209,11 @@ namespace Infrastructure.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Core.Entities.DailyTask", b =>
+                {
+                    b.Navigation("VolunteerDailyTasks");
+                });
+
             modelBuilder.Entity("Core.Entities.Opportunity", b =>
                 {
                     b.Navigation("VolunteerOpportunities");
@@ -1037,6 +1228,11 @@ namespace Infrastructure.Migrations
                     b.Navigation("Reports");
                 });
 
+            modelBuilder.Entity("Core.Entities.Reward", b =>
+                {
+                    b.Navigation("VolunteerRewards");
+                });
+
             modelBuilder.Entity("Core.Entities.Charity", b =>
                 {
                     b.Navigation("VolunteerCharities");
@@ -1046,9 +1242,11 @@ namespace Infrastructure.Migrations
 
             modelBuilder.Entity("Core.Entities.Volunteer", b =>
                 {
-                    b.Navigation("DailyTasks");
-
                     b.Navigation("IdentityVerification");
+
+                    b.Navigation("VolunteerDailyTasks");
+
+                    b.Navigation("VolunteerRewards");
 
                     b.Navigation("volunteerInCharity");
 

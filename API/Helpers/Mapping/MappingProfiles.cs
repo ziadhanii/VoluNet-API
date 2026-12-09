@@ -1,4 +1,5 @@
 using API.DTOs.Charity;
+using API.DTOs.Reward;
 using API.Helpers.PictureResolver;
 using Core.DTOs;
 using Infrastructure.Services;
@@ -25,13 +26,11 @@ public class MappingProfiles : Profile
                     src.MaxVolunteers.HasValue ? src.MaxVolunteers.Value : dest.MaxVolunteers))
             .ForMember(o => o.TotalHours,
                 opt => opt.MapFrom((src, dest) => src.TotalHours.HasValue ? src.TotalHours.Value : dest.TotalHours))
-            .ForAllMembers(opt => opt.Condition((src, dest, srcMember) => srcMember != null));
-
-
-        // Mapping for Opportunity to OpportunityToReturnDto
+            .ForAllMembers(opt => opt.Condition((src, dest, srcMember) => srcMember != null));        // Mapping for Opportunity to OpportunityToReturnDto
         CreateMap<Opportunity, OpportunityToReturnDto>()
             .ForMember(d => d.CharityName, opt => opt.MapFrom(src => src.Charity.FullName))
-            .ForMember(d => d.PictureUrl, o => o.MapFrom<PictureUrlResolver<Opportunity, OpportunityToReturnDto>>());
+            .ForMember(d => d.PictureUrl, o => o.MapFrom<PictureUrlResolver<Opportunity, OpportunityToReturnDto>>())
+            .ForMember(d => d.VolunteerCount, o => o.MapFrom(src => src.ApprovedVolunteerCount));
 
         // Mapping for Charity to CharityProfileToReturnDto
         CreateMap<Charity, CharityProfileToReturnDto>()
@@ -51,15 +50,11 @@ public class MappingProfiles : Profile
         // Mapping for UpdateCharityProfile to Charity
         CreateMap<UpdateCharityProfile, Charity>()
             .ForMember(dest => dest.PictureUrl, opt => opt.Ignore())
-            .ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
-
-
-        CreateMap<VolunteerInOpportunity, OpportunityApplicationDto>()
+            .ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null)); CreateMap<VolunteerInOpportunity, OpportunityApplicationDto>()
             .ForMember(dest => dest.OpportunityTitle, opt => opt.MapFrom(src => src.Opportunity.Title))
             .ForMember(dest => dest.PictureUrl, opt => opt.MapFrom<PictureUrlResolverForOpportunityApplication>())
-            .ForMember(dest => dest.Status, opt => opt.MapFrom(src => src.Status.ToString()));
-
-        CreateMap<VolunteerInOpportunity, VolunteerOpportunityToReturnDto>()
+            .ForMember(dest => dest.Status, opt => opt.MapFrom(src => src.Status.ToString()))
+            .ForMember(dest => dest.Rating, opt => opt.MapFrom(src => src.Rating)); CreateMap<VolunteerInOpportunity, VolunteerOpportunityToReturnDto>()
             .ForMember(dest => dest.Status, opt => opt.MapFrom(src => src.Status.ToString()))
             .ForMember(dest => dest.OpportunityName, opt => opt.MapFrom(src => src.Opportunity.Title))
             .ForMember(dest => dest.ApplicationDate, opt => opt.MapFrom(src => src.ApplicationDate))
@@ -71,27 +66,27 @@ public class MappingProfiles : Profile
             .ForMember(dest => dest.VolunteerPhone, opt => opt.MapFrom(src => src.Volunteer.PhoneNumber))
             .ForMember(dest => dest.VolunteerId, opt => opt.MapFrom(src => src.VolunteerId))
             .ForMember(dest => dest.PictureUrl, opt => opt.MapFrom<PictureUrlResolverForVolunteerOpportunity>())
+            .ForMember(dest => dest.VolunteerPictureUrl, opt => opt.MapFrom<VolunteerPictureUrlResolver>())
             .ForMember(dest => dest.RejectionReason, opt => opt.MapFrom(
                 src => src.Status == VolunteerOpportunityStatus.Rejected
                     ? src.RejectionReason
-                    : "لا يوجد"));
+                    : "لا يوجد"))
+            .ForMember(dest => dest.Rating, opt => opt.MapFrom(src => src.Rating));
 
 
         CreateMap<Charity, CharityDto>()
             .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.Id))
             .ForMember(dest => dest.FullName, opt => opt.MapFrom(src => src.FullName))
             .ForMember(dest => dest.Description, opt => opt.MapFrom(src => src.Description))
-            .ForMember(dest => dest.PictureUrl, opt => opt.MapFrom<PictureUrlResolver<Charity, CharityDto>>());
-
-
-        CreateMap<DailyTask, DailyTaskToReturnDto>()
+            .ForMember(dest => dest.PictureUrl, opt => opt.MapFrom<PictureUrlResolver<Charity, CharityDto>>()); CreateMap<DailyTask, DailyTaskToReturnDto>()
             .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.Id))
             .ForMember(dest => dest.Title, opt => opt.MapFrom(src => src.Title))
             .ForMember(dest => dest.Description, opt => opt.MapFrom(src => src.Description))
             .ForMember(dest => dest.Hours, opt => opt.MapFrom(src => src.Hours))
             .ForMember(dest => dest.Location, opt => opt.MapFrom(src => src.Location))
             .ForMember(dest => dest.PictureUrl,
-                opt => opt.MapFrom<PictureUrlResolver<DailyTask, DailyTaskToReturnDto>>());
+                opt => opt.MapFrom<PictureUrlResolver<DailyTask, DailyTaskToReturnDto>>())
+            .ForMember(dest => dest.IsCompletedByCurrentUser, opt => opt.Ignore());
 
         CreateMap<CreateDailyTaskDto, DailyTask>()
             .ForMember(dest => dest.Title, opt => opt.MapFrom(src => src.Title))
@@ -110,32 +105,24 @@ public class MappingProfiles : Profile
 
         CreateMap<Volunteer, VolunteerHoursDto>()
             .ForMember(dest => dest.PictureUrl, opt => opt.MapFrom<PictureUrlResolver<Volunteer, VolunteerHoursDto>>())
-            .ForMember(dest => dest.Hours, opt => opt.MapFrom(src => src.VolunteerHours));
+            .ForMember(dest => dest.Hours, opt => opt.MapFrom(src => src.TotalVolunteerHours));
 
+        
+        CreateMap<Reward, RewardDto>()
+            .ForMember(d => d.ImageUrl, o => o.MapFrom<PictureUrlResolver<Reward, RewardDto>>());
 
-        CreateMap<Post, PostDto>()
-            .ForMember(d => d.AuthorName, o => o.MapFrom(s => s.Author.FullName))
-            .ForMember(d => d.CommentsCount, o => o.MapFrom(s => s.Comments.Count))
-            .ForMember(d => d.LikesCount, o => o.MapFrom(s => s.Likes.Count));
+        CreateMap<CreateRewardDto, Reward>()
+            .ForMember(d => d.CreatedAt, o => o.MapFrom(_ => DateTime.UtcNow))
+            .ForMember(d => d.VolunteerRewards, o => o.Ignore());
 
-        CreateMap<CreatePostDto, Post>();
+        CreateMap<UpdateRewardDto, Reward>()
+            .ForMember(d => d.CreatedAt, o => o.Ignore())
+            .ForMember(d => d.VolunteerRewards, o => o.Ignore());
 
-        CreateMap<UpdatePostDto, Post>();
+        CreateMap<VolunteerReward, VolunteerRewardDto>()
+            .ForMember(d => d.RewardName, o => o.MapFrom(s => s.Reward.Name))
+            .ForMember(d => d.Description, o => o.MapFrom(s => s.Reward.Description))
+            .ForMember(d => d.PictureUrl, o => o.MapFrom<PictureUrlResolver<VolunteerReward, VolunteerRewardDto>>());
 
-        CreateMap<Comment, CommentToReturnDto>()
-            .ForMember(d => d.AuthorName, o => o.MapFrom(s => s.Author.FullName));
-
-        CreateMap<CreateCommentDto, Comment>();
-
-        CreateMap<UpdateCommentDto, Comment>();
-
-        CreateMap<Report, ReportToReturnDto>()
-            .ForMember(d => d.ReporterName, o => o.MapFrom(s => s.Reporter.FullName));
-
-        CreateMap<CreateReportDto, Report>();
-
-        CreateMap<IdentityVerification, IdentityVerificationToReturnDto>()
-            .ForMember(dest => dest.PictureUrl,
-                opt => opt.MapFrom<PictureUrlResolver<IdentityVerification, IdentityVerificationToReturnDto>>());
     }
 }

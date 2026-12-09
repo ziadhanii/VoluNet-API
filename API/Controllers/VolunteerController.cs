@@ -28,7 +28,7 @@ public class VolunteerController(VoluNetContext context, IEmailService emailServ
                 PictureUrl = v.Volunteer.PictureUrl,
                 Email = v.Volunteer.Email,
                 PhoneNumber = v.Volunteer.PhoneNumber,
-                VolunteerHours = v.Volunteer.VolunteerHours,
+                VolunteerHours = v.Volunteer.TotalVolunteerHours,
                 TotalVolunteerHours = v.Volunteer.TotalVolunteerHours,
                 HoursForOpportunities = v.Volunteer.HoursForOpportunities,
                 HoursForDailyTasks = v.Volunteer.HoursForDailyTasks,
@@ -45,7 +45,6 @@ public class VolunteerController(VoluNetContext context, IEmailService emailServ
                 AvailableVolunteeringHours = v.Volunteer.AvailableVolunteeringHours,
                 Interests = v.Volunteer.Interests,
                 Skills = v.Volunteer.Skills,
-                TrustScore = v.Volunteer.TrustScore
             })
             .GroupBy(v => v.Id)
             .Select(g => g.First())
@@ -81,7 +80,7 @@ public class VolunteerController(VoluNetContext context, IEmailService emailServ
                 PictureUrl = v.Volunteer.PictureUrl,
                 Email = v.Volunteer.Email,
                 PhoneNumber = v.Volunteer.PhoneNumber,
-                VolunteerHours = v.Volunteer.VolunteerHours,
+                VolunteerHours = v.Volunteer.TotalVolunteerHours,
                 TotalVolunteerHours = v.Volunteer.TotalVolunteerHours,
                 HoursForOpportunities = v.Volunteer.HoursForOpportunities,
                 HoursForDailyTasks = v.Volunteer.HoursForDailyTasks,
@@ -98,7 +97,6 @@ public class VolunteerController(VoluNetContext context, IEmailService emailServ
                 AvailableVolunteeringHours = v.Volunteer.AvailableVolunteeringHours,
                 Interests = v.Volunteer.Interests,
                 Skills = v.Volunteer.Skills,
-                TrustScore = v.Volunteer.TrustScore
             })
             .ToListAsync();
 
@@ -190,7 +188,7 @@ public class VolunteerController(VoluNetContext context, IEmailService emailServ
                 PictureUrl = v.PictureUrl,
                 Email = v.Email,
                 PhoneNumber = v.PhoneNumber,
-                VolunteerHours = v.VolunteerHours,
+                VolunteerHours = v.TotalVolunteerHours,
                 TotalVolunteerHours = v.TotalVolunteerHours,
                 HoursForOpportunities = v.HoursForOpportunities,
                 HoursForDailyTasks = v.HoursForDailyTasks,
@@ -207,7 +205,6 @@ public class VolunteerController(VoluNetContext context, IEmailService emailServ
                 AvailableVolunteeringHours = v.AvailableVolunteeringHours,
                 Interests = v.Interests,
                 Skills = v.Skills,
-                TrustScore = v.TrustScore
             })
             .FirstOrDefaultAsync();
 
@@ -215,6 +212,52 @@ public class VolunteerController(VoluNetContext context, IEmailService emailServ
             return NotFound(new ApiResponse(404, "Volunteer not found"));
 
         return Ok(volunteer);
+    }
+
+
+    [HttpDelete("{volunteerId}")]
+    public async Task<IActionResult> DeleteVolunteer(string volunteerId)
+    {
+        var charityId = User.GetId();
+        if (string.IsNullOrEmpty(charityId))
+            return Unauthorized(new ApiResponse(401, "User not authorized."));
+
+        var isDirectVolunteer = await context.VolunteerInCharities
+            .AnyAsync(v => v.VolunteerId == volunteerId && v.CharityId == charityId);
+
+        var isVolunteerInOpportunity = await context.VolunteersInOpportunities
+            .AnyAsync(v => v.VolunteerId == volunteerId && v.Opportunity.CharityId == charityId);
+
+        if (!isDirectVolunteer && !isVolunteerInOpportunity)
+            return BadRequest(new ApiResponse(400, "Volunteer is not associated with the charity"));
+
+        var volunteer = await context.Volunteers.FindAsync(volunteerId);
+        if (volunteer == null)
+            return NotFound(new ApiResponse(404, "Volunteer not found"));
+
+        var relatedOpportunities = context.VolunteersInOpportunities
+            .Where(vo => vo.VolunteerId == volunteerId);
+        context.VolunteersInOpportunities.RemoveRange(relatedOpportunities);
+        
+        var relatedEntries = context.VolunteerInCharities
+            .Where(vc => vc.VolunteerId == volunteerId);
+        context.VolunteerInCharities.RemoveRange(relatedEntries);
+        
+        var relatedNotifications = context.Notifications
+            .Where(n => n.ReceiverId == volunteerId);
+        context.Notifications.RemoveRange(relatedNotifications);
+        
+        var relatedDailyTasks = context.VolunteerDailyTasks
+            .Where(vdt => vdt.VolunteerId == volunteerId);
+        context.VolunteerDailyTasks.RemoveRange(relatedDailyTasks);
+        
+        
+        
+        context.Volunteers.Remove(volunteer);
+
+        await context.SaveChangesAsync();
+
+        return Ok(new ApiResponse(200, "Volunteer deleted successfully"));
     }
 }
 

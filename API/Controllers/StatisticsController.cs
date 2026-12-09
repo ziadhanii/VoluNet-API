@@ -12,7 +12,7 @@ public class StatisticsController(VoluNetContext context) : BaseApiController
     public async Task<ActionResult<TotalVolunteerHoursDto>> GetTotalVolunteerHours()
     {
         var totalVolunteerHours = await context.Volunteers
-            .SumAsync(v => v.VolunteerHours);
+            .SumAsync(v => v.TotalVolunteerHours);
 
         if (totalVolunteerHours == 0)
             return NotFound(new ApiResponse(404, "No volunteers found"));
@@ -65,7 +65,7 @@ public class StatisticsController(VoluNetContext context) : BaseApiController
         var totalCompletedHours = allOpportunities
             .Sum(o => o.VolunteerOpportunities
                 .Where(vo => vo.Status == VolunteerOpportunityStatus.Approved && vo.OpportunityId != null)
-                .Sum(vo => Math.Min(vo.Volunteer.VolunteerHours, o.TotalHours)));
+                .Sum(vo => Math.Min(vo.Volunteer.TotalVolunteerHours, o.TotalHours)));
 
         if (totalCompletedHours == 0)
             return Ok(new List<CategoryPercentageDto>());
@@ -79,7 +79,7 @@ public class StatisticsController(VoluNetContext context) : BaseApiController
                     ? (int)Math.Round(
                         g.Sum(o => o.VolunteerOpportunities
                             .Where(vo => vo.Status == VolunteerOpportunityStatus.Approved && vo.OpportunityId != null)
-                            .Sum(vo => Math.Min(vo.Volunteer.VolunteerHours, o.TotalHours)))
+                            .Sum(vo => Math.Min(vo.Volunteer.TotalVolunteerHours, o.TotalHours)))
                         / (double)totalCompletedHours * 100)
                     : 0
             })
@@ -104,7 +104,7 @@ public class StatisticsController(VoluNetContext context) : BaseApiController
             .Select(group => new
             {
                 Year = group.Key,
-                TotalVolunteerHours = group.Sum(vo => vo.Volunteer.VolunteerHours)
+                TotalVolunteerHours = group.Sum(vo => vo.Volunteer.TotalVolunteerHours)
             })
             .OrderBy(stat => stat.Year)
             .ToListAsync();

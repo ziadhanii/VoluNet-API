@@ -13,6 +13,7 @@ public interface IAuthService
     Task<AuthModelToReturn> LoginWithGoogleAsync(string IdToken);
     Task<AuthModelToReturn> LoginWithFacebookAsync(string AccessToken);
     Task<AuthModelToReturn> LoginWithTwitterAsync(string AccessToken, string AccessTokenSecret);
+    
 
     // Token Management
     Task<AuthModelToReturn> RefreshTokenAsync(string token);

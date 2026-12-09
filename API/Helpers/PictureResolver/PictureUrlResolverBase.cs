@@ -12,6 +12,12 @@ public abstract class PictureUrlResolverBase<TSource, TDestination> : IValueReso
     public string Resolve(TSource source, TDestination destination, string destMember, ResolutionContext context)
     {
         var pictureUrlValue = GetPictureUrlFromSource(source);
+        
+        if (!string.IsNullOrEmpty(pictureUrlValue) &&
+            (pictureUrlValue.StartsWith("http://") || pictureUrlValue.StartsWith("https://")))
+            return pictureUrlValue;
+        
+        
         return !string.IsNullOrEmpty(pictureUrlValue)
             ? $"{_configuration["baseUrl"]}{_configuration["ImagesPath"]}/{pictureUrlValue}"
             : string.Empty;

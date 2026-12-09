@@ -47,11 +47,13 @@ global using Core.Specifications;
 global using API.DTOs.VolunteerOpportunity;
 global using API.DTOs.DailyTask;
 global using System.Text.Json.Serialization;
-global using Infrastructure.Services.External_Services.SignalR;
 global using API.Extensions;
 global using Infrastructure.Settings;
-
 global using System.Text;
 global using API.Helpers.Mapping;
-global using API.Helpers.Swagger;
 global using StackExchange.Redis;
+global using Core.Entities.Auth;
+global using Core.hub;
+global using DotnetGeminiSDK;
+global using Infrastructure.Services;
+global using Microsoft.AspNetCore.Http.Connections;

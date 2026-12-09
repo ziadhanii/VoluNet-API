@@ -1,0 +1,468 @@
+using Core.hub;
+using Microsoft.AspNetCore.SignalR;
+
+namespace Infrastructure.Services;
+
+public class NotificationService(
+    IUnitOfWork unitOfWork,
+    IHubContext<NotificationHub> hubContext,
+    UserManager<Account> userManager,
+    IEmailService emailService)
+    : INotificationService
+{
+    private async Task EnrichNotificationAsync(Notification notification)
+    {
+        if (string.IsNullOrEmpty(notification.SenderId) || string.IsNullOrEmpty(notification.ReceiverId))
+            return;
+
+        var senderUser = await userManager.FindByIdAsync(notification.SenderId);
+        var receiverUser = await userManager.FindByIdAsync(notification.ReceiverId);
+
+        if (senderUser != null)
+        {
+            notification.SenderName = senderUser.FullName;
+            notification.SenderPictureUrl = senderUser.PictureUrl;
+        }
+
+        if (receiverUser != null)
+        {
+            notification.ReceiverName = receiverUser.FullName;
+        }
+    }
+
+    private async Task SendNotificationEmailAsync(Notification notification)
+    {
+        if (string.IsNullOrEmpty(notification.ReceiverId))
+            return;
+
+        var receiverUser = await userManager.FindByIdAsync(notification.ReceiverId);
+        if (receiverUser?.Email == null) return;
+
+        var emailBody = CreateNotificationEmailTemplate(notification);
+        var subject = $"VoluNet - {notification.Title}";
+
+        try
+        {
+            await emailService.SendEmailAsync(receiverUser.Email, subject, emailBody);
+        }
+        catch
+        {
+            // Log the error but don't fail the notification creation
+            // You can add logging here if needed
+        }
+    }
+
+    private string CreateNotificationEmailTemplate(Notification notification)
+    {
+        var senderImageUrl = !string.IsNullOrEmpty(notification.SenderPictureUrl) 
+            ? notification.SenderPictureUrl 
+            : "https://via.placeholder.com/60";
+
+        // يمكنك تخصيص الألوان والأيقونات حسب نوع النوتيفيكيشن
+        var (primaryColor, icon) = GetNotificationStyle(notification.Title);
+
+        return $@"
+<!DOCTYPE html>
+<html lang='ar' dir='rtl'>
+<head>
+    <meta charset='UTF-8'>
+    <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+    <title>VoluNet Notification</title>
+    <style>
+        body {{
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+        }}
+        .container {{
+            max-width: 600px;
+            margin: 40px auto;
+            background: #ffffff;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }}
+        .header {{
+            background: linear-gradient(135deg, {primaryColor} 0%, {GetDarkerColor(primaryColor)} 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }}
+        .header::before {{
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns=""http://www.w3.org/2000/svg"" viewBox=""0 0 100 100""><circle cx=""20"" cy=""20"" r=""2"" fill=""rgba(255,255,255,0.1)""/><circle cx=""80"" cy=""30"" r=""1.5"" fill=""rgba(255,255,255,0.1)""/><circle cx=""40"" cy=""70"" r=""1"" fill=""rgba(255,255,255,0.1)""/></svg>') repeat;
+        }}
+        .header h1 {{
+            margin: 0;
+            font-size: 28px;
+            font-weight: 700;
+            position: relative;
+            z-index: 1;
+        }}
+        .header .subtitle {{
+            margin: 10px 0 0 0;
+            opacity: 0.9;
+            font-size: 16px;
+            position: relative;
+            z-index: 1;
+        }}
+        .content {{
+            padding: 40px;
+        }}
+        .notification-card {{
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border-left: 5px solid {primaryColor};
+            position: relative;
+        }}
+        .sender-info {{
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }}
+        .sender-avatar {{
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            margin-left: 15px;
+            border: 3px solid {primaryColor};
+        }}
+        .sender-details h3 {{
+            margin: 0;
+            color: #333;
+            font-size: 18px;
+        }}
+        .sender-details .timestamp {{
+            color: #666;
+            font-size: 14px;
+            margin-top: 5px;
+        }}
+        .notification-title {{
+            font-size: 20px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }}
+        .notification-icon {{
+            font-size: 24px;
+            margin-left: 10px;
+        }}
+        .notification-message {{
+            font-size: 16px;
+            line-height: 1.6;
+            color: #555;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+        }}
+        .action-button {{
+            display: inline-block;
+            background: linear-gradient(135deg, {primaryColor} 0%, {GetDarkerColor(primaryColor)} 100%);
+            color: white;
+            padding: 15px 30px;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: 600;
+            margin-top: 25px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+        }}
+        .action-button:hover {{
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(76, 175, 80, 0.4);
+        }}
+        .footer {{
+            background: #f8f9fa;
+            padding: 30px;
+            text-align: center;
+            border-top: 1px solid #e0e0e0;
+        }}
+        .footer p {{
+            margin: 0;
+            color: #666;
+            font-size: 14px;
+        }}
+        .social-links {{
+            margin-top: 20px;
+        }}
+        .social-links a {{
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            background: {primaryColor};
+            color: white;
+            border-radius: 50%;
+            margin: 0 10px;
+            line-height: 40px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }}
+        .social-links a:hover {{
+            background: {GetDarkerColor(primaryColor)};
+            transform: translateY(-2px);
+        }}
+    </style>
+</head>
+<body>
+    <div class='container'>
+        <div class='header'>
+            <h1>{icon} VoluNet</h1>
+            <p class='subtitle'>منصة العمل التطوعي</p>
+        </div>
+        
+        <div class='content'>
+            <div class='notification-card'>
+                <div class='sender-info'>
+                    <img src='{senderImageUrl}' alt='صورة المرسل' class='sender-avatar'>
+                    <div class='sender-details'>
+                        <h3>{notification.SenderName ?? "النظام"}</h3>
+                        <div class='timestamp'>{notification.CreatedAt:yyyy/MM/dd - HH:mm}</div>
+                    </div>
+                </div>
+                
+                <div class='notification-title'>
+                    <span class='notification-icon'>{icon}</span>
+                    {notification.Title}
+                </div>
+                
+                <div class='notification-message'>
+                    {notification.Message}
+                </div>
+                
+                <a href='#' class='action-button'>
+                    عرض التفاصيل في VoluNet
+                </a>
+            </div>
+        </div>
+        
+        <div class='footer'>
+            <p>هذه رسالة تلقائية من منصة VoluNet</p>
+            <p>يرجى عدم الرد على هذا الإيميل</p>
+            
+            <div class='social-links'>
+                <a href='#'>📧</a>
+                <a href='#'>📱</a>
+                <a href='#'>🌐</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>";
+    }
+
+    private (string primaryColor, string icon) GetNotificationStyle(string? title)
+    {
+        if (string.IsNullOrEmpty(title)) return ("#4CAF50", "🔔");
+        
+        var lowerTitle = title.ToLower();
+        
+        return lowerTitle switch
+        {
+            var t when t.Contains("فرصة") || t.Contains("opportunity") => ("#2196F3", "🎯"),
+            var t when t.Contains("قبول") || t.Contains("موافقة") || t.Contains("approved") => ("#4CAF50", "✅"),
+            var t when t.Contains("رفض") || t.Contains("rejected") => ("#F44336", "❌"),
+            var t when t.Contains("رسالة") || t.Contains("message") => ("#FF9800", "💬"),
+            var t when t.Contains("مكافأة") || t.Contains("reward") => ("#FFD700", "🏆"),
+            var t when t.Contains("تذكير") || t.Contains("reminder") => ("#9C27B0", "⏰"),
+            var t when t.Contains("تحديث") || t.Contains("update") => ("#00BCD4", "🔄"),
+            var t when t.Contains("إنجاز") || t.Contains("achievement") => ("#4CAF50", "🎉"),
+            var t when t.Contains("تحذير") || t.Contains("warning") => ("#FF5722", "⚠️"),
+            _ => ("#4CAF50", "🔔")
+        };
+    }
+
+    private string GetDarkerColor(string hexColor)
+    {
+        return hexColor switch
+        {
+            "#4CAF50" => "#45a049",
+            "#2196F3" => "#1976D2",
+            "#F44336" => "#D32F2F",
+            "#FF9800" => "#F57C00",
+            "#FFD700" => "#FFA000",
+            "#9C27B0" => "#7B1FA2",
+            "#00BCD4" => "#0097A7",
+            "#FF5722" => "#E64A19",
+            _ => "#45a049"
+        };
+    }
+
+    public async Task<Notification> AddNotificationAsync(Notification notification)
+    {
+        await EnrichNotificationAsync(notification);
+
+        if (string.IsNullOrEmpty(notification.ReceiverId))
+            return notification;
+
+        //
+        // if (isConnected)
+        // {
+        //     await hubContext.Clients.User(notification.ReceiverId)
+        //         .SendAsync("ReceiveNotification", notification);
+        //     notification.IsRead = true;
+        // }
+
+        await unitOfWork.Repository<Notification>().AddAsync(notification);
+        await unitOfWork.CompleteAsync();
+
+        // إرسال النوتيفيكيشن عبر الإيميل
+        await SendNotificationEmailAsync(notification);
+
+        return notification;
+    }
+
+
+    public async Task<List<Notification>> GetUserNotificationsAsync(string userId)
+    {
+        if (string.IsNullOrEmpty(userId))
+            return new List<Notification>();
+
+        var notifications = await unitOfWork.Repository<Notification>().GetAllAsync();
+        var unreadNotifications = notifications
+            .Where(n => n.ReceiverId == userId && !n.IsRead)
+            .OrderByDescending(n => n.CreatedAt)
+            .ToList();
+
+        await hubContext.Clients.User(userId).SendAsync("UpdateNotifications", unreadNotifications);
+        return unreadNotifications;
+    }
+
+    public async Task<List<Notification>> GetUserNotificationsHistory(string userId)
+    {
+        if (string.IsNullOrEmpty(userId))
+            return new List<Notification>();
+
+        var notifications = await unitOfWork.Repository<Notification>().GetAllAsync();
+        var readNotifications = notifications
+            .Where(n => n.ReceiverId == userId && n.IsRead)
+            .OrderByDescending(n => n.CreatedAt)
+            .ToList();
+
+        await hubContext.Clients.User(userId).SendAsync("UpdateNotificationsHistory", readNotifications);
+        return readNotifications;
+    }
+
+    public async Task<bool> MarkNotificationAsReadAsync(int notificationId)
+    {
+        var notification = await unitOfWork.Repository<Notification>().GetByIdAsync(notificationId);
+        if (notification == null || string.IsNullOrEmpty(notification.ReceiverId))
+            return false;
+
+        notification.IsRead = true;
+        unitOfWork.Repository<Notification>().Update(notification);
+        await unitOfWork.CompleteAsync();
+
+        await hubContext.Clients.User(notification.ReceiverId).SendAsync("NotificationRead", notificationId);
+        return true;
+    }
+
+    public async Task MarkAllNotificationsAsReadAsync(string userId)
+    {
+        if (string.IsNullOrEmpty(userId))
+            return;
+
+        var notifications = await unitOfWork.Repository<Notification>().GetAllAsync();
+        var userNotifications = notifications
+            .Where(n => n.ReceiverId == userId && !n.IsRead)
+            .ToList();
+
+        foreach (var notification in userNotifications)
+        {
+            notification.IsRead = true;
+            unitOfWork.Repository<Notification>().Update(notification);
+        }
+
+        await unitOfWork.CompleteAsync();
+        await hubContext.Clients.User(userId).SendAsync("AllNotificationsRead");
+    }
+
+    public async Task<bool> DeleteNotificationAsync(int notificationId, string userId)
+    {
+        if (string.IsNullOrEmpty(userId))
+            return false;
+
+        var notification = await unitOfWork.Repository<Notification>().GetByIdAsync(notificationId);
+        if (notification == null || notification.ReceiverId != userId)
+            return false;
+
+        unitOfWork.Repository<Notification>().Delete(notification);
+        await unitOfWork.CompleteAsync();
+        await hubContext.Clients.User(userId).SendAsync("NotificationDeleted", notificationId);
+        return true;
+    }
+
+    public async Task<bool> DeleteReadNotificationsAsync(string userId)
+    {
+        if (string.IsNullOrEmpty(userId))
+            return false;
+
+        var notifications = await unitOfWork.Repository<Notification>().GetAllAsync();
+        var readNotifications = notifications
+            .Where(n => n.ReceiverId == userId && n.IsRead)
+            .ToList();
+
+        if (readNotifications.Count == 0)
+            return false;
+
+        foreach (var notification in readNotifications)
+        {
+            unitOfWork.Repository<Notification>().Delete(notification);
+        }
+
+        await unitOfWork.CompleteAsync();
+        await hubContext.Clients.User(userId).SendAsync("ReadNotificationsDeleted");
+        return true;
+    }
+
+    public async Task<bool> DeleteAllNotificationsAsync(string userId)
+    {
+        if (string.IsNullOrEmpty(userId))
+            return false;
+
+        var notifications = await unitOfWork.Repository<Notification>().GetAllAsync();
+        var userNotifications = notifications
+            .Where(n => n.ReceiverId == userId)
+            .ToList();
+
+        if (userNotifications.Count == 0)
+            return false;
+
+        foreach (var notification in userNotifications)
+        {
+            unitOfWork.Repository<Notification>().Delete(notification);
+        }
+
+        await unitOfWork.CompleteAsync();
+        await hubContext.Clients.User(userId).SendAsync("AllNotificationsDeleted");
+        return true;
+    }
+
+    public async Task UpdateNotificationsAsync(string userId, List<Notification> notifications)
+    {
+        if (string.IsNullOrEmpty(userId) || notifications == null)
+            return;
+
+        await hubContext.Clients.User(userId).SendAsync("UpdateNotifications", notifications);
+    }
+
+    public async Task UpdateNotificationsHistoryAsync(string userId, List<Notification> notifications)
+    {
+        if (string.IsNullOrEmpty(userId))
+            return;
+
+        await hubContext.Clients.User(userId).SendAsync("UpdateNotificationsHistory", notifications);
+    }
+}

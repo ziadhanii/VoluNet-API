@@ -1,0 +1,153 @@
+
+@startuml
+skinparam classAttributeIconSize 0
+skinparam ClassAttributeFontSize 20
+skinparam ClassAttributeFontName "Cairo"
+skinparam ClassFontSize 20
+
+skinparam ArrowThickness 3
+skinparam ArrowColor Gray
+skinparam ArrowFontSize 20
+skinparam ArrowFontName "Cairo"
+skinparam ArrowFontColor #333333
+skinparam ArrowFontStyle bold
+skinparam classArrowColor #FF5733
+skinparam classArrowFontSize 20
+skinparam linetype solid
+
+skinparam class {
+  BackgroundColor #FAF3E0
+  BorderColor #FF5733
+  FontName "Cairo"
+  FontSize 30
+  FontColor #333333
+}
+
+skinparam classHeaderBackgroundColor LightGray
+skinparam classHeaderFontColor Black
+
+skinparam title {
+  BackgroundColor #FF5733
+  FontName "Cairo"
+  FontSize 30
+  FontColor White
+}
+
+left to right direction
+
+title Volunteer Platform System - UML Class Diagram
+
+' ========== Classes ==========
+class Volunteer {
+  + Id: int
+  + Name: string
+  +Email: string
+  -Password: string
+  +ApplyToOpportunity(): void
+  +SubmitTask(): void
+  +RedeemReward(): void
+  +ViewRewards(): List<Reward>
+  +ViewTasks(): List<Task>
+  +EditProfile(): void
+}
+
+class Charity {
+  +Id: int
+  +Name: string
+  +Email: string
+  +ReviewApplications(): void
+  +GenerateQRCode(): QRCode
+  +ApproveJoinRequest(): void
+}
+
+class Admin {
+  +Id: int
+  +Name: string
+  +Email: string
+  +ManageUsers(): void
+  +SendPlatformNotice(): void
+  +ViewStatistics(): void
+}
+
+class Opportunity {
+  +Id: int
+  +Title: string
+  +Description: string
+  +Date: DateTime
+}
+
+class Application {
+  +Id: int
+  +VolunteerId: int
+  +OpportunityId: int
+  +Status: ApplicationStatus
+}
+
+class Attendance {
+  +Id: int
+  +VolunteerId: int
+  +OpportunityId: int
+  +CheckInTime: DateTime
+  +CheckOutTime: DateTime
+}
+
+class Task {
+  +Id: int
+  +Title: string
+  +Requirement : string
+  +Description: string
+  +VolunteerId: int
+  +IsCompleted: bool
+}
+
+class Reward {
+  +Id: int
+  +Name: string
+  +PointsRequired: int
+}
+
+class Profile {
+  +Id: int
+  +VolunteerId: int
+  +Bio: string
+  +Phone: string
+  +Address: string
+}
+
+class QRCode {
+  +Id: int
+  +Code: string
+  +GeneratedAt: DateTime
+}
+
+class JoinRequest {
+  +Id: int
+  +VolunteerId: int
+  +CharityId: int
+  +Status: JoinStatus
+}
+
+' ========== Relationships with Types & Roles ==========
+
+Volunteer "1" o--> "*" Application : applies for
+Volunteer "1" o--> "*" Task : submits
+Volunteer "1" --> "1" Profile : has
+Volunteer "1" o--> "*" Reward : redeems
+Volunteer "1" --> "*" JoinRequest : sends
+Volunteer "1" o--> "*" Attendance : checks-in
+Volunteer "1" --> "1" QRCode : scans
+
+Charity "1" o--> "*" Opportunity : offers
+Charity "1" --> "*" JoinRequest : receives
+Charity "1" --> "*" Application : reviews
+Charity "1" --> "*" QRCode : generates
+
+Opportunity "1" --> "*" Application : receives
+Opportunity "1" --> "*" Attendance : records
+
+Admin ..> Volunteer : manages
+Admin ..> Charity : manages
+
+
+
+@enduml

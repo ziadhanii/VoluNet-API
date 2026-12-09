@@ -31,7 +31,6 @@ public class UpdateOpportunityDto
     /// </summary>
     /// <example>Upload an updated image of the event location.</example>
     [AllowedExtensions(FileSettings.AllowedExtensions)]
-    [MaxFileSize(FileSettings.MaxFileSizeInBytes)]
     public IFormFile? OpportunityPicture { get; set; }
 
     /// <summary>

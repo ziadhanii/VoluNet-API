@@ -1,4 +1,5 @@
 using System.Linq.Expressions;
+
 namespace Core.Specifications;
 
 public class BaseSpecifications<T> : ISpecifications<T> where T : class
@@ -39,5 +40,4 @@ public class BaseSpecifications<T> : ISpecifications<T> where T : class
         Skip = skip;
         Take = take;
     }
-    
 }

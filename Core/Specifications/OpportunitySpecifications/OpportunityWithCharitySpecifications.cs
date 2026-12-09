@@ -6,8 +6,8 @@ namespace Core.Specifications.OpportunitySpecifications;
 
 public class OpportunityWithCharitySpecifications : BaseSpecifications<Opportunity>
 {
-    public OpportunityWithCharitySpecifications(OpportunitySpecParams specParams, string volunteerId = null,
-        string charityId = null, string charityName = null)
+    public OpportunityWithCharitySpecifications(OpportunitySpecParams specParams, string? volunteerId = null,
+        string? charityId = null, string? charityName = null)
         : base(BuildCriteria(specParams, volunteerId, charityId, charityName))
     {
         Includes.Add(p => p.Charity);
@@ -26,9 +26,8 @@ public class OpportunityWithCharitySpecifications : BaseSpecifications<Opportuni
         Includes.Add(p => p.Charity);
         Includes.Add(p => p.VolunteerOpportunities);
     }
-
     private static Expression<Func<Opportunity, bool>> BuildCriteria(OpportunitySpecParams specParams,
-        string volunteerId, string charityId, string charityName)
+        string? volunteerId, string? charityId, string? charityName)
     {
         return p =>
             (string.IsNullOrEmpty(specParams.Search) ||
@@ -38,9 +37,18 @@ public class OpportunityWithCharitySpecifications : BaseSpecifications<Opportuni
             && (specParams.Category == null || p.Category == specParams.Category)
             && (string.IsNullOrEmpty(charityId) || p.CharityId == charityId)
             && (string.IsNullOrEmpty(charityName) || EF.Functions.Like(p.Charity.FullName.ToLower(), "%" + charityName.ToLower() + "%"))
-            && (string.IsNullOrEmpty(volunteerId) || p.VolunteerOpportunities.All(vo => vo.VolunteerId != volunteerId));
+            && (string.IsNullOrEmpty(volunteerId) || p.VolunteerOpportunities.All(vo => vo.VolunteerId != volunteerId))
+            && (p.VolunteerOpportunities.Count < p.MaxVolunteers);
     }
 
+    /*************  ✨ Windsurf Command ⭐  *************/
+    /// <summary>
+    /// Applies sorting and pagination to the opportunities based on the specified sorting option and pagination parameters.
+    /// If a specific sorting option is provided, the opportunities are sorted accordingly.
+    /// If no sorting option is specified, the opportunities are sorted by the creation date in descending order.
+    /// Finally, applies pagination to the sorted opportunities based on the provided paging parameters.
+    /// </summary>
+    /*******  a9448036-a9d5-49ae-a3ef-092fb42cccec  *******/
     private void ApplySortAndPagination(OpportunitySpecParams specParams)
     {
         if (specParams.Sort.HasValue)
@@ -78,6 +86,6 @@ public class OpportunityWithCharitySpecifications : BaseSpecifications<Opportuni
         }
 
         ApplyPagination((specParams.PageIndex - 1) * specParams.PageSize, specParams.PageSize);
-        
+
     }
 }

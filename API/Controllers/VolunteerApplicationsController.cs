@@ -7,45 +7,36 @@ public class VolunteerApplicationsController(
     IUnitOfWork unitOfWork,
     INotificationService notificationService)
     : BaseApiController
-{
-    /// <summary>
-    /// Retrieves volunteer applications for a charity organization.
-    /// </summary>
-    /// <param name="specParams">The specification parameters for pagination.</param>
-    /// <param name="status">The status of the applications to filter by (e.g., Pending, Approved, Rejected).</param>
-    /// <returns>Returns a paginated list of volunteer applications for the charity.</returns>
+{    /// <summary>
+     /// Retrieves volunteer applications for a charity organization.
+     /// </summary>
+     /// <param name="status">The status of the applications to filter by (e.g., Pending, Approved, Rejected).</param>
+     /// <returns>Returns a list of volunteer applications for the charity.</returns>
     [HttpGet]
     [Authorize(Roles = Roles.Charity)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
-    public async Task<ActionResult<Pagination<VolunteerOpportunityToReturnDto>>> GetCharityApplications(
-        [FromQuery] SpecParams specParams, VolunteerOpportunityStatus status)
+    public async Task<ActionResult<List<VolunteerOpportunityToReturnDto>>> GetCharityApplications(
+        VolunteerOpportunityStatus status)
     {
         var userId = User.GetId();
         if (string.IsNullOrEmpty(userId))
-            return Unauthorized(new ApiResponse(401, "User not authorized."));
-
-        var repo = unitOfWork.Repository<VolunteerInOpportunity>();
-        var spec = new VolunteerOpportunitySpec(specParams, charityId: userId, status: status);
+            return Unauthorized(new ApiResponse(401, "User not authorized.")); var repo = unitOfWork.Repository<VolunteerInOpportunity>();
+        var spec = new VolunteerOpportunitySpec(charityId: userId, status: status, withoutPagination: true);
 
         var applications = await repo.GetAllWithSpecAsync(spec);
-        var totalCount = await repo.GetCountWithSpecAsync(spec);
+        // var totalCount = await repo.GetCountWithSpecAsync(spec); // لم يعد هناك حاجة للعد
 
         if (!applications.Any())
-            return Ok(new Pagination<VolunteerOpportunityToReturnDto>(specParams.PageIndex, specParams.PageSize, 0,
-                new List<VolunteerOpportunityToReturnDto>()));
+            return Ok(new List<VolunteerOpportunityToReturnDto>());
 
         var data = mapper.Map<IReadOnlyList<VolunteerOpportunityToReturnDto>>(applications);
 
-        return Ok(new Pagination<VolunteerOpportunityToReturnDto>(specParams.PageIndex, specParams.PageSize, totalCount,
-            data));
-    }
-
-
-    /// <summary>
-    /// Retrieves all volunteer applications submitted by the current volunteer.
-    /// </summary>
-    /// <param name="specParams">The specification parameters for pagination.</param>
-    /// <returns>Returns a paginated list of the volunteer's applications.</returns>
+        return Ok(data.ToList());
+    }    /// <summary>
+         /// Retrieves all volunteer applications submitted by the current volunteer.
+         /// </summary>
+         /// <param name="specParams">The specification parameters for pagination.</param>
+         /// <returns>Returns a paginated list of the volunteer's applications.</returns>
     [HttpGet("my-applications")]
     [Authorize(Roles = Roles.Volunteer)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
@@ -54,9 +45,8 @@ public class VolunteerApplicationsController(
     {
         var userId = User.GetId();
         if (string.IsNullOrEmpty(userId))
-            return Unauthorized(new ApiResponse(401, "User not authorized."));
-
-        var spec = new VolunteerOpportunitySpec(specParams, volunteerId: userId);
+            return Unauthorized(new ApiResponse(401, "User not authorized.")); var spec = new VolunteerOpportunitySpec(specParams, volunteerId: userId,
+            status: VolunteerOpportunityStatus.Pending);
         var volunteerOpportunities = await unitOfWork.Repository<VolunteerInOpportunity>().GetAllWithSpecAsync(spec);
 
         if (!volunteerOpportunities.Any())
@@ -131,9 +121,30 @@ public class VolunteerApplicationsController(
 
         var charity = await unitOfWork.Repository<Charity>().GetByIdAsync(opportunity.CharityId);
         var charityName = charity?.FullName ?? "الجمعية غير محددة";
+        var charityPictureUrl = charity?.PictureUrl;
 
-        await notificationService.AddNotificationAsync(opportunity.CharityId, charityMessage);
-        await notificationService.AddNotificationAsync(userId, volunteerMessage, charityName);
+        var charityNotification = new Notification
+        {
+            ReceiverId = opportunity.CharityId,
+            ReceiverName = charityName,
+            SenderId = userId,
+            SenderName = volunteerName,
+            Message = charityMessage,
+            Title = "طلب تطوع جديد",
+        };
+        var volunteerNotification = new Notification
+        {
+            ReceiverId = userId,
+            ReceiverName = volunteerName,
+            SenderId = opportunity.CharityId,
+            SenderName = charityName,
+            SenderPictureUrl = charityPictureUrl,
+            Title = "تقديم طلب تطوع",
+            Message = volunteerMessage,
+        };
+
+        await notificationService.AddNotificationAsync(charityNotification);
+        await notificationService.AddNotificationAsync(volunteerNotification);
 
         return Ok(new ApiResponse(200, "Application submitted successfully."));
     }
@@ -167,8 +178,15 @@ public class VolunteerApplicationsController(
         {
             await unitOfWork.CompleteAsync();
             var notificationMessage = "تم قبول طلبك للتطوع في الفرصة: " + volunteerApplication.Opportunity.Title;
-            await notificationService.AddNotificationAsync(volunteerApplication.VolunteerId,
-                notificationMessage, charityName);
+            await notificationService.AddNotificationAsync(new Notification
+            {
+                ReceiverId = volunteerApplication.VolunteerId,
+                ReceiverName = volunteerApplication.Volunteer.FullName,
+                SenderId = charity?.Id ?? string.Empty,
+                SenderName = charityName,
+                Title = "قبول طلب تطوع",
+                Message = notificationMessage,
+            });
         }
         catch (Exception)
         {
@@ -205,8 +223,15 @@ public class VolunteerApplicationsController(
         {
             await unitOfWork.CompleteAsync();
             var notificationMessage = "تم رفض طلبك للتطوع في الفرصة: " + volunteerApplication.Opportunity.Title;
-            await notificationService.AddNotificationAsync(volunteerApplication.VolunteerId,
-                notificationMessage, charityName);
+            await notificationService.AddNotificationAsync(new Notification
+            {
+                ReceiverId = volunteerApplication.VolunteerId,
+                ReceiverName = volunteerApplication.Volunteer.FullName,
+                SenderId = charity?.Id ?? string.Empty,
+                SenderName = charityName,
+                Title = "رفض طلب تطوع",
+                Message = notificationMessage,
+            });
         }
         catch (Exception)
         {
@@ -245,8 +270,15 @@ public class VolunteerApplicationsController(
         var charity = await unitOfWork.Repository<Charity>().GetByIdAsync(volunteerApplication.Opportunity.CharityId);
         var charityName = charity?.FullName ?? "الجمعية غير محددة";
         var notificationMessage = "تم ايضاح سبب رفض طلبك للتطوع في فرصة: " + volunteerApplication.Opportunity.Title;
-        await notificationService.AddNotificationAsync(volunteerApplication.VolunteerId,
-            notificationMessage, charityName);
+        await notificationService.AddNotificationAsync(new Notification
+        {
+            ReceiverId = volunteerApplication.VolunteerId,
+            ReceiverName = volunteerApplication.Volunteer.FullName,
+            SenderId = charity?.Id ?? string.Empty,
+            SenderName = charityName,
+            Title = "ايضاح سبب رفض طلب تطوع",
+            Message = notificationMessage,
+        });
 
         return Ok(new ApiResponse(200, "Rejection reason updated successfully."));
     }
@@ -298,8 +330,24 @@ public class VolunteerApplicationsController(
             var charityName = charity?.FullName ?? "الجمعية غير محددة";
 
 
-            await notificationService.AddNotificationAsync(opportunity.CharityId, charityMessage);
-            await notificationService.AddNotificationAsync(userId, volunteerMessage, charityName);
+            await notificationService.AddNotificationAsync(new Notification
+            {
+                ReceiverId = opportunity.CharityId,
+                ReceiverName = charityName,
+                SenderId = userId,
+                SenderName = volunteerName,
+                Title = "تقديم تطوع",
+                Message = charityMessage
+            });
+            await notificationService.AddNotificationAsync(new Notification
+            {
+                ReceiverId = userId,
+                ReceiverName = volunteerName,
+                SenderId = opportunity.CharityId,
+                SenderName = charityName,
+                Title = "تقديم تطوع",
+                Message = volunteerMessage
+            });
 
             return Ok(new ApiResponse(200, "Application cancelled successfully."));
         }
@@ -334,12 +382,15 @@ public class VolunteerApplicationsController(
         if (volunteerApplication.Rating != null)
         {
             var oldHours = volunteerApplication.Opportunity.TotalHours * (volunteerApplication.Rating.Value / 5.0);
-            volunteerApplication.Volunteer.VolunteerHours -= (int)oldHours;
+            volunteerApplication.Volunteer.TotalVolunteerHours -= (int)oldHours;
+            volunteerApplication.Volunteer.TotalPoints -= (int)oldHours;
         }
 
         volunteerApplication.Rating = rating;
         var newHours = volunteerApplication.Opportunity.TotalHours * (rating / 5.0);
-        volunteerApplication.Volunteer.VolunteerHours += (int)newHours;
+        volunteerApplication.Volunteer.TotalVolunteerHours += (int)newHours;
+        volunteerApplication.Volunteer.TotalPoints += (int)newHours;
+
         var charity = await unitOfWork.Repository<Charity>().GetByIdAsync(volunteerApplication.Opportunity.CharityId);
         var charityName = charity?.FullName ?? "الجمعية غير محددة";
         try
@@ -347,10 +398,17 @@ public class VolunteerApplicationsController(
             await unitOfWork.CompleteAsync();
 
             var notificationMessage = "تم تقييمك مشاركتك في فرصة: " + volunteerApplication.Opportunity.Title;
-            await notificationService.AddNotificationAsync(volunteerApplication.VolunteerId,
-                notificationMessage, charityName);
+            await notificationService.AddNotificationAsync(new Notification
+            {
+                ReceiverId = volunteerApplication.VolunteerId,
+                ReceiverName = volunteerApplication.Volunteer.FullName,
+                SenderId = charity?.Id ?? string.Empty,
+                SenderName = charityName,
+                Title = "تقييم مشاركة",
+                Message = notificationMessage
+            });
         }
-        catch (Exception ex)
+        catch
         {
             return StatusCode(500, new ApiResponse(500, "An error occurred while processing your request."));
         }

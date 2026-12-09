@@ -10,7 +10,6 @@ public class UpdateVolunteerProfile
     public string? Description { get; set; }
 
     [AllowedExtensions(FileSettings.AllowedExtensions)]
-    [MaxFileSize(FileSettings.MaxFileSizeInBytes)]
     public IFormFile? PictureImage { get; set; }
 
     public DateTime? DateOfBirth { get; set; }

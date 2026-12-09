@@ -52,6 +52,5 @@ public class UpdateDailyTaskDto
     /// </summary>
     /// <example>Upload an updated image of the task.</example>
     [AllowedExtensions(FileSettings.AllowedExtensions)]
-    [MaxFileSize(FileSettings.MaxFileSizeInBytes)]
     public IFormFile? TaskPicture { get; set; }
 }

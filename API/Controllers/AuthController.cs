@@ -11,7 +11,8 @@ namespace API.Controllers;
 public class AuthController(
     IAuthService authService,
     UserManager<Volunteer> volunteerManager,
-    UserManager<Charity> charityManager)
+    UserManager<Charity> charityManager,
+    IOTPService otpService)
     : BaseApiController
 {
     /// <summary>
@@ -213,6 +214,18 @@ public class AuthController(
             "Your password has been successfully reset. You can now log in with your new password."));
     }
 
+    /// <summary>
+    /// Verifies an OTP code sent to the user's email.
+    /// </summary>
+    /// <param name="model">The VerifyOtpDto containing email and OTP information.</param>
+    /// <returns>An IActionResult indicating whether the OTP is valid.</returns>
+    [HttpPost("verify-otp")]
+    public async Task<IActionResult> VerifyOtp([FromBody] VerifyOtpDto model)
+    {
+        return await otpService.VerifyOtpAsync(model.Email, model.Otp)
+            ? Ok(new ApiResponse(200, "OTP verification successful"))
+            : BadRequest(new ApiResponse(400, "The OTP is invalid or has expired"));
+    }
 
     /// <summary>
     /// Gets the current authenticated user.

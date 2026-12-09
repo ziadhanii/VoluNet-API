@@ -1,8 +1,4 @@
-﻿using Core.Entities;
-using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore;
-using System.Reflection;
-
+﻿
 namespace Infrastructure.Data;
 
 public class VoluNetContext : IdentityDbContext<IdentityUser>
@@ -14,17 +10,14 @@ public class VoluNetContext : IdentityDbContext<IdentityUser>
     public DbSet<VolunteerInOpportunity> VolunteersInOpportunities { get; set; }
     public DbSet<Notification> Notifications { get; set; }
     public DbSet<DailyTask> DailyTasks { get; set; }
-    public DbSet<Post> Posts { get; set; }
-    public DbSet<Comment> Comments { get; set; }
-    public DbSet<Like> Likes { get; set; }
-    public DbSet<Report> Reports { get; set; }
+    public DbSet<VolunteerDailyTask> VolunteerDailyTasks { get; set; }
     public DbSet<Attendance> Attendances { get; set; }
-    public DbSet<IdentityVerification> IdentityVerifications { get; set; }
 
     public VoluNetContext(DbContextOptions<VoluNetContext> options)
         : base(options)
     {
     }
+
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -39,52 +32,19 @@ public class VoluNetContext : IdentityDbContext<IdentityUser>
         builder.Entity<IdentityRoleClaim<string>>().ToTable("RoleClaims", "security");
         builder.Entity<IdentityUserToken<string>>().ToTable("UserTokens", "security");
 
-        builder.Entity<IdentityVerification>()
-            .HasOne(v => v.Volunteer)
-            .WithMany()
-            .HasForeignKey(v => v.VolunteerId)
+        
+        
+        // Configure many-to-many relationship between Volunteer and DailyTask
+        builder.Entity<VolunteerDailyTask>()
+            .HasOne(vdt => vdt.Volunteer)
+            .WithMany(v => v.VolunteerDailyTasks)
+            .HasForeignKey(vdt => vdt.VolunteerId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.Entity<Post>()
-            .HasOne(p => p.Author)
-            .WithMany()
-            .HasForeignKey(p => p.AuthorId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.Entity<Comment>()
-            .HasOne(c => c.Post)
-            .WithMany(p => p.Comments)
-            .HasForeignKey(c => c.PostId)
+        builder.Entity<VolunteerDailyTask>()
+            .HasOne(vdt => vdt.DailyTask)
+            .WithMany(dt => dt.VolunteerDailyTasks)
+            .HasForeignKey(vdt => vdt.DailyTaskId)
             .OnDelete(DeleteBehavior.Cascade);
-
-        builder.Entity<Comment>()
-            .HasOne(c => c.Author)
-            .WithMany()
-            .HasForeignKey(c => c.AuthorId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.Entity<Like>()
-            .HasOne(l => l.Post)
-            .WithMany(p => p.Likes)
-            .HasForeignKey(l => l.PostId)
-            .OnDelete(DeleteBehavior.Cascade);
-
-        builder.Entity<Like>()
-            .HasOne(l => l.User)
-            .WithMany()
-            .HasForeignKey(l => l.UserId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.Entity<Report>()
-            .HasOne(r => r.Post)
-            .WithMany(p => p.Reports)
-            .HasForeignKey(r => r.PostId)
-            .OnDelete(DeleteBehavior.Cascade);
-
-        builder.Entity<Report>()
-            .HasOne(r => r.Reporter)
-            .WithMany()
-            .HasForeignKey(r => r.ReporterId)
-            .OnDelete(DeleteBehavior.Restrict);
     }
 }

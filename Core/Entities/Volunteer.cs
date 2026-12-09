@@ -1,15 +1,14 @@
 using System.ComponentModel.DataAnnotations.Schema;
-using Core.Enums;
 
 namespace Core.Entities;
 
 public class Volunteer : Account
 {
-    public int VolunteerHours { get; set; }
-    public int? TotalVolunteerHours => (HoursForOpportunities ?? 0) + (HoursForDailyTasks ?? 0);
+    public int TotalVolunteerHours { get; set; }
+    //public int? TotalVolunteerHours => (HoursForOpportunities ?? 0) + (HoursForDailyTasks ?? 0);
     public int? HoursForOpportunities { get; set; }
-    public int? TotalYearsOfExperienceInVolunteering { get; set; }
     public int? HoursForDailyTasks { get; set; }
+    public int? TotalYearsOfExperienceInVolunteering { get; set; }
     public DateTime? DateOfBirth { get; set; }
     public GenderType? Gender { get; set; } = GenderType.Male;
     public Governorate Governorate { get; set; } = Governorate.None;
@@ -21,13 +20,12 @@ public class Volunteer : Account
     public EducationType? Education { get; set; } = EducationType.None;
 
     public int? AvailableVolunteeringHours { get; set; }
-    [NotMapped] public double TrustScore => CalculateTrustScore();
-    public VerificationStatus VerificationStatus { get; set; } = VerificationStatus.Pending;
-    public IdentityVerification? IdentityVerification { get; set; }
-
+    
     public List<VolunteerInCharity> volunteerInCharity { get; set; } = new();
     public List<VolunteerInOpportunity> volunteerInOpportunity { get; set; } = new();
-    public List<DailyTask> DailyTasks { get; set; } = new();
+    public List<VolunteerDailyTask> VolunteerDailyTasks { get; set; } = new();
+    
+    
 
     public List<InterestType>? Interests { get; set; } = new();
     public List<SkillType>? Skills { get; set; } = new();
@@ -37,29 +35,11 @@ public class Volunteer : Account
         : (DateTime.Today.Year - DateOfBirth.Value.Year) -
           (DateOfBirth.Value.Date > DateTime.Today.AddYears(-(DateTime.Today.Year - DateOfBirth.Value.Year)) ? 1 : 0);
 
-    private double CalculateTrustScore()
-    {
-        double score = 0;
+    public int TotalPoints { get; set; }
 
-        if (!string.IsNullOrEmpty(Bio) && !string.IsNullOrEmpty(City) && DateOfBirth.HasValue)
-            score += 20;
-
-        if (VerificationStatus == VerificationStatus.Verified)
-            score += 30;
-
-        if (TotalVolunteerHours.HasValue)
-        {
-            score += Math.Min(TotalVolunteerHours.Value / 100, 20);
-        }
-
-        if (Education.HasValue && Education.Value != EducationType.None)
-            score += 10;
-
-        if (Skills?.Any() == true)
-            score += Math.Min(Skills.Count * 2, 20);
-
-        return Math.Min(score, 100);
-    }
+    // Navigation properties for rewards
+    public ICollection<VolunteerReward> VolunteerRewards { get; set; } = new List<VolunteerReward>();
+    
 }
 
 public enum GenderType

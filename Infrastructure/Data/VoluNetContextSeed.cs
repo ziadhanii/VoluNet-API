@@ -94,9 +94,7 @@ public static class VoluNetContextSeed
             .RuleFor(t => t.Instructions, f => f.Lorem.Sentence(5))
             .RuleFor(t => t.Benefits, f => f.Lorem.Sentence(3))
             .RuleFor(t => t.Location, f => f.Address.FullAddress())
-            .RuleFor(t => t.PictureUrl, f => f.Image.PicsumUrl())
-            .RuleFor(t => t.IsCompleted, _ => false)
-            .RuleFor(t => t.VolunteerId, _ => null);
+            .RuleFor(t => t.PictureUrl, f => f.Image.PicsumUrl());
 
         return faker.Generate(100);
     }

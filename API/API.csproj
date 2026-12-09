@@ -10,7 +10,7 @@
   
     <PropertyGroup>
         <TargetFramework>net9.0</TargetFramework>
-        <RuntimeIdentifiers>win-x86</RuntimeIdentifiers> <!-- أو إضافة الأنظمة الأخرى إذا كنت تستهدفها -->
+        <RuntimeIdentifiers>win-x86</RuntimeIdentifiers> 
     </PropertyGroup>
 
     <ItemGroup>
@@ -23,9 +23,9 @@
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
-        <PackageReference Include="MSCC.GenerativeAI" Version="2.3.6" />
+        <PackageReference Include="MSCC.GenerativeAI" Version="2.4.0" />
         <PackageReference Include="OpenAI.API" Version="1.0.0" />
-        <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" Version="8.0.0" />
+        <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" Version="8.1.0" />
     </ItemGroup>
 
     <ItemGroup>
@@ -111,6 +111,7 @@
         <_ContentIncludedByDefault Remove="Views\Dashboard\Roles.cshtml" />
         <_ContentIncludedByDefault Remove="Views\Dashboard\Users.cshtml" />
         <_ContentIncludedByDefault Remove="Views\Dashboard\Volunteers.cshtml" />
+        <_ContentIncludedByDefault Remove="wwwroot\js\chat.js" />
     </ItemGroup>
 
     <ItemGroup>

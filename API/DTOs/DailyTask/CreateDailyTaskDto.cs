@@ -55,6 +55,5 @@ public class CreateDailyTaskDto
     /// </summary>
     /// <example>Upload a JPEG or PNG image file of the task location.</example>
     [AllowedExtensions(FileSettings.AllowedExtensions)]
-    [MaxFileSize(FileSettings.MaxFileSizeInBytes)]
     public IFormFile? TaskPicture { get; set; }
 }
