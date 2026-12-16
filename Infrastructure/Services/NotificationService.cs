@@ -1,11 +1,8 @@
-using Core.Hubs;
-using Microsoft.AspNetCore.SignalR;
-
 namespace Infrastructure.Services;
 
 public class NotificationService(
     IUnitOfWork unitOfWork,
-    IHubContext<NotificationHub> hubContext,
+    IRealTimeNotifier realTimeNotifier,
     UserManager<Account> userManager,
     IEmailService emailService)
     : INotificationService
@@ -322,8 +319,7 @@ public class NotificationService(
         {
             try
             {
-                await hubContext.Clients.User(notification.ReceiverId)
-                    .SendAsync("ReceiveNotification", notification);
+                await realTimeNotifier.SendToUserAsync(notification.ReceiverId, "ReceiveNotification", notification);
             }
             catch
             {
@@ -345,7 +341,7 @@ public class NotificationService(
         var spec = new NotificationSpecification(n => n.ReceiverId == userId && !n.IsRead);
         var unreadNotifications = (await unitOfWork.Repository<Notification>().GetAllWithSpecAsync(spec)).ToList();
 
-        await hubContext.Clients.User(userId).SendAsync("UpdateNotifications", unreadNotifications);
+        await realTimeNotifier.SendToUserAsync(userId, "UpdateNotifications", unreadNotifications);
         return unreadNotifications;
     }
 
@@ -357,7 +353,7 @@ public class NotificationService(
         var spec = new NotificationSpecification(n => n.ReceiverId == userId && n.IsRead);
         var readNotifications = (await unitOfWork.Repository<Notification>().GetAllWithSpecAsync(spec)).ToList();
 
-        await hubContext.Clients.User(userId).SendAsync("UpdateNotificationsHistory", readNotifications);
+        await realTimeNotifier.SendToUserAsync(userId, "UpdateNotificationsHistory", readNotifications);
         return readNotifications;
     }
 
@@ -371,7 +367,7 @@ public class NotificationService(
         unitOfWork.Repository<Notification>().Update(notification);
         await unitOfWork.CompleteAsync();
 
-        await hubContext.Clients.User(notification.ReceiverId).SendAsync("NotificationRead", notificationId);
+        await realTimeNotifier.SendToUserAsync(notification.ReceiverId, "NotificationRead", notificationId);
         return true;
     }
 
@@ -390,7 +386,7 @@ public class NotificationService(
         }
 
         await unitOfWork.CompleteAsync();
-        await hubContext.Clients.User(userId).SendAsync("AllNotificationsRead");
+        await realTimeNotifier.SendToUserAsync(userId, "AllNotificationsRead");
     }
 
     public async Task<bool> DeleteNotificationAsync(int notificationId, string userId)
@@ -404,7 +400,7 @@ public class NotificationService(
 
         unitOfWork.Repository<Notification>().Delete(notification);
         await unitOfWork.CompleteAsync();
-        await hubContext.Clients.User(userId).SendAsync("NotificationDeleted", notificationId);
+        await realTimeNotifier.SendToUserAsync(userId, "NotificationDeleted", notificationId);
         return true;
     }
 
@@ -425,7 +421,7 @@ public class NotificationService(
         }
 
         await unitOfWork.CompleteAsync();
-        await hubContext.Clients.User(userId).SendAsync("ReadNotificationsDeleted");
+        await realTimeNotifier.SendToUserAsync(userId, "ReadNotificationsDeleted");
         return true;
     }
 
@@ -446,7 +442,7 @@ public class NotificationService(
         }
 
         await unitOfWork.CompleteAsync();
-        await hubContext.Clients.User(userId).SendAsync("AllNotificationsDeleted");
+        await realTimeNotifier.SendToUserAsync(userId, "AllNotificationsDeleted");
         return true;
     }
 
@@ -455,7 +451,7 @@ public class NotificationService(
         if (string.IsNullOrEmpty(userId) || notifications == null)
             return;
 
-        await hubContext.Clients.User(userId).SendAsync("UpdateNotifications", notifications);
+        await realTimeNotifier.SendToUserAsync(userId, "UpdateNotifications", notifications);
     }
 
     public async Task UpdateNotificationsHistoryAsync(string userId, List<Notification> notifications)
@@ -463,6 +459,6 @@ public class NotificationService(
         if (string.IsNullOrEmpty(userId))
             return;
 
-        await hubContext.Clients.User(userId).SendAsync("UpdateNotificationsHistory", notifications);
+        await realTimeNotifier.SendToUserAsync(userId, "UpdateNotificationsHistory", notifications);
     }
 }

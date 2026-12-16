@@ -54,7 +54,7 @@ global using System.Text;
 global using API.Helpers.Mapping;
 global using StackExchange.Redis;
 global using Core.Entities.Auth;
-global using Core.Hubs;
+global using API.Hubs;
 global using DotnetGeminiSDK;
 global using Infrastructure.Services;
 global using Microsoft.AspNetCore.Http.Connections;

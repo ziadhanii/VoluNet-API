@@ -4,7 +4,7 @@ using Core.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
 
-namespace Core.Hubs;
+namespace API.Hubs;
 
 [Authorize]
 public class NotificationHub(
