@@ -1,4 +1,4 @@
-﻿using Facebook;
+using Facebook;
 
 
 namespace Infrastructure.Services.Internal_Services;
@@ -11,7 +11,7 @@ public class AuthService(
     IEmailService emailService,
     IOTPService otpService,
     IConfiguration config,
-    VoluNetContext dbContext)
+    Taw3nyContext dbContext)
     : IAuthService
 {
     private readonly JwtSettings _jwtSettings = jwt.Value;

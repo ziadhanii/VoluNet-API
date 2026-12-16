@@ -9,7 +9,7 @@ public class VolunteerInCharityConfiguration : IEntityTypeConfiguration<Voluntee
         builder.HasKey(vc => new { vc.VolunteerId, vc.CharityId });
 
         builder.HasOne(vc => vc.Volunteer)
-            .WithMany(v => v.volunteerInCharity)
+            .WithMany(v => v.VolunteerInCharities)
             .HasForeignKey(vc => vc.VolunteerId)
             .OnDelete(DeleteBehavior.NoAction);
 

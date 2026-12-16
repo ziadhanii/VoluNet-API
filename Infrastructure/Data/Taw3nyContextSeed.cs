@@ -3,7 +3,7 @@ using Core.Constants;
 
 namespace Infrastructure.Data;
 
-public static class VoluNetContextSeed
+public static class Taw3nyContextSeed
 {
     private static readonly Charity Charity1 = new Charity
     {
@@ -43,7 +43,7 @@ public static class VoluNetContextSeed
 
     #region Seed Data
 
-    public static async Task SeedDataAsync(VoluNetContext context, UserManager<Charity> userManager)
+    public static async Task SeedDataAsync(Taw3nyContext context, UserManager<Charity> userManager)
     {
         if (!context.Charities.Any())
         {
@@ -76,7 +76,7 @@ public static class VoluNetContextSeed
 
     #region Seed Daily Tasks
 
-    public static async Task SeedDailyTasksData(VoluNetContext context)
+    public static async Task SeedDailyTasksData(Taw3nyContext context)
     {
         if (await context.DailyTasks.AnyAsync()) return;
 
@@ -103,7 +103,7 @@ public static class VoluNetContextSeed
 
     #region Seed Opportunities
 
-    public static async Task SeedOpportunitiesAsync(VoluNetContext context)
+    public static async Task SeedOpportunitiesAsync(Taw3nyContext context)
     {
         if (await context.Opportunities.AnyAsync()) return;
 
@@ -159,7 +159,7 @@ public static class VoluNetContextSeed
 
     public static async Task SeedAdminAsync(UserManager<Account> userManager, RoleManager<IdentityRole> roleManager)
     {
-        const string adminEmail = "admin@volunet.com";
+        const string adminEmail = "admin@taw3ny.com";
         const string adminPassword = "Admin@2024";
 
         if (await userManager.FindByEmailAsync(adminEmail) == null)

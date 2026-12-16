@@ -3,9 +3,9 @@ namespace Infrastructure;
 public class UnitOfWork : IUnitOfWork
 {
     private readonly ConcurrentDictionary<string, object> _repositories;
-    private readonly VoluNetContext _context;
+    private readonly Taw3nyContext _context;
 
-    public UnitOfWork(VoluNetContext context)
+    public UnitOfWork(Taw3nyContext context)
     {
         _context = context;
         _repositories = new ConcurrentDictionary<string, object>();

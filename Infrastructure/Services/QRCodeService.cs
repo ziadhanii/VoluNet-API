@@ -6,7 +6,7 @@ using System.IO;
 
 namespace Infrastructure.Services;
 
-public class QrCodeService(VoluNetContext context) : IQRCodeService
+public class QrCodeService(Taw3nyContext context) : IQRCodeService
 {
     public async Task<byte[]> GenerateQRCodeAsync(string charityId)
     {
@@ -46,7 +46,7 @@ public class QrCodeService(VoluNetContext context) : IQRCodeService
         var titleFont = FontFactory.GetFont(FontFactory.HELVETICA_BOLD, 18, BaseColor.BLACK);
         var subTitleFont = FontFactory.GetFont(FontFactory.HELVETICA, 14, BaseColor.DARK_GRAY);
 
-        document.Add(new Paragraph("VoluNet Attendance QR Code", titleFont) { Alignment = Element.ALIGN_CENTER });
+        document.Add(new Paragraph("Taw3ny Attendance QR Code", titleFont) { Alignment = Element.ALIGN_CENTER });
         document.Add(new Paragraph($"Charity: {charity.FullName}", subTitleFont) { Alignment = Element.ALIGN_CENTER });
         document.Add(new Paragraph($"Generated on: {DateTime.Now:g}", subTitleFont) { Alignment = Element.ALIGN_CENTER });
         document.Add(Chunk.NEWLINE);
@@ -67,7 +67,7 @@ public class QrCodeService(VoluNetContext context) : IQRCodeService
         var instructionFont = FontFactory.GetFont(FontFactory.HELVETICA, 12, BaseColor.BLACK);
         document.Add(new Paragraph("Instructions:", instructionFont) { Alignment = Element.ALIGN_CENTER });
         document.Add(new Paragraph("1. Display this QR code for volunteers to scan when they arrive.", instructionFont) { Alignment = Element.ALIGN_LEFT });
-        document.Add(new Paragraph("2. Volunteers can use the VoluNet mobile app to scan this code.", instructionFont) { Alignment = Element.ALIGN_LEFT });
+        document.Add(new Paragraph("2. Volunteers can use the Taw3ny mobile app to scan this code.", instructionFont) { Alignment = Element.ALIGN_LEFT });
         document.Add(new Paragraph("3. QR code is valid for 5 minutes after scanning.", instructionFont) { Alignment = Element.ALIGN_LEFT });
         document.Add(new Paragraph("4. Generate a new QR code if this one expires.", instructionFont) { Alignment = Element.ALIGN_LEFT });
 

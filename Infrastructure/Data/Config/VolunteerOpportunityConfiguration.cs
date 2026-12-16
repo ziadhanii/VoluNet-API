@@ -14,7 +14,7 @@ public class VolunteerOpportunityConfiguration : IEntityTypeConfiguration<Volunt
             .IsUnique();
 
         builder.HasOne(vo => vo.Volunteer)
-            .WithMany(v => v.volunteerInOpportunity)
+            .WithMany(v => v.VolunteerInOpportunities)
             .HasForeignKey(vo => vo.VolunteerId)
             .OnDelete(DeleteBehavior.Restrict);
 

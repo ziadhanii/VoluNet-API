@@ -39,7 +39,7 @@ public class NotificationService(
         if (receiverUser?.Email == null) return;
 
         var emailBody = CreateNotificationEmailTemplate(notification);
-        var subject = $"VoluNet - {notification.Title}";
+        var subject = $"Taw3ny - {notification.Title}";
 
         try
         {
@@ -67,7 +67,7 @@ public class NotificationService(
 <head>
     <meta charset='UTF-8'>
     <meta name='viewport' content='width=device-width, initial-scale=1.0'>
-    <title>VoluNet Notification</title>
+    <title>Taw3ny Notification</title>
     <style>
         body {{
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -219,7 +219,7 @@ public class NotificationService(
 <body>
     <div class='container'>
         <div class='header'>
-            <h1>{icon} VoluNet</h1>
+            <h1>{icon} Taw3ny</h1>
             <p class='subtitle'>منصة العمل التطوعي</p>
         </div>
         
@@ -243,13 +243,13 @@ public class NotificationService(
                 </div>
                 
                 <a href='#' class='action-button'>
-                    عرض التفاصيل في VoluNet
+                    عرض التفاصيل في Taw3ny
                 </a>
             </div>
         </div>
         
         <div class='footer'>
-            <p>هذه رسالة تلقائية من منصة VoluNet</p>
+            <p>هذه رسالة تلقائية من منصة Taw3ny</p>
             <p>يرجى عدم الرد على هذا الإيميل</p>
             
             <div class='social-links'>
@@ -318,7 +318,19 @@ public class NotificationService(
         await unitOfWork.Repository<Notification>().AddAsync(notification);
         await unitOfWork.CompleteAsync();
 
-        // إرسال النوتيفيكيشن عبر الإيميل
+        if (!string.IsNullOrEmpty(notification.ReceiverId))
+        {
+            try
+            {
+                await hubContext.Clients.User(notification.ReceiverId)
+                    .SendAsync("ReceiveNotification", notification);
+            }
+            catch
+            {
+                // Real-time delivery failure should not fail notification creation
+            }
+        }
+
         await SendNotificationEmailAsync(notification);
 
         return notification;
@@ -328,13 +340,10 @@ public class NotificationService(
     public async Task<List<Notification>> GetUserNotificationsAsync(string userId)
     {
         if (string.IsNullOrEmpty(userId))
-            return new List<Notification>();
+            return [];
 
-        var notifications = await unitOfWork.Repository<Notification>().GetAllAsync();
-        var unreadNotifications = notifications
-            .Where(n => n.ReceiverId == userId && !n.IsRead)
-            .OrderByDescending(n => n.CreatedAt)
-            .ToList();
+        var spec = new NotificationSpecification(n => n.ReceiverId == userId && !n.IsRead);
+        var unreadNotifications = (await unitOfWork.Repository<Notification>().GetAllWithSpecAsync(spec)).ToList();
 
         await hubContext.Clients.User(userId).SendAsync("UpdateNotifications", unreadNotifications);
         return unreadNotifications;
@@ -343,13 +352,10 @@ public class NotificationService(
     public async Task<List<Notification>> GetUserNotificationsHistory(string userId)
     {
         if (string.IsNullOrEmpty(userId))
-            return new List<Notification>();
+            return [];
 
-        var notifications = await unitOfWork.Repository<Notification>().GetAllAsync();
-        var readNotifications = notifications
-            .Where(n => n.ReceiverId == userId && n.IsRead)
-            .OrderByDescending(n => n.CreatedAt)
-            .ToList();
+        var spec = new NotificationSpecification(n => n.ReceiverId == userId && n.IsRead);
+        var readNotifications = (await unitOfWork.Repository<Notification>().GetAllWithSpecAsync(spec)).ToList();
 
         await hubContext.Clients.User(userId).SendAsync("UpdateNotificationsHistory", readNotifications);
         return readNotifications;
@@ -374,10 +380,8 @@ public class NotificationService(
         if (string.IsNullOrEmpty(userId))
             return;
 
-        var notifications = await unitOfWork.Repository<Notification>().GetAllAsync();
-        var userNotifications = notifications
-            .Where(n => n.ReceiverId == userId && !n.IsRead)
-            .ToList();
+        var spec = new NotificationSpecification(n => n.ReceiverId == userId && !n.IsRead);
+        var userNotifications = await unitOfWork.Repository<Notification>().GetAllWithSpecAsync(spec);
 
         foreach (var notification in userNotifications)
         {
@@ -409,10 +413,8 @@ public class NotificationService(
         if (string.IsNullOrEmpty(userId))
             return false;
 
-        var notifications = await unitOfWork.Repository<Notification>().GetAllAsync();
-        var readNotifications = notifications
-            .Where(n => n.ReceiverId == userId && n.IsRead)
-            .ToList();
+        var spec = new NotificationSpecification(n => n.ReceiverId == userId && n.IsRead);
+        var readNotifications = await unitOfWork.Repository<Notification>().GetAllWithSpecAsync(spec);
 
         if (readNotifications.Count == 0)
             return false;
@@ -432,10 +434,8 @@ public class NotificationService(
         if (string.IsNullOrEmpty(userId))
             return false;
 
-        var notifications = await unitOfWork.Repository<Notification>().GetAllAsync();
-        var userNotifications = notifications
-            .Where(n => n.ReceiverId == userId)
-            .ToList();
+        var spec = new NotificationSpecification(n => n.ReceiverId == userId);
+        var userNotifications = await unitOfWork.Repository<Notification>().GetAllWithSpecAsync(spec);
 
         if (userNotifications.Count == 0)
             return false;

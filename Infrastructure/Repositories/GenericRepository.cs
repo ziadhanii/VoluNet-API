@@ -4,9 +4,9 @@ namespace Infrastructure.Repositories;
 
 public class GenericRepository<T> : IGenericRepository<T> where T : class
 {
-    private readonly VoluNetContext _context;
+    private readonly Taw3nyContext _context;
 
-    public GenericRepository(VoluNetContext context)
+    public GenericRepository(Taw3nyContext context)
     {
         _context = context;
     }
@@ -56,6 +56,6 @@ public class GenericRepository<T> : IGenericRepository<T> where T : class
     private IQueryable<T> ApplySpecification(ISpecifications<T> spec)
 
     {
-        return SpecifiactionsEvaluator<T>.GetQuery(_context.Set<T>().AsQueryable(), spec);
+        return SpecificationsEvaluator<T>.GetQuery(_context.Set<T>().AsQueryable(), spec);
     }
 }

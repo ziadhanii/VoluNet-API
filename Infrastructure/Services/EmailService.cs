@@ -54,7 +54,7 @@ public class EmailService : IEmailService
         </h3>
         <p>This OTP is valid for the next <b>{_otpSettings.OtpValidityDurationMinutes}</b> minutes. Please use it to complete your authentication process.</p>
         <p>If you did not request this OTP, please ignore this email or contact our support team.</p>
-        <p>Best regards,<br>VoluNet</p>
+        <p>Best regards,<br>Taw3ny</p>
         <hr style='border: none; border-top: 1px solid #e0e0e0;' />
         <p style='font-size: 0.9em; color: #999;'>This is an automated message. Please do not reply.</p>
     </div>

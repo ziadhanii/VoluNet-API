@@ -1,6 +1,6 @@
 namespace Infrastructure;
 
-internal static class SpecifiactionsEvaluator<T> where T : class
+internal static class SpecificationsEvaluator<T> where T : class
 {
     public static IQueryable<T> GetQuery(IQueryable<T> inputquery, ISpecifications<T> spec)
     {
