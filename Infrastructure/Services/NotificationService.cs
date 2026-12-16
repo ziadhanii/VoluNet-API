@@ -1,4 +1,4 @@
-using Core.hub;
+using Core.Hubs;
 using Microsoft.AspNetCore.SignalR;
 
 namespace Infrastructure.Services;
