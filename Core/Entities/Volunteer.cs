@@ -21,8 +21,8 @@ public class Volunteer : Account
 
     public int? AvailableVolunteeringHours { get; set; }
     
-    public List<VolunteerInCharity> volunteerInCharity { get; set; } = new();
-    public List<VolunteerInOpportunity> volunteerInOpportunity { get; set; } = new();
+    public List<VolunteerInCharity> VolunteerInCharities { get; set; } = new();
+    public List<VolunteerInOpportunity> VolunteerInOpportunities { get; set; } = new();
     public List<VolunteerDailyTask> VolunteerDailyTasks { get; set; } = new();
     
     

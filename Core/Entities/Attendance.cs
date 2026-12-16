@@ -1,32 +1,29 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using Core.Entities.Auth;
 
 namespace Core.Entities;
 
-public class Attendance
+public class Attendance : BaseEntity
 {
-    [Key]
-    public int Id { get; set; }
-    
     [Required]
     public DateTime CheckInTime { get; set; }
-    
+
     public DateTime? CheckOutTime { get; set; }
-    
+
     [Required]
-    public string VolunteerId { get; set; }
-    
+    public string VolunteerId { get; set; } = string.Empty;
+
     [Required]
-    public string CharityId { get; set; }
-    
+    public string CharityId { get; set; } = string.Empty;
+
     public string? Notes { get; set; }
-    
-    // Navigation properties
-    [ForeignKey("VolunteerId")]
+
+    [ForeignKey(nameof(VolunteerId))]
     [DeleteBehavior(DeleteBehavior.NoAction)]
-    public Volunteer Volunteer { get; set; }
-    
-    [ForeignKey("CharityId")]
+    public Volunteer Volunteer { get; set; } = null!;
+
+    [ForeignKey(nameof(CharityId))]
     [DeleteBehavior(DeleteBehavior.NoAction)]
-    public Charity Charity { get; set; }
+    public Charity Charity { get; set; } = null!;
 }

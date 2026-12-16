@@ -1,16 +1,16 @@
+using Core.Abstractions;
 using Core.Entities;
 
-namespace Core.Interfaces
+namespace Core.Interfaces;
+
+public interface IRewardService
 {
-    public interface IRewardService
-    {
-        Task<int> GetVolunteerPoints(string volunteerId);
-        Task<bool> RedeemReward(string volunteerId, int rewardId);
-        Task<IEnumerable<Reward>> GetAvailableRewards(string volunteerId);
-        Task<IEnumerable<VolunteerReward>> GetVolunteerRewards(string volunteerId);
-        Task<Reward?> GetRewardById(int rewardId);
-        Task<bool> CreateReward(Reward reward);
-        Task<bool> UpdateReward(Reward reward);
-        Task<bool> DeleteReward(int rewardId);
-    }
+    Task<Result<int>> GetVolunteerPoints(string volunteerId);
+    Task<Result> RedeemReward(string volunteerId, int rewardId);
+    Task<Result<IEnumerable<Reward>>> GetAvailableRewards(string volunteerId);
+    Task<Result<IEnumerable<VolunteerReward>>> GetVolunteerRewards(string volunteerId);
+    Task<Result<Reward>> GetRewardById(int rewardId);
+    Task<Result> CreateReward(Reward reward);
+    Task<Result> UpdateReward(Reward reward);
+    Task<Result> DeleteReward(int rewardId);
 }
