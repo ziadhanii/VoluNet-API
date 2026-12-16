@@ -1,9 +1,9 @@
-// filepath: d:\Projects\.Net\VoluNet\API\DTOs\Auth\VerifyOtpDto.cs
+// filepath: d:\Projects\.Net\Taw3ny\API\DTOs\Auth\VerifyOtpDto.cs
 using System.ComponentModel.DataAnnotations;
 
 namespace API.DTOs.Auth;
 
-public class VerifyOtpDto
+public record VerifyOtpDto
 {
     [Required]
     [EmailAddress]

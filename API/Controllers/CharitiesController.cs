@@ -1,12 +1,14 @@
+using API.Abstractions;
 using API.DTOs.Charity;
-using API.Helpers.Pagination;
+using Core.Abstractions;
+using Core.Abstractions.Errors;
 
 namespace API.Controllers;
 
-[ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
 /// <summary>
 /// Controller that manages charity-related operations such as retrieving charity details and managing charity data.
 /// </summary>
+[ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
 public class CharitiesController(IUnitOfWork unitOfWork, IMapper mapper, INotificationService notificationService)
     : BaseApiController
 {
@@ -14,24 +16,20 @@ public class CharitiesController(IUnitOfWork unitOfWork, IMapper mapper, INotifi
     /// Retrieves a list of charities with pagination support.
     /// </summary>
     /// <param name="specParams">The parameters for pagination such as page index and page size.</param>
-    /// <returns>A <see cref="Pagination{CharityDto}"/> containing the paged list of charities and total count.</returns>
+    /// <returns>A <see cref="PaginatedList{CharityDto}"/> containing the paged list of charities and total count.</returns>
     /// <response code="200">Returns a paged list of charity data.</response>
     /// <response code="204">If no charity data is found.</response>
     [HttpGet]
-    public async Task<ActionResult<Pagination<CharityDto>>> GetCharities([FromQuery] SpecParams specParams)
+    public async Task<ActionResult<PaginatedList<CharityDto>>> GetCharities([FromQuery] SpecParams specParams)
     {
         var spec = new CharitySpecification(specParams);
 
         var charities = await unitOfWork.Repository<Charity>().GetAllWithSpecAsync(spec);
-
         var totalCount = await unitOfWork.Repository<Charity>().GetCountWithSpecAsync(spec);
 
-        if (charities == null || !charities.Any())
-            return Ok(new Pagination<CharityDto>(specParams.PageIndex, specParams.PageSize, 0, new List<CharityDto>()));
+        var data = mapper.Map<List<CharityDto>>(charities);
 
-        var data = mapper.Map<IReadOnlyList<CharityDto>>(charities);
-
-        return Ok(new Pagination<CharityDto>(specParams.PageIndex, specParams.PageSize, totalCount, data));
+        return Ok(new PaginatedList<CharityDto>(data, specParams.PageIndex, totalCount, specParams.PageSize));
     }
 
     /// <summary>
@@ -49,11 +47,11 @@ public class CharitiesController(IUnitOfWork unitOfWork, IMapper mapper, INotifi
         var charity = await unitOfWork.Repository<Charity>().GetByIdAsync(id);
 
         if (charity is null)
-            return NotFound(new ApiResponse(404, "Charity not found"));
+            return Result.Failure<CharityDto>(CharityErrors.NotFound).ToProblem();
 
         var charityDto = mapper.Map<CharityDto>(charity);
 
-        return Ok(charityDto);
+        return HandleResult(Result.Success(charityDto));
     }
 
     /// <summary>
@@ -64,21 +62,21 @@ public class CharitiesController(IUnitOfWork unitOfWork, IMapper mapper, INotifi
     public async Task<ActionResult> JoinAsPermanentMember(string id)
     {
         if (string.IsNullOrWhiteSpace(id))
-            return BadRequest(new ApiResponse(400, "Charity ID is required. Please provide a valid Charity ID."));
+            return Result.Failure(CharityErrors.InvalidId).ToProblem();
 
         var volunteerId = User.GetId();
         if (string.IsNullOrWhiteSpace(volunteerId))
-            return BadRequest(new ApiResponse(400, "Unable to retrieve Volunteer ID from the token."));
+            return Result.Failure(AuthErrors.Unauthorized).ToProblem();
 
         var charity = await unitOfWork.Repository<Charity>().GetByIdAsync(id);
         if (charity is null)
-            return NotFound(new ApiResponse(404, "The specified charity could not be found."));
+            return Result.Failure(CharityErrors.NotFound).ToProblem();
 
         var existingMembership = await unitOfWork.Repository<VolunteerInCharity>()
             .GetFirstOrDefaultAsync(vc => vc.VolunteerId == volunteerId && vc.CharityId == id);
 
         if (existingMembership != null)
-            return BadRequest(new ApiResponse(400, "You are already a member of this charity."));
+            return Result.Failure(CharityErrors.AlreadyMember).ToProblem();
 
         var newMembership = new VolunteerInCharity
         {
@@ -102,7 +100,7 @@ public class CharitiesController(IUnitOfWork unitOfWork, IMapper mapper, INotifi
 
         await notificationService.AddNotificationAsync(notification);
 
-        return Ok(new ApiResponse(200, $"You have successfully joined the charity '{charity.FullName}'."));
+        return HandleResult(Result.Success());
     }
 
     /// <summary>
@@ -113,21 +111,21 @@ public class CharitiesController(IUnitOfWork unitOfWork, IMapper mapper, INotifi
     public async Task<ActionResult> LeaveCharity(string id)
     {
         if (string.IsNullOrWhiteSpace(id))
-            return BadRequest(new ApiResponse(400, "Charity ID is required. Please provide a valid Charity ID."));
+            return Result.Failure(CharityErrors.InvalidId).ToProblem();
 
         var volunteerId = User.GetId();
         if (string.IsNullOrWhiteSpace(volunteerId))
-            return BadRequest(new ApiResponse(400, "Unable to retrieve Volunteer ID from the token."));
+            return Result.Failure(AuthErrors.Unauthorized).ToProblem();
 
         var charity = await unitOfWork.Repository<Charity>().GetByIdAsync(id);
         if (charity is null)
-            return NotFound(new ApiResponse(404, "The specified charity could not be found."));
+            return Result.Failure(CharityErrors.NotFound).ToProblem();
 
         var membership = await unitOfWork.Repository<VolunteerInCharity>()
             .GetFirstOrDefaultAsync(vc => vc.VolunteerId == volunteerId && vc.CharityId == id);
 
         if (membership is null)
-            return BadRequest(new ApiResponse(400, "You are not currently a member of this charity."));
+            return Result.Failure(CharityErrors.NotMember).ToProblem();
 
         unitOfWork.Repository<VolunteerInCharity>().Delete(membership);
         await unitOfWork.CompleteAsync();
@@ -135,17 +133,15 @@ public class CharitiesController(IUnitOfWork unitOfWork, IMapper mapper, INotifi
         var notification = new Notification
         {
             SenderId = volunteerId,
-            ReceiverId = charity.FullName,
+            ReceiverId = charity.Id,
             Message = $"The volunteer {volunteerId} has left the charity: {charity.FullName}.",
             IsRead = false,
             CreatedAt = DateTime.UtcNow
         };
 
-        await unitOfWork.Repository<Notification>().AddAsync(notification);
-
         await notificationService.AddNotificationAsync(notification);
 
-        return Ok(new ApiResponse(200, $"You have successfully left the charity '{charity.FullName}'."));
+        return HandleResult(Result.Success());
     }
 
 
@@ -161,7 +157,7 @@ public class CharitiesController(IUnitOfWork unitOfWork, IMapper mapper, INotifi
     {
         var volunteerId = User.GetId();
         if (string.IsNullOrWhiteSpace(volunteerId))
-            return BadRequest(new ApiResponse(400, "Unable to retrieve Volunteer ID from the token."));
+            return Result.Failure<List<CharityDto>>(AuthErrors.Unauthorized).ToProblem();
 
         var spec = new CharitiesByVolunteerSpecification(volunteerId);
         var charities = await unitOfWork.Repository<Charity>().GetAllWithSpecAsync(spec);

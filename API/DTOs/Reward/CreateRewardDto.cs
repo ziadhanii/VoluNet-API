@@ -3,7 +3,7 @@ namespace API.DTOs.Reward;
 /// <summary>
 /// Data Transfer Object for creating a new reward
 /// </summary>
-public class CreateRewardDto
+public record CreateRewardDto
 {
     [Required] public required string Name { get; set; }
 

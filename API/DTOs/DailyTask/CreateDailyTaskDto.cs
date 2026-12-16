@@ -3,7 +3,7 @@ namespace API.DTOs.DailyTask;
 /// <summary>
 /// DTO for creating a new daily task.
 /// </summary>
-public class CreateDailyTaskDto
+public record CreateDailyTaskDto
 {
     /// <summary>
     /// Title of the task.

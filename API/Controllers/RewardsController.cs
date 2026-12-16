@@ -1,6 +1,7 @@
-
+using API.Abstractions;
 using API.DTOs.Reward;
-
+using Core.Abstractions;
+using Core.Abstractions.Errors;
 
 namespace API.Controllers;
 
@@ -13,8 +14,14 @@ public class RewardsController(IRewardService rewardService, IPictureService pic
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
     public async Task<ActionResult<PointsDto>> GetMyPoints()
     {
-        var points = await rewardService.GetVolunteerPoints(User.GetId());
-        return Ok(new PointsDto { Points = points });
+        var volunteerId = User.GetId();
+        if (string.IsNullOrEmpty(volunteerId))
+            return Result.Failure<PointsDto>(AuthErrors.Unauthorized).ToProblem();
+
+        var result = await rewardService.GetVolunteerPoints(volunteerId);
+        return result.IsSuccess
+            ? Ok(new PointsDto { Points = result.Value })
+            : result.ToProblem();
     }
 
     [HttpGet("available")]
@@ -23,8 +30,14 @@ public class RewardsController(IRewardService rewardService, IPictureService pic
     public async Task<ActionResult<IEnumerable<RewardDto>>> GetAvailableRewards()
     {
         var volunteerId = User.GetId();
-        var rewards = await rewardService.GetAvailableRewards(volunteerId);
-        var rewardDtos = mapper.Map<IEnumerable<RewardDto>>(rewards);
+        if (string.IsNullOrEmpty(volunteerId))
+            return Result.Failure<IEnumerable<RewardDto>>(AuthErrors.Unauthorized).ToProblem();
+
+        var result = await rewardService.GetAvailableRewards(volunteerId);
+        if (result.IsFailure)
+            return result.ToProblem();
+
+        var rewardDtos = mapper.Map<IEnumerable<RewardDto>>(result.Value);
         return Ok(rewardDtos);
     }
 
@@ -34,8 +47,14 @@ public class RewardsController(IRewardService rewardService, IPictureService pic
     public async Task<ActionResult<IEnumerable<VolunteerRewardDto>>> GetMyRewards()
     {
         var volunteerId = User.GetId();
-        var rewards = await rewardService.GetVolunteerRewards(volunteerId);
-        var rewardDtos = mapper.Map<IEnumerable<VolunteerRewardDto>>(rewards);
+        if (string.IsNullOrEmpty(volunteerId))
+            return Result.Failure<IEnumerable<VolunteerRewardDto>>(AuthErrors.Unauthorized).ToProblem();
+
+        var result = await rewardService.GetVolunteerRewards(volunteerId);
+        if (result.IsFailure)
+            return result.ToProblem();
+
+        var rewardDtos = mapper.Map<IEnumerable<VolunteerRewardDto>>(result.Value);
         return Ok(rewardDtos);
     }
 
@@ -45,12 +64,11 @@ public class RewardsController(IRewardService rewardService, IPictureService pic
     public async Task<ActionResult> RedeemReward(int rewardId)
     {
         var volunteerId = User.GetId();
+        if (string.IsNullOrEmpty(volunteerId))
+            return Result.Failure(AuthErrors.Unauthorized).ToProblem();
+
         var result = await rewardService.RedeemReward(volunteerId, rewardId);
-
-        if (!result)
-            return BadRequest(new ApiResponse(400, "Unable to redeem reward. Please check your points balance."));
-
-        return Ok(new ApiResponse(200, "Reward redeemed successfully!"));
+        return HandleResult(result);
     }
 
     [HttpPost]
@@ -70,11 +88,7 @@ public class RewardsController(IRewardService rewardService, IPictureService pic
         }
 
         var result = await rewardService.CreateReward(reward);
-
-        if (!result)
-            return BadRequest(new ApiResponse(400, "Unable to create reward."));
-
-        return Ok(new ApiResponse(200, "Reward created successfully!"));
+        return HandleResult(result);
     }
 
     [HttpPut("{id:int}")]
@@ -83,16 +97,15 @@ public class RewardsController(IRewardService rewardService, IPictureService pic
     public async Task<ActionResult> UpdateReward(int id, [FromForm] UpdateRewardDto updateRewardDto)
     {
         if (id != updateRewardDto.Id)
-            return BadRequest(new ApiResponse(400, "Reward ID mismatch."));
+            return Result.Failure(RewardErrors.IdMismatch).ToProblem();
 
-        // Get existing reward to keep the current image if no new one is provided
-        var existingReward = await rewardService.GetRewardById(id);
-        if (existingReward == null)
-            return NotFound(new ApiResponse(404, "Reward not found."));
+        var existingResult = await rewardService.GetRewardById(id);
+        if (existingResult.IsFailure)
+            return existingResult.ToProblem();
 
+        var existingReward = existingResult.Value!;
         var reward = mapper.Map<Reward>(updateRewardDto);
 
-        // Handle image update
         if (updateRewardDto.RewardImage != null)
         {
             var updatedImageUrl = await pictureService.UpdatePictureAsync(
@@ -100,28 +113,17 @@ public class RewardsController(IRewardService rewardService, IPictureService pic
                 existingReward.PictureUrl
             );
 
-            if (!string.IsNullOrEmpty(updatedImageUrl))
-            {
-                reward.PictureUrl = updatedImageUrl;
-            }
-            else
-            {
-                // Keep existing image if update failed
-                reward.PictureUrl = existingReward.PictureUrl;
-            }
+            reward.PictureUrl = !string.IsNullOrEmpty(updatedImageUrl)
+                ? updatedImageUrl
+                : existingReward.PictureUrl;
         }
         else
         {
-            // Keep the existing image
             reward.PictureUrl = existingReward.PictureUrl;
         }
 
         var result = await rewardService.UpdateReward(reward);
-
-        if (!result)
-            return BadRequest(new ApiResponse(400, "Unable to update reward."));
-
-        return Ok(new ApiResponse(200, "Reward updated successfully!"));
+        return HandleResult(result);
     }
 
     [HttpDelete("{id:int}")]
@@ -129,18 +131,17 @@ public class RewardsController(IRewardService rewardService, IPictureService pic
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Admin)]
     public async Task<ActionResult> DeleteReward(int id)
     {
-        // Get the reward to delete its image
-        var reward = await rewardService.GetRewardById(id);
-        if (reward != null && !string.IsNullOrEmpty(reward.PictureUrl))
+        var existingResult = await rewardService.GetRewardById(id);
+        if (existingResult.IsFailure)
+            return existingResult.ToProblem();
+
+        var reward = existingResult.Value!;
+        if (!string.IsNullOrEmpty(reward.PictureUrl))
         {
             await pictureService.DeletePictureAsync(reward.PictureUrl);
         }
 
         var result = await rewardService.DeleteReward(id);
-
-        if (!result)
-            return BadRequest(new ApiResponse(400, "Unable to delete reward."));
-
-        return Ok(new ApiResponse(200, "Reward deleted successfully!"));
+        return HandleResult(result);
     }
 }

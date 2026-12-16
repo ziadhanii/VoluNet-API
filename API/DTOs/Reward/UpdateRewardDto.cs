@@ -3,7 +3,7 @@ namespace API.DTOs.Reward;
 /// <summary>
 /// Data Transfer Object for updating an existing reward
 /// </summary>
-public class UpdateRewardDto
+public record UpdateRewardDto
 {
     [Required] public int Id { get; set; }
 

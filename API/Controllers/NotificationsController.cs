@@ -1,3 +1,7 @@
+using API.Abstractions;
+using Core.Abstractions;
+using Core.Abstractions.Errors;
+
 namespace API.Controllers;
 
 /// <summary>
@@ -15,7 +19,7 @@ public class NotificationsController(INotificationService notificationService) :
     {
         var userId = User.GetId();
         if (string.IsNullOrEmpty(userId))
-            return Unauthorized(new ApiResponse(401, "You need to log in to access this information."));
+            return Result.Failure(AuthErrors.Unauthorized).ToProblem();
 
         var notifications = await notificationService.GetUserNotificationsAsync(userId);
 
@@ -29,7 +33,7 @@ public class NotificationsController(INotificationService notificationService) :
     {
         var userId = User.GetId();
         if (string.IsNullOrEmpty(userId))
-            return Unauthorized(new ApiResponse(401, "You need to log in to access this information."));
+            return Result.Failure(AuthErrors.Unauthorized).ToProblem();
 
         const string senderId = "2bd05bcf-ab2e-481e-83d4-94cdf63360e3";
 
@@ -45,7 +49,7 @@ public class NotificationsController(INotificationService notificationService) :
             IsRead = false,
             CreatedAt = DateTime.UtcNow
         });
-        return Ok(new ApiResponse(200, "Test notification sent successfully."));
+        return HandleResult(Result.Success());
     }
 
 
@@ -58,7 +62,7 @@ public class NotificationsController(INotificationService notificationService) :
     {
         var userId = User.GetId();
         if (string.IsNullOrEmpty(userId))
-            return Unauthorized(new ApiResponse(401, "You need to log in to access this information."));
+            return Result.Failure(AuthErrors.Unauthorized).ToProblem();
 
         var notifications = await notificationService.GetUserNotificationsHistory(userId);
 
@@ -76,10 +80,9 @@ public class NotificationsController(INotificationService notificationService) :
     public async Task<IActionResult> MarkNotificationAsRead(int id)
     {
         var isMarked = await notificationService.MarkNotificationAsReadAsync(id);
-        if (!isMarked)
-            return NotFound(new ApiResponse(404, "Notification not found"));
-
-        return Ok(new ApiResponse(200, "Notification marked as read successfully."));
+        return isMarked
+            ? HandleResult(Result.Success())
+            : Result.Failure(NotificationErrors.NotFound).ToProblem();
     }
 
     /// <summary>
@@ -91,10 +94,10 @@ public class NotificationsController(INotificationService notificationService) :
     {
         var userId = User.GetId();
         if (string.IsNullOrEmpty(userId))
-            return Unauthorized(new ApiResponse(401, "You need to log in to access this information."));
+            return Result.Failure(AuthErrors.Unauthorized).ToProblem();
 
         await notificationService.MarkAllNotificationsAsReadAsync(userId);
-        return Ok(new ApiResponse(200, "All notifications marked as read successfully."));
+        return HandleResult(Result.Success());
     }
 
     /// <summary>
@@ -107,13 +110,12 @@ public class NotificationsController(INotificationService notificationService) :
     {
         var userId = User.GetId();
         if (string.IsNullOrEmpty(userId))
-            return Unauthorized(new ApiResponse(401, "You need to log in to perform this action."));
+            return Result.Failure(AuthErrors.Unauthorized).ToProblem();
 
         var isDeleted = await notificationService.DeleteNotificationAsync(id, userId);
-        if (!isDeleted)
-            return NotFound(new ApiResponse(404, "Notification not found or does not belong to you"));
-
-        return Ok(new ApiResponse(200, "Notification deleted successfully."));
+        return isDeleted
+            ? HandleResult(Result.Success())
+            : Result.Failure(NotificationErrors.NotFound).ToProblem();
     }
 
     /// <summary>
@@ -125,13 +127,12 @@ public class NotificationsController(INotificationService notificationService) :
     {
         var userId = User.GetId();
         if (string.IsNullOrEmpty(userId))
-            return Unauthorized(new ApiResponse(401, "You need to log in to perform this action."));
+            return Result.Failure(AuthErrors.Unauthorized).ToProblem();
 
         var isDeleted = await notificationService.DeleteReadNotificationsAsync(userId);
-        if (!isDeleted)
-            return NotFound(new ApiResponse(404, "No read notifications found for the user."));
-
-        return Ok(new ApiResponse(200, "All read notifications for the user have been deleted successfully."));
+        return isDeleted
+            ? HandleResult(Result.Success())
+            : Result.Failure(NotificationErrors.NoneReadFound).ToProblem();
     }
 
     /// <summary>
@@ -143,13 +144,12 @@ public class NotificationsController(INotificationService notificationService) :
     {
         var userId = User.GetId();
         if (string.IsNullOrEmpty(userId))
-            return Unauthorized(new ApiResponse(401, "You need to log in to perform this action."));
+            return Result.Failure(AuthErrors.Unauthorized).ToProblem();
 
         var isDeleted = await notificationService.DeleteAllNotificationsAsync(userId);
-        if (!isDeleted)
-            return NotFound(new ApiResponse(404, "No notifications found for the user."));
-
-        return Ok(new ApiResponse(200, "All notifications for the user have been deleted successfully."));
+        return isDeleted
+            ? HandleResult(Result.Success())
+            : Result.Failure(NotificationErrors.NoneFound).ToProblem();
     }
 
     [HttpGet("signalR-Configuration")]

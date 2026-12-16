@@ -1,10 +1,10 @@
+using API.Abstractions;
 using API.DTOs.Auth;
+using Core.Abstractions;
+using Core.Abstractions.Errors;
 
 namespace API.Controllers;
 
-/// <summary>
-/// Controller responsible for authentication-related actions.
-/// </summary>
 /// <summary>
 /// Controller responsible for authentication-related actions.
 /// </summary>
@@ -25,18 +25,21 @@ public class AuthController(
     public async Task<IActionResult> RegisterVolunteer([FromBody] RegisterVolunteerModel model)
     {
         if (await volunteerManager.FindByEmailAsync(model.Email) != null)
-            return BadRequest(new ApiResponse(400, "It seems this email is already in use. Please try another one."));
+            return Result.Failure(AuthErrors.EmailAlreadyInUse).ToProblem();
 
         if (!model.HasAcceptedTerms)
-            return BadRequest(new ApiResponse(400, "Please accept the terms and conditions to proceed."));
+            return Result.Failure(AuthErrors.TermsNotAccepted).ToProblem();
 
         var result = await authService.RegisterVolunteerAsync(model);
 
-        if (result.RefreshToken != null) SetRefreshTokenInCookie(result.RefreshToken, result.RefreshTokenExpiration);
+        if (!result.IsAuthenticated)
+            return Result.Failure(new Error("Auth.RegistrationFailed", result.Message ?? "Registration failed.", 400)).ToProblem();
+
+        if (result.RefreshToken != null)
+            SetRefreshTokenInCookie(result.RefreshToken, result.RefreshTokenExpiration);
 
         return Ok(result);
     }
-
 
     /// <summary>
     /// Registers a new charity.
@@ -48,20 +51,21 @@ public class AuthController(
     public async Task<IActionResult> RegisterCharity([FromBody] RegisterCharityModel model)
     {
         if (await charityManager.FindByEmailAsync(model.Email) != null)
-            return BadRequest(new ApiResponse(400, "This email is already registered. Please choose a different one."));
+            return Result.Failure(AuthErrors.EmailAlreadyInUse).ToProblem();
 
         if (!model.HasAcceptedTerms)
-            return BadRequest(new ApiResponse(400, "You need to accept the terms and conditions before registering."));
+            return Result.Failure(AuthErrors.TermsNotAccepted).ToProblem();
 
         var result = await authService.RegisterCharityAsync(model);
 
         if (!result.IsAuthenticated)
-            return BadRequest(new ApiResponse(400, result.Message));
+            return Result.Failure(new Error("Auth.RegistrationFailed", result.Message ?? "Registration failed.", 400)).ToProblem();
 
-        if (result.RefreshToken != null) SetRefreshTokenInCookie(result.RefreshToken, result.RefreshTokenExpiration);
+        if (result.RefreshToken != null)
+            SetRefreshTokenInCookie(result.RefreshToken, result.RefreshTokenExpiration);
+
         return Ok(result);
     }
-
 
     /// <summary>
     /// Logs in a user and generates a token.
@@ -74,79 +78,7 @@ public class AuthController(
         var result = await authService.LoginAsync(model);
 
         if (!result.IsAuthenticated)
-            return BadRequest(new ApiResponse(400,
-                "Invalid credentials. Please check your email and password and try again."));
-
-        if (!string.IsNullOrEmpty(result.RefreshToken))
-            SetRefreshTokenInCookie(result.RefreshToken, result.RefreshTokenExpiration);
-
-        return Ok(result);
-    }
-
-    /// <summary>
-    /// Login a user using Google authentication.
-    /// </summary>
-    /// <param name="google">The Google login details containing the ID token.</param>
-    /// <returns>Returns an authentication model if successful, or an error response if not.</returns>
-    [HttpPost("login-google")]
-    [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
-    public async Task<IActionResult> LoginWithGoogle([FromBody] GoogleLoginDTO google)
-    {
-        if (google == null || string.IsNullOrEmpty(google.IdToken))
-            return BadRequest(new ApiResponse(400, "Google ID Token is required"));
-
-        var result = await authService.LoginWithGoogleAsync(google.IdToken);
-
-        if (result is not { IsAuthenticated: true })
-            return BadRequest(new ApiResponse(400,
-                "Invalid credentials. Please check your email and password and try again."));
-
-        if (!string.IsNullOrEmpty(result.RefreshToken))
-            SetRefreshTokenInCookie(result.RefreshToken, result.RefreshTokenExpiration);
-
-        return Ok(result);
-    }
-
-    /// <summary>
-    /// Login a user using Facebook authentication.
-    /// </summary>
-    /// <param name="facebook">The Facebook login details containing the access token.</param>
-    /// <returns>Returns an authentication model if successful, or an error response if not.</returns>
-    [HttpPost("login-facebook")]
-    [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
-    public async Task<IActionResult> LoginWithFacebook([FromBody] FacebookLoginDTO facebook)
-    {
-        if (facebook == null || string.IsNullOrEmpty(facebook.AccessToken))
-            return BadRequest(new ApiResponse(400, "Facebook access token is required"));
-
-        var result = await authService.LoginWithFacebookAsync(facebook.AccessToken);
-
-        if (result is not { IsAuthenticated: true })
-            return BadRequest(new ApiResponse(400, "Invalid Facebook login"));
-
-        if (!string.IsNullOrEmpty(result.RefreshToken))
-            SetRefreshTokenInCookie(result.RefreshToken, result.RefreshTokenExpiration);
-
-        return Ok(result);
-    }
-
-    /// <summary>
-    /// Login a user using Twitter authentication.
-    /// </summary>
-    /// <param name="twitter">The Twitter login details containing the access token and secret.</param>
-    /// <returns>Returns an authentication model if successful, or an error response if not.</returns>
-    [HttpPost("login-twitter")]
-    [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
-    public async Task<IActionResult> LoginWithTwitter([FromBody] TwitterLoginDTO twitter)
-    {
-        if (twitter == null || string.IsNullOrEmpty(twitter.AccessToken) ||
-            string.IsNullOrEmpty(twitter.AccessTokenSecret))
-            return BadRequest(new ApiResponse(400, "Twitter access token and secret are required"));
-
-        var result = await authService.LoginWithTwitterAsync(twitter.AccessToken, twitter.AccessTokenSecret);
-
-        if (result is not { IsAuthenticated: true })
-            return BadRequest(new ApiResponse(400, "Invalid Twitter login"));
+            return Result.Failure(AuthErrors.InvalidCredentials).ToProblem();
 
         if (!string.IsNullOrEmpty(result.RefreshToken))
             SetRefreshTokenInCookie(result.RefreshToken, result.RefreshTokenExpiration);
@@ -163,16 +95,15 @@ public class AuthController(
     [HttpPost("change-password")]
     public async Task<ActionResult> ChangePassword([FromBody] ChangePasswordDto password)
     {
-        var email = User.FindFirstValue("Email");
-        if (email == null) return Unauthorized(new ApiResponse(401, "You need to log in to change your password."));
+        var email = User.GetEmail() ?? User.FindFirstValue("Email");
+        if (string.IsNullOrEmpty(email))
+            return Result.Failure(AuthErrors.Unauthorized).ToProblem();
 
         var result = await authService.ChangePasswordAsync(email, password.CurrentPassword, password.NewPassword);
 
-        if (result.Succeeded)
-            return Ok(new ApiResponse(200, "Your password has been successfully updated."));
-
-        return BadRequest(new ApiResponse(400,
-            "We couldn't change your password. Please check your current password and try again."));
+        return result.Succeeded
+            ? Ok(Result.Success())
+            : Result.Failure(AuthErrors.PasswordChangeFailed).ToProblem();
     }
 
     /// <summary>
@@ -182,17 +113,13 @@ public class AuthController(
     public async Task<IActionResult> RequestPasswordReset([FromBody] string email)
     {
         if (string.IsNullOrWhiteSpace(email))
-        {
-            return BadRequest(new ApiResponse(400, "Please provide an email address."));
-        }
+            return Result.Failure(AuthErrors.InvalidEmail).ToProblem();
 
         var success = await authService.RequestPasswordResetAsync(email);
 
-        if (!success)
-            return BadRequest(new ApiResponse(404,
-                "We couldn't find a user with that email. Please check and try again."));
-
-        return Ok(new ApiResponse(200, "An OTP has been sent to your email address. Please check your inbox."));
+        return success
+            ? Ok(Result.Success())
+            : Result.Failure(AuthErrors.UserNotFound).ToProblem();
     }
 
     /// <summary>
@@ -203,15 +130,11 @@ public class AuthController(
     [HttpPost("confirm-reset-password")]
     public async Task<IActionResult> ConfirmResetPassword([FromBody] ResetPasswordModel model)
     {
-        if (!ModelState.IsValid)
-            return BadRequest(new ApiResponse(400, "Please provide valid information to reset your password."));
-
         var success = await authService.VerifyOtpAndResetPasswordAsync(model.Email, model.Otp, model.NewPassword);
-        if (!success)
-            return BadRequest(new ApiResponse(400, "The OTP or email you provided is incorrect. Please try again."));
 
-        return Ok(new ApiResponse(200,
-            "Your password has been successfully reset. You can now log in with your new password."));
+        return success
+            ? Ok(Result.Success())
+            : Result.Failure(AuthErrors.InvalidOtp).ToProblem();
     }
 
     /// <summary>
@@ -223,8 +146,8 @@ public class AuthController(
     public async Task<IActionResult> VerifyOtp([FromBody] VerifyOtpDto model)
     {
         return await otpService.VerifyOtpAsync(model.Email, model.Otp)
-            ? Ok(new ApiResponse(200, "OTP verification successful"))
-            : BadRequest(new ApiResponse(400, "The OTP is invalid or has expired"));
+            ? Ok(Result.Success())
+            : Result.Failure(AuthErrors.InvalidOtp).ToProblem();
     }
 
     /// <summary>
@@ -236,14 +159,12 @@ public class AuthController(
     public async Task<ActionResult> GetCurrentUser()
     {
         var email = User.GetEmail();
-
         if (string.IsNullOrEmpty(email))
-            return Unauthorized(new ApiResponse(401, "You need to log in to access this information."));
+            return Result.Failure(AuthErrors.Unauthorized).ToProblem();
 
         var user = await authService.GetCurrentUserAsync(email);
-
         if (user == null)
-            return NotFound(new ApiResponse(404, "We couldn't find your account. Please try logging in again."));
+            return Result.Failure(AuthErrors.UserNotFound).ToProblem();
 
         return Ok(user);
     }
@@ -270,13 +191,17 @@ public class AuthController(
     public async Task<IActionResult> RefreshToken()
     {
         var refreshToken = Request.Cookies["refreshToken"];
+        if (string.IsNullOrEmpty(refreshToken))
+            return Result.Failure(AuthErrors.InvalidToken).ToProblem();
 
         var result = await authService.RefreshTokenAsync(refreshToken);
 
         if (!result.IsAuthenticated)
-            return BadRequest(new ApiResponse(400, result.Message)); // Consider refining the message here too
+            return Result.Failure(new Error("Auth.RefreshFailed", result.Message ?? "Invalid token.", 400)).ToProblem();
 
-        if (result.RefreshToken != null) SetRefreshTokenInCookie(result.RefreshToken, result.RefreshTokenExpiration);
+        if (result.RefreshToken != null)
+            SetRefreshTokenInCookie(result.RefreshToken, result.RefreshTokenExpiration);
+
         return Ok(result);
     }
 
@@ -289,9 +214,11 @@ public class AuthController(
         var result = await authService.RefreshTokenAsync(model.RefreshToken);
 
         if (!result.IsAuthenticated)
-            return BadRequest(new ApiResponse(400, result.Message));
+            return Result.Failure(new Error("Auth.RefreshFailed", result.Message ?? "Invalid token.", 400)).ToProblem();
 
-        if (result.RefreshToken != null) SetRefreshTokenInCookie(result.RefreshToken, result.RefreshTokenExpiration);
+        if (result.RefreshToken != null)
+            SetRefreshTokenInCookie(result.RefreshToken, result.RefreshTokenExpiration);
+
         return Ok(result);
     }
 
@@ -306,16 +233,14 @@ public class AuthController(
         var token = model.Token ?? Request.Cookies["refreshToken"];
 
         if (string.IsNullOrEmpty(token))
-            return BadRequest(new ApiResponse(400, "We need a token to proceed. Please provide one."));
+            return Result.Failure(AuthErrors.InvalidToken).ToProblem();
 
         var result = await authService.RevokeTokenAsync(token);
 
-        if (!result)
-            return BadRequest(new ApiResponse(400, "The provided token is invalid. Please try again."));
-
-        return Ok();
+        return result
+            ? Ok(Result.Success())
+            : Result.Failure(AuthErrors.InvalidToken).ToProblem();
     }
-
 
     private void SetRefreshTokenInCookie(string refreshToken, DateTime expiration)
     {

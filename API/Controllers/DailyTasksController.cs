@@ -1,4 +1,7 @@
 using System.Linq.Expressions;
+using API.Abstractions;
+using Core.Abstractions;
+using Core.Abstractions.Errors;
 using Core.Specifications;
 
 namespace API.Controllers;
@@ -6,17 +9,14 @@ namespace API.Controllers;
 /// <summary>
 /// Controller for managing daily tasks.
 /// </summary>
-/// <param name="unitOfWork">Unit of Work for data operations.</param>
-/// <param name="mapper">Mapper for object transformations.</param>
-/// <param name="volunteerManager">UserManager for volunteer management.</param>
-/// <param name="pictureService">Service for managing task pictures.</param>
 public class DailyTasksController(
     IUnitOfWork unitOfWork,
     IMapper mapper,
     UserManager<Volunteer> volunteerManager,
     IPictureService pictureService)
     : BaseApiController
-{    /// <summary>
+{
+    /// <summary>
     /// Retrieves a random list of daily tasks.
     /// </summary>
     /// <returns>A list of <see cref="DailyTaskToReturnDto"/> objects with IsCompletedByCurrentUser flag.</returns>
@@ -26,29 +26,26 @@ public class DailyTasksController(
         const int tasksCount = 10;
 
         var tasks = await unitOfWork.Repository<DailyTask>().GetAllAsync();
-
-        if (tasks == null || tasks.Count == 0)
+        if (tasks.Count == 0)
             return NoContent();
 
         var random = new Random(DateTime.UtcNow.Date.GetHashCode());
         var randomTasks = tasks.OrderBy(_ => random.Next()).Take(tasksCount).ToList();
-        
+
         var taskDtos = mapper.Map<IEnumerable<DailyTaskToReturnDto>>(randomTasks).ToList();
-        
-        // If user is authenticated, check if tasks are completed by current user
-        if (User.Identity?.IsAuthenticated != true || !User.IsInRole(Roles.Volunteer)) return Ok(taskDtos);
+
+        if (User.Identity?.IsAuthenticated != true || !User.IsInRole(Roles.Volunteer))
+            return Ok(taskDtos);
+
         var volunteerEmail = User.GetEmail();
-        
         if (string.IsNullOrEmpty(volunteerEmail))
             return Ok(taskDtos);
+
         var volunteer = await volunteerManager.FindByEmailAsync(volunteerEmail);
-        
         if (volunteer == null)
             return Ok(taskDtos);
 
         var completedTaskIds = await GetCompletedTaskIdsForVolunteer(volunteer.Id);
-                    
-
         foreach (var taskDto in taskDtos)
         {
             taskDto.IsCompletedByCurrentUser = completedTaskIds.Contains(taskDto.Id);
@@ -56,16 +53,14 @@ public class DailyTasksController(
 
         return Ok(taskDtos);
     }
-    
-    // Helper method to get completed task IDs for a volunteer
+
     private async Task<HashSet<int>> GetCompletedTaskIdsForVolunteer(string volunteerId)
     {
         var spec = new VolunteerCompletedTasksSpecification(volunteerId);
-        var completedTasks = await unitOfWork.Repository<VolunteerDailyTask>()
-            .GetAllWithSpecAsync(spec);
-            
+        var completedTasks = await unitOfWork.Repository<VolunteerDailyTask>().GetAllWithSpecAsync(spec);
         return completedTasks.Select(vdt => vdt.DailyTaskId).ToHashSet();
     }
+
     /// <summary>
     /// Retrieves a specific daily task by ID.
     /// </summary>
@@ -75,13 +70,11 @@ public class DailyTasksController(
     public async Task<ActionResult<DailyTaskToReturnDto>> GetDailyTask(int id)
     {
         var task = await unitOfWork.Repository<DailyTask>().GetByIdAsync(id);
-
         if (task == null)
-            return NotFound(new ApiResponse(404, "Task not found."));
+            return Result.Failure<DailyTaskToReturnDto>(DailyTaskErrors.NotFound).ToProblem();
 
         var taskDto = mapper.Map<DailyTaskToReturnDto>(task);
-        
-        // If user is authenticated, check if task is completed by current user
+
         if (User.Identity?.IsAuthenticated == true && User.IsInRole(Roles.Volunteer))
         {
             var volunteerEmail = User.GetEmail();
@@ -90,16 +83,12 @@ public class DailyTasksController(
                 var volunteer = await volunteerManager.FindByEmailAsync(volunteerEmail);
                 if (volunteer != null)
                 {
-                    // Check if this task is completed by the volunteer
-                    var spec = new VolunteerCompletedTasksSpecification(volunteer.Id);
-                    var completedTasks = await unitOfWork.Repository<VolunteerDailyTask>()
-                        .GetAllWithSpecAsync(spec);
-                    
-                    taskDto.IsCompletedByCurrentUser = completedTasks.Any(vdt => vdt.DailyTaskId == id);
+                    var completedTaskIds = await GetCompletedTaskIdsForVolunteer(volunteer.Id);
+                    taskDto.IsCompletedByCurrentUser = completedTaskIds.Contains(id);
                 }
             }
         }
-        
+
         return Ok(taskDto);
     }
 
@@ -113,9 +102,6 @@ public class DailyTasksController(
     [Authorize(Roles = Roles.Admin)]
     public async Task<ActionResult> CreateDailyTask([FromForm] CreateDailyTaskDto taskDto)
     {
-        if (taskDto.Hours <= 0)
-            return BadRequest(new ApiResponse(400, "Hours must be greater than zero."));
-
         var task = mapper.Map<DailyTask>(taskDto);
 
         if (taskDto.TaskPicture != null)
@@ -141,10 +127,7 @@ public class DailyTasksController(
     {
         var task = await unitOfWork.Repository<DailyTask>().GetByIdAsync(id);
         if (task == null)
-            return NotFound(new ApiResponse(404, "Task not found."));
-
-        if (taskDto.Hours <= 0)
-            return BadRequest(new ApiResponse(400, "Hours must be greater than zero."));
+            return Result.Failure(DailyTaskErrors.NotFound).ToProblem();
 
         mapper.Map(taskDto, task);
 
@@ -168,20 +151,12 @@ public class DailyTasksController(
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
     public async Task<ActionResult> MakeDailyTaskComplete(int id)
     {
-        var volunteerEmail = User.GetEmail();
+        var lookupResult = await GetVolunteerAndTaskAsync(id);
+        if (lookupResult.IsFailure)
+            return lookupResult.ToProblem();
 
-        if (string.IsNullOrEmpty(volunteerEmail))
-            return Unauthorized(new ApiResponse(401, "You need to log in to complete this task."));
+        var (volunteer, task) = lookupResult.Value;
 
-        var volunteer = await volunteerManager.FindByEmailAsync(volunteerEmail);
-        if (volunteer == null)
-            return NotFound(new ApiResponse(404, "Volunteer account not found."));
-
-        var task = await unitOfWork.Repository<DailyTask>().GetByIdAsync(id);
-        if (task == null)
-            return NotFound(new ApiResponse(404, "Task not found."));
-
-        // Check if the volunteer has already completed this task
         Expression<Func<VolunteerDailyTask, bool>> predicate =
             vdt => vdt.VolunteerId == volunteer.Id && vdt.DailyTaskId == id;
 
@@ -189,18 +164,16 @@ public class DailyTasksController(
             .GetFirstOrDefaultAsync(predicate);
 
         if (existingRecord != null && existingRecord.IsCompleted)
-            return BadRequest(new ApiResponse(400, "This task is already marked as completed."));
+            return Result.Failure(DailyTaskErrors.AlreadyCompleted).ToProblem();
 
-        // Create a new record or update existing one
         if (existingRecord == null)
         {
-            // Note: EF Core will populate the navigation properties during SaveChanges
             var volunteerDailyTask = new VolunteerDailyTask
             {
                 VolunteerId = volunteer.Id,
-                Volunteer = volunteer, // Add reference to volunteer
+                Volunteer = volunteer,
                 DailyTaskId = id,
-                DailyTask = task, // Add reference to task
+                DailyTask = task,
                 IsCompleted = true,
                 CompletedAt = DateTime.UtcNow
             };
@@ -214,26 +187,16 @@ public class DailyTasksController(
             unitOfWork.Repository<VolunteerDailyTask>().Update(existingRecord);
         }
 
-        // Update volunteer's total hours
         volunteer.TotalVolunteerHours += task.Hours;
         volunteer.TotalPoints += task.Hours;
-        if (volunteer.HoursForDailyTasks.HasValue)
-        {
-            volunteer.HoursForDailyTasks += task.Hours;
-            volunteer.TotalPoints += task.Hours;
-        }
-        else
-        {
-            volunteer.HoursForDailyTasks = task.Hours;
-            volunteer.TotalPoints = task.Hours;
-        }
+        volunteer.HoursForDailyTasks = (volunteer.HoursForDailyTasks ?? 0) + task.Hours;
+
         var result = await volunteerManager.UpdateAsync(volunteer);
         if (!result.Succeeded)
-            return BadRequest(new ApiResponse(400, "Error updating volunteer hours."));
+            return Result.Failure(DailyTaskErrors.UpdateHoursFailed).ToProblem();
 
         await unitOfWork.CompleteAsync();
-
-        return Ok(new ApiResponse(200, "Task completed successfully."));
+        return HandleResult(Result.Success());
     }
 
     /// <summary>
@@ -246,20 +209,12 @@ public class DailyTasksController(
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
     public async Task<ActionResult> MakeDailyTaskUnComplete(int id)
     {
-        var volunteerEmail = User.GetEmail();
+        var lookupResult = await GetVolunteerAndTaskAsync(id);
+        if (lookupResult.IsFailure)
+            return lookupResult.ToProblem();
 
-        if (string.IsNullOrEmpty(volunteerEmail))
-            return Unauthorized(new ApiResponse(401, "You need to log in to uncomplete this task."));
+        var (volunteer, task) = lookupResult.Value;
 
-        var volunteer = await volunteerManager.FindByEmailAsync(volunteerEmail);
-        if (volunteer == null)
-            return NotFound(new ApiResponse(404, "Volunteer account not found."));
-
-        var task = await unitOfWork.Repository<DailyTask>().GetByIdAsync(id);
-        if (task == null)
-            return NotFound(new ApiResponse(404, "Task not found."));
-
-        // Find the volunteer-task relationship
         Expression<Func<VolunteerDailyTask, bool>> predicate =
             vdt => vdt.VolunteerId == volunteer.Id && vdt.DailyTaskId == id;
 
@@ -267,32 +222,22 @@ public class DailyTasksController(
             .GetFirstOrDefaultAsync(predicate);
 
         if (volunteerTask == null || !volunteerTask.IsCompleted)
-            return BadRequest(new ApiResponse(400, "This task is not marked as completed by you."));
+            return Result.Failure(DailyTaskErrors.NotCompleted).ToProblem();
 
-        // Update the relationship
         volunteerTask.IsCompleted = false;
         volunteerTask.CompletedAt = null;
         unitOfWork.Repository<VolunteerDailyTask>().Update(volunteerTask);
 
-        // Update volunteer's total hours
-        volunteer.TotalVolunteerHours -= task.Hours;
+        volunteer.TotalVolunteerHours = Math.Max(0, volunteer.TotalVolunteerHours - task.Hours);
         if (volunteer.HoursForDailyTasks.HasValue)
-        {
-            volunteer.HoursForDailyTasks -= task.Hours;
-            if (volunteer.HoursForDailyTasks < 0)
-                volunteer.HoursForDailyTasks = 0;
-        }
-
-        if (volunteer.TotalVolunteerHours < 0)
-            volunteer.TotalVolunteerHours = 0;
+            volunteer.HoursForDailyTasks = Math.Max(0, volunteer.HoursForDailyTasks.Value - task.Hours);
 
         var result = await volunteerManager.UpdateAsync(volunteer);
         if (!result.Succeeded)
-            return BadRequest(new ApiResponse(400, "Error updating volunteer hours."));
+            return Result.Failure(DailyTaskErrors.UpdateHoursFailed).ToProblem();
 
         await unitOfWork.CompleteAsync();
-
-        return Ok(new ApiResponse(200, "Task marked as incomplete successfully."));
+        return HandleResult(Result.Success());
     }
 
     /// <summary>
@@ -307,19 +252,15 @@ public class DailyTasksController(
     {
         var task = await unitOfWork.Repository<DailyTask>().GetByIdAsync(id);
         if (task == null)
-            return NotFound(new ApiResponse(404, "Task not found."));
+            return Result.Failure(DailyTaskErrors.NotFound).ToProblem();
 
         if (!string.IsNullOrEmpty(task.PictureUrl))
         {
             var isDeleted = await pictureService.DeletePictureAsync(task.PictureUrl);
             if (!isDeleted)
-            {
-                return StatusCode(500, new ApiResponse(500, "Error deleting task picture."));
-            }
+                return Result.Failure(DailyTaskErrors.DeletePictureFailed).ToProblem();
         }
 
-        // Also delete any volunteer task relationships
-        // Create a specification for volunteer tasks with this daily task id
         var volunteerTaskSpec = new VolunteerDailyTaskWithTaskIdSpecification(id);
         var volunteerTasks = await unitOfWork.Repository<VolunteerDailyTask>()
             .GetAllWithSpecAsync(volunteerTaskSpec);
@@ -331,26 +272,26 @@ public class DailyTasksController(
 
         unitOfWork.Repository<DailyTask>().Delete(task);
         await unitOfWork.CompleteAsync();
-        return Ok(new ApiResponse(200, "Task deleted successfully."));
-    }    /// <summary>
-    /// Gets all tasks completed by a specific volunteer
+        return HandleResult(Result.Success());
+    }
+
+    /// <summary>
+    /// Gets all tasks completed by a specific volunteer.
     /// </summary>
-    /// <returns>List of tasks completed by the volunteer</returns>
+    /// <returns>List of tasks completed by the volunteer.</returns>
     [HttpGet("volunteer-completed-tasks")]
     [Authorize(Roles = Roles.Volunteer)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
     public async Task<ActionResult<IEnumerable<DailyTaskToReturnDto>>> GetVolunteerCompletedTasks()
     {
         var volunteerEmail = User.GetEmail();
-
         if (string.IsNullOrEmpty(volunteerEmail))
-            return Unauthorized(new ApiResponse(401, "You need to log in to view completed tasks."));
+            return Result.Failure<IEnumerable<DailyTaskToReturnDto>>(AuthErrors.Unauthorized).ToProblem();
 
         var volunteer = await volunteerManager.FindByEmailAsync(volunteerEmail);
         if (volunteer == null)
-            return NotFound(new ApiResponse(404, "Volunteer account not found."));
+            return Result.Failure<IEnumerable<DailyTaskToReturnDto>>(VolunteerErrors.NotFound).ToProblem();
 
-        // Get all tasks completed by the volunteer
         var spec = new VolunteerDailyTaskWithDailyTaskSpecification(volunteer.Id, true);
         var completedTasks = await unitOfWork.Repository<VolunteerDailyTask>()
             .GetAllWithSpecAsync(spec);
@@ -358,16 +299,31 @@ public class DailyTasksController(
         if (!completedTasks.Any())
             return NoContent();
 
-        // Extract the DailyTask objects and map them
         var tasks = completedTasks.Select(vdt => vdt.DailyTask).ToList();
         var taskDtos = mapper.Map<IEnumerable<DailyTaskToReturnDto>>(tasks).ToList();
-        
-        // Set IsCompletedByCurrentUser to true for all tasks since they are all completed by current user
+
         foreach (var task in taskDtos)
         {
             task.IsCompletedByCurrentUser = true;
         }
-        
+
         return Ok(taskDtos);
+    }
+
+    private async Task<Result<(Volunteer Volunteer, DailyTask Task)>> GetVolunteerAndTaskAsync(int taskId)
+    {
+        var volunteerEmail = User.GetEmail();
+        if (string.IsNullOrEmpty(volunteerEmail))
+            return Result.Failure<(Volunteer, DailyTask)>(AuthErrors.Unauthorized);
+
+        var volunteer = await volunteerManager.FindByEmailAsync(volunteerEmail);
+        if (volunteer == null)
+            return Result.Failure<(Volunteer, DailyTask)>(VolunteerErrors.NotFound);
+
+        var task = await unitOfWork.Repository<DailyTask>().GetByIdAsync(taskId);
+        if (task == null)
+            return Result.Failure<(Volunteer, DailyTask)>(DailyTaskErrors.NotFound);
+
+        return Result.Success((volunteer, task));
     }
 }

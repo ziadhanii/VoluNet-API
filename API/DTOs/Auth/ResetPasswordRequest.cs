@@ -4,7 +4,7 @@ namespace API.DTOs.Auth;
 /// <summary>
 /// Represents a request to reset a user's password.
 /// </summary>
-public class ResetPasswordRequest
+public record ResetPasswordRequest
 {
     /// <summary>
     /// Gets or sets the email address of the user requesting the password reset.

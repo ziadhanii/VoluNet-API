@@ -1,7 +1,11 @@
+using API.Abstractions;
+using Core.Abstractions;
+using Core.Abstractions.Errors;
+
 namespace API.Controllers;
 
 [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
-public class StatisticsController(VoluNetContext context) : BaseApiController
+public class StatisticsController(Taw3nyContext context) : BaseApiController
 {
     /// <summary>
     /// Gets the total volunteer hours from all volunteers.
@@ -15,9 +19,9 @@ public class StatisticsController(VoluNetContext context) : BaseApiController
             .SumAsync(v => v.TotalVolunteerHours);
 
         if (totalVolunteerHours == 0)
-            return NotFound(new ApiResponse(404, "No volunteers found"));
+            return Result.Failure<TotalVolunteerHoursDto>(StatisticsErrors.NoVolunteers).ToProblem();
 
-        return Ok(new TotalVolunteerHoursDto { TotalVolunteerHours = totalVolunteerHours });
+        return HandleResult(Result.Success(new TotalVolunteerHoursDto { TotalVolunteerHours = totalVolunteerHours }));
     }
 
     /// <summary>
@@ -32,7 +36,7 @@ public class StatisticsController(VoluNetContext context) : BaseApiController
             .SumAsync(o => o.TotalHours);
 
         if (totalHours == 0)
-            return NotFound(new ApiResponse(404, "No opportunities found"));
+            return Result.Failure<IEnumerable<CategoryPercentageDto>>(StatisticsErrors.NoOpportunities).ToProblem();
 
         var categoryHourPercentages = await context.Opportunities
             .GroupBy(o => o.Category)
@@ -60,11 +64,11 @@ public class StatisticsController(VoluNetContext context) : BaseApiController
             .ToListAsync();
 
         if (allOpportunities.Count == 0)
-            return NotFound(new ApiResponse(404, "No opportunities found"));
+            return Result.Failure<IEnumerable<CategoryPercentageDto>>(StatisticsErrors.NoOpportunities).ToProblem();
 
         var totalCompletedHours = allOpportunities
             .Sum(o => o.VolunteerOpportunities
-                .Where(vo => vo.Status == VolunteerOpportunityStatus.Approved && vo.OpportunityId != null)
+                .Where(vo => vo.Status == VolunteerOpportunityStatus.Approved)
                 .Sum(vo => Math.Min(vo.Volunteer.TotalVolunteerHours, o.TotalHours)));
 
         if (totalCompletedHours == 0)
@@ -78,7 +82,7 @@ public class StatisticsController(VoluNetContext context) : BaseApiController
                 Percentage = totalCompletedHours > 0
                     ? (int)Math.Round(
                         g.Sum(o => o.VolunteerOpportunities
-                            .Where(vo => vo.Status == VolunteerOpportunityStatus.Approved && vo.OpportunityId != null)
+                            .Where(vo => vo.Status == VolunteerOpportunityStatus.Approved)
                             .Sum(vo => Math.Min(vo.Volunteer.TotalVolunteerHours, o.TotalHours)))
                         / (double)totalCompletedHours * 100)
                     : 0
@@ -110,7 +114,7 @@ public class StatisticsController(VoluNetContext context) : BaseApiController
             .ToListAsync();
 
         if (volunteerHoursPerYear.Count == 0)
-            return NotFound(new ApiResponse(404, "No volunteer hours data found"));
+            return Result.Failure<IEnumerable<VolunteerHoursPerYearDto>>(StatisticsErrors.NoVolunteerHoursData).ToProblem();
 
         var result = volunteerHoursPerYear.Select(v => new VolunteerHoursPerYearDto
         {

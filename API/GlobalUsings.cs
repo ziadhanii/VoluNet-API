@@ -38,9 +38,9 @@ global using Infrastructure.Repositories;
 global using Infrastructure.Services.External_Services;
 global using Infrastructure.Services.Internal_Services;
 
-// AutoMapper
-global using AutoMapper;
-global using API.DTOs.External_Login;
+// Mapster
+global using Mapster;
+global using MapsterMapper;
 global using API.DTOs.Profile;
 global using Core.Constants;
 global using Core.Specifications;

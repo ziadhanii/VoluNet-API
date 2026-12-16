@@ -1,3 +1,6 @@
+using API.Abstractions;
+using Core.Abstractions;
+using Core.Abstractions.Errors;
 using Core.Entities.Auth;
 
 namespace API.Controllers;
@@ -19,30 +22,19 @@ public class ProfileController(
     public async Task<IActionResult> GetProfile()
     {
         var userEmail = User.GetEmail();
-
         if (string.IsNullOrEmpty(userEmail))
-            return Unauthorized(new ApiResponse(401, "You need to log in to access this information."));
+            return Result.Failure(AuthErrors.Unauthorized).ToProblem();
 
         var user = await accountManager.FindByEmailAsync(userEmail);
-
         if (user == null)
-            return NotFound(new ApiResponse(404, "User not found"));
+            return Result.Failure(AuthErrors.UserNotFound).ToProblem();
 
-        switch (user)
+        return user switch
         {
-            case Charity charity:
-            {
-                var userInfo = mapper.Map<CharityProfileToReturnDto>(charity);
-                return Ok(userInfo);
-            }
-            case Volunteer volunteer:
-            {
-                var userInfo = mapper.Map<VolunteerProfileToReturnDto>(volunteer);
-                return Ok(userInfo);
-            }
-            default:
-                return BadRequest(new ApiResponse(400, "User is not of a recognized type."));
-        }
+            Charity charity => Ok(mapper.Map<CharityProfileToReturnDto>(charity)),
+            Volunteer volunteer => Ok(mapper.Map<VolunteerProfileToReturnDto>(volunteer)),
+            _ => Result.Failure(ProfileErrors.UnrecognizedUserType).ToProblem()
+        };
     }
 
     /// <summary>
@@ -51,18 +43,15 @@ public class ProfileController(
     [HttpPut("volunteer")]
     [Authorize]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
-
     public async Task<IActionResult> UpdateVolunteerProfile([FromForm] UpdateVolunteerProfile profileInfo)
     {
         var volunteerEmail = User.GetEmail();
-
         if (string.IsNullOrEmpty(volunteerEmail))
-            return Unauthorized(new ApiResponse(401, "You need to log in to access this information."));
+            return Result.Failure(AuthErrors.Unauthorized).ToProblem();
 
         var volunteer = await volunteerManager.FindByEmailAsync(volunteerEmail);
-
         if (volunteer == null)
-            return NotFound(new ApiResponse(404, "User not found."));
+            return Result.Failure(VolunteerErrors.NotFound).ToProblem();
 
         mapper.Map(profileInfo, volunteer);
 
@@ -74,7 +63,7 @@ public class ProfileController(
 
         var result = await volunteerManager.UpdateAsync(volunteer);
         if (!result.Succeeded)
-            return BadRequest(new ApiResponse(400, "An error occurred while updating the profile."));
+            return Result.Failure(ProfileErrors.UpdateFailed).ToProblem();
 
         var updatedVolunteerInfo = mapper.Map<VolunteerProfileToReturnDto>(volunteer);
         return Ok(updatedVolunteerInfo);
@@ -86,18 +75,15 @@ public class ProfileController(
     [HttpPut("charity")]
     [Authorize]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
-
     public async Task<IActionResult> UpdateCharityProfile([FromForm] UpdateCharityProfile profileInfo)
     {
         var charityEmail = User.GetEmail();
-
         if (string.IsNullOrEmpty(charityEmail))
-            return Unauthorized(new ApiResponse(401, "You need to log in to access this information."));
+            return Result.Failure(AuthErrors.Unauthorized).ToProblem();
 
         var charity = await charityManager.FindByEmailAsync(charityEmail);
-
         if (charity == null)
-            return NotFound(new ApiResponse(404, "User not found."));
+            return Result.Failure(CharityErrors.NotFound).ToProblem();
 
         mapper.Map(profileInfo, charity);
 
@@ -109,7 +95,7 @@ public class ProfileController(
 
         var result = await charityManager.UpdateAsync(charity);
         if (!result.Succeeded)
-            return BadRequest(new ApiResponse(400, "An error occurred while updating the profile."));
+            return Result.Failure(ProfileErrors.UpdateFailed).ToProblem();
 
         var updatedCharityInfo = mapper.Map<CharityProfileToReturnDto>(charity);
         return Ok(updatedCharityInfo);
@@ -118,52 +104,37 @@ public class ProfileController(
     /// <summary>
     /// Updates the user's profile picture.
     /// </summary>
-    /// <param name="profilePicture">An object containing the new profile picture file.</param>
-    /// <returns>
-    /// Returns a success response if the profile picture is updated, 
-    /// a message if no changes were made, or an error response in case of failure.
-    /// </returns>
     [HttpPut("picture")]
     [Authorize]
     public async Task<IActionResult> UpdateProfilePicture([FromForm] UpdateProfilePictureDto profilePicture)
     {
         var userEmail = User.GetEmail();
-
         if (string.IsNullOrEmpty(userEmail))
-            return Unauthorized(new ApiResponse(401, "You need to log in to access this information."));
+            return Result.Failure(AuthErrors.Unauthorized).ToProblem();
 
         var user = await accountManager.FindByEmailAsync(userEmail);
         if (user == null)
-            return NotFound(new ApiResponse(404, "User not found."));
+            return Result.Failure(AuthErrors.UserNotFound).ToProblem();
 
-        try
+        var isUpdated = false;
+        if (profilePicture.Picture != null)
         {
-            var isUpdated = false;
-            if (profilePicture?.Picture != null)
+            var picturePath = await pictureService.SavePicture(profilePicture.Picture);
+
+            if (user.PictureUrl != picturePath)
             {
-                var picturePath = await pictureService.SavePicture(profilePicture.Picture);
-
-                if (user.PictureUrl != picturePath)
-                {
-                    user.PictureUrl = picturePath;
-                    isUpdated = true;
-                }
+                user.PictureUrl = picturePath;
+                isUpdated = true;
             }
-
-            if (!isUpdated)
-                return Ok(new ApiResponse(200, "No changes were made to your profile"));
-
-            var updateResult = await accountManager.UpdateAsync(user);
-            if (!updateResult.Succeeded)
-                return BadRequest(new ApiResponse(400, "An error occurred while updating the profile."));
-
-            return Ok(new ApiResponse(200, "Profile updated successfully"));
         }
-        catch (Exception ex)
-        {
-            Console.WriteLine(ex);
-            return StatusCode(500, new ApiResponse(500, "An unexpected error occurred. Please try again later."));
-        }
+
+        if (!isUpdated)
+            return HandleResult(Result.Success());
+
+        var updateResult = await accountManager.UpdateAsync(user);
+        return updateResult.Succeeded
+            ? HandleResult(Result.Success())
+            : Result.Failure(ProfileErrors.UpdateFailed).ToProblem();
     }
 
     /// <summary>
@@ -175,12 +146,11 @@ public class ProfileController(
     {
         var accountEmail = User.GetEmail();
         if (string.IsNullOrEmpty(accountEmail))
-            return Unauthorized(new ApiResponse(401, "You need to log in to access this information"));
+            return Result.Failure(AuthErrors.Unauthorized).ToProblem();
 
         var result = await authService.DeleteAccount(accountEmail);
-        if (!result)
-            return BadRequest(new ApiResponse(400, "An error occurred while deleting the account"));
-
-        return Ok(new ApiResponse(200, "Account deleted successfully"));
+        return result
+            ? HandleResult(Result.Success())
+            : Result.Failure(ProfileErrors.DeleteFailed).ToProblem();
     }
 }

@@ -1,3 +1,6 @@
+using API.Abstractions;
+using Core.Abstractions;
+using Core.Abstractions.Errors;
 using Mscc.GenerativeAI;
 
 namespace API.Controllers;
@@ -31,10 +34,6 @@ public class ChatbotController : BaseApiController
          "تدريب الأطفال على المهارات الحياتية", "دعم مشاريع الشباب"
      };
 
-    private const string EmptyMessageError = "الرسالة لا يمكن أن تكون فارغة";
-    private const string FailedGenerationError = "فشل في توليد النص";
-    private const string NotVolunteerRelatedError = "الرسالة يجب أن تكون متعلقة بالتطوع";
-
     private readonly GoogleAI _googleAI;
     private readonly GenerativeModel _model;
 
@@ -55,20 +54,20 @@ public class ChatbotController : BaseApiController
     public async Task<IActionResult> GenerateText([FromBody] MessageRequest request)
     {
         if (string.IsNullOrWhiteSpace(request.Message))
-            return BadRequest(new ApiResponse(400, EmptyMessageError));
+            return Result.Failure(ChatbotErrors.EmptyMessage).ToProblem();
 
         if (!ContainsVolunteerKeyword(request.Message))
-            return BadRequest(new ApiResponse(400, NotVolunteerRelatedError));
+            return Result.Failure(ChatbotErrors.NotVolunteerRelated).ToProblem();
 
         if (!await IsVolunteerRelated(request.Message))
-            return BadRequest(new ApiResponse(400, NotVolunteerRelatedError));
+            return Result.Failure(ChatbotErrors.NotVolunteerRelated).ToProblem();
 
         var responseText = await GenerateResponseFromGemini(request.Message);
 
         if (string.IsNullOrEmpty(responseText))
-            return BadRequest(new ApiResponse(500, FailedGenerationError));
+            return Result.Failure(ChatbotErrors.GenerationFailed).ToProblem();
 
-        return Ok(new ApiResponse(200, responseText));
+        return Ok(Result.Success(responseText));
     }
 
 
@@ -78,7 +77,7 @@ public class ChatbotController : BaseApiController
     private async Task<bool> IsVolunteerRelated(string message)
     {
         var analysisResponse = await _model.GenerateContent($"هل هذه الرسالة تتعلق بالتطوع؟ الرسالة: {message}");
-        return analysisResponse?.Text.Contains("نعم", StringComparison.OrdinalIgnoreCase) ?? false;
+        return analysisResponse?.Text?.Contains("نعم", StringComparison.OrdinalIgnoreCase) ?? false;
     }
 
 

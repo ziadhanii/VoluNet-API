@@ -1,3 +1,7 @@
+using API.Filters;
+using FluentValidation;
+using Scalar.AspNetCore;
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddSignalR(options =>
@@ -8,7 +12,7 @@ builder.Services.AddSignalR(options =>
 });
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ??
                        throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
-builder.Services.AddDbContext<VoluNetContext>(options => options.UseSqlServer(connectionString));
+builder.Services.AddDbContext<Taw3nyContext>(options => options.UseSqlServer(connectionString));
 
 // Identity Configuration
 builder.Services.AddIdentity<Account, IdentityRole>(options =>
@@ -22,17 +26,17 @@ builder.Services.AddIdentity<Account, IdentityRole>(options =>
         options.Tokens.ProviderMap.Add("Default",
             new TokenProviderDescriptor(typeof(DataProtectorTokenProvider<Account>)));
     })
-    .AddEntityFrameworkStores<VoluNetContext>()
+    .AddEntityFrameworkStores<Taw3nyContext>()
     .AddDefaultTokenProviders();
 
 builder.Services.AddIdentityCore<Volunteer>()
     .AddRoles<IdentityRole>()
-    .AddEntityFrameworkStores<VoluNetContext>()
+    .AddEntityFrameworkStores<Taw3nyContext>()
     .AddDefaultTokenProviders();
 
 builder.Services.AddIdentityCore<Charity>()
     .AddRoles<IdentityRole>()
-    .AddEntityFrameworkStores<VoluNetContext>()
+    .AddEntityFrameworkStores<Taw3nyContext>()
     .AddDefaultTokenProviders();
 
 // JWT Authentication
@@ -55,38 +59,17 @@ builder.Services.AddAuthentication(options =>
             ValidIssuer = builder.Configuration["JWT:Issuer"],
             ValidAudience = builder.Configuration["JWT:Audience"],
             IssuerSigningKey =
-                new SymmetricSecurityKey(System.Text.Encoding.UTF8.GetBytes(builder.Configuration["JWT:Key"])),
+                new SymmetricSecurityKey(System.Text.Encoding.UTF8.GetBytes(builder.Configuration["JWT:Key"] ?? string.Empty)),
             ClockSkew = TimeSpan.Zero
         };
     });
 builder.Services.AddHttpClient();
 builder.Services.AddHttpContextAccessor();
 
-// Authentication with Google and Facebook
-builder.Services.AddAuthentication()
-    .AddGoogle(options =>
-    {
-        options.ClientId = builder.Configuration["Authentication:Google:ClientId"];
-        options.ClientSecret = builder.Configuration["Authentication:Google:ClientSecret"];
-        options.Scope.Add("profile");
-        options.Scope.Add("email");
-        options.SaveTokens = true;
-    })
-    .AddFacebook(options =>
-    {
-        options.AppId = builder.Configuration["Authentication:Facebook:AppId"];
-        options.AppSecret = builder.Configuration["Authentication:Facebook:AppSecret"];
-    }).AddTwitter(twitterOptions =>
-    {
-        twitterOptions.ConsumerKey = builder.Configuration["Authentication:Twitter:ConsumerKey"];
-        twitterOptions.ConsumerSecret = builder.Configuration["Authentication:Twitter:ConsumerSecret"];
-    });
-
 builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("EmailSettings"));
 builder.Services.Configure<OtpSettings>(builder.Configuration.GetSection("OTPSettings"));
 
-builder.Services.AddSingleton<IConnectionMultiplexer>(sp =>
-    ConnectionMultiplexer.Connect(builder.Configuration.GetSection("RedisSettings:ConnectionString").Value!));
+builder.Services.AddMemoryCache();
 
 builder.Services.AddSingleton<IOTPService, OtpService>();
 builder.Services.AddSingleton<ICacheService, CacheService>();
@@ -105,7 +88,10 @@ builder.Services.AddScoped<IRewardService, RewardService>();
 
 
 
-builder.Services.AddAutoMapper(typeof(MappingProfiles).Assembly);
+var typeAdapterConfig = TypeAdapterConfig.GlobalSettings;
+MappingConfig.Configure(typeAdapterConfig, builder.Configuration);
+builder.Services.AddSingleton(typeAdapterConfig);
+builder.Services.AddScoped<IMapper, ServiceMapper>();
 
 builder.Services.AddCors(options =>
 {
@@ -118,7 +104,12 @@ builder.Services.AddCors(options =>
 });
 
 // Controllers and Swagger Configuration
-builder.Services.AddControllers().AddJsonOptions(options =>
+builder.Services.AddValidatorsFromAssembly(typeof(Program).Assembly);
+
+builder.Services.AddControllers(options =>
+{
+    options.Filters.Add<ValidationFilter>();
+}).AddJsonOptions(options =>
 {
     options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
     options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
@@ -136,7 +127,7 @@ builder.Services.AddSwaggerGen(c =>
         Description = "API for Volunteer functionalities",
         Contact = new OpenApiContact
         {
-            Name = "VoluNet Team",
+            Name = "Taw3ny Team",
             Email = "ziadhani64@gmail.com",
             Url = new Uri("https://www.linkedin.com/in/ziad-hani")
         }
@@ -148,7 +139,7 @@ builder.Services.AddSwaggerGen(c =>
         Description = "API for Charity functionalities",
         Contact = new OpenApiContact
         {
-            Name = "VoluNet Team",
+            Name = "Taw3ny Team",
             Email = "ziadhani64@gmail.com",
             Url = new Uri("https://www.linkedin.com/in/ziad-hani")
         }
@@ -161,7 +152,7 @@ builder.Services.AddSwaggerGen(c =>
         Description = "API for Admin functionalities",
         Contact = new OpenApiContact
         {
-            Name = "VoluNet Team",
+            Name = "Taw3ny Team",
             Email = "ziadhani64@gmail.com",
             Url = new Uri("https://www.linkedin.com/in/ziad-hani")
         }
@@ -203,8 +194,8 @@ builder.Services.Configure<ApiBehaviorOptions>(options =>
     options.InvalidModelStateResponseFactory = actionContext =>
     {
         var errors = actionContext.ModelState
-            .Where(p => p.Value.Errors.Count > 0)
-            .SelectMany(p => p.Value.Errors)
+            .Where(p => p.Value?.Errors.Count > 0)
+            .SelectMany(p => p.Value!.Errors)
             .Select(x => x.ErrorMessage)
             .ToArray();
 
@@ -224,7 +215,7 @@ app.MapHub<NotificationHub>("/notificationHub").RequireAuthorization();
 // Database Migration and Seeding
 using var scope = app.Services.CreateScope();
 var services = scope.ServiceProvider;
-var dbContext = services.GetRequiredService<VoluNetContext>();
+var dbContext = services.GetRequiredService<Taw3nyContext>();
 var loggerFactory = services.GetRequiredService<ILoggerFactory>();
 var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
 var userManager = services.GetRequiredService<UserManager<Account>>();
@@ -232,11 +223,11 @@ var userManagerCharity = services.GetRequiredService<UserManager<Charity>>();
 try
 {
     await dbContext.Database.MigrateAsync();
-    await VoluNetContextSeed.SeedRolesAsync(roleManager);
-    await VoluNetContextSeed.SeedDataAsync(dbContext, userManagerCharity);
-    await VoluNetContextSeed.SeedDailyTasksData(dbContext);
-    await VoluNetContextSeed.SeedOpportunitiesAsync(dbContext);
-    await VoluNetContextSeed.SeedAdminAsync(userManager, roleManager);
+    await Taw3nyContextSeed.SeedRolesAsync(roleManager);
+    await Taw3nyContextSeed.SeedDataAsync(dbContext, userManagerCharity);
+    await Taw3nyContextSeed.SeedDailyTasksData(dbContext);
+    await Taw3nyContextSeed.SeedOpportunitiesAsync(dbContext);
+    await Taw3nyContextSeed.SeedAdminAsync(userManager, roleManager);
 }
 catch (Exception e)
 {
@@ -257,6 +248,15 @@ app.UseSwaggerUI(c =>
 
     c.RoutePrefix = string.Empty;
     c.DisplayRequestDuration();
+});
+
+app.MapScalarApiReference(options =>
+{
+    options.WithTitle("Taw3ny API")
+        .WithOpenApiRoutePattern("/swagger/{documentName}/swagger.json")
+        .AddDocument("charity", "Charity API V1")
+        .AddDocument("volunteer", "Volunteer API V1")
+        .AddDocument("admin", "Admin API V1");
 });
 
 

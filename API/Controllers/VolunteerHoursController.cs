@@ -1,9 +1,13 @@
+using API.Abstractions;
+using Core.Abstractions;
+using Core.Abstractions.Errors;
+
 namespace API.Controllers;
 
-[ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
 /// <summary>
 /// Manages volunteer hours and retrieves information about top volunteers and specific volunteer data.
 /// </summary>
+[ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
 public class VolunteerHoursController(IUnitOfWork unitOfWork, IMapper mapper)
     : BaseApiController
 {
@@ -13,19 +17,19 @@ public class VolunteerHoursController(IUnitOfWork unitOfWork, IMapper mapper)
     /// <param name="topCount">The number of top volunteers to retrieve (default is 10).</param>
     /// <returns>A list of top volunteers with their details.</returns>
     [HttpGet("honor-board")]
-    public async Task<IActionResult> GetHonorBoard(int topCount = 10)
+    public async Task<ActionResult<List<VolunteerHoursDto>>> GetHonorBoard(int topCount = 10)
     {
         if (topCount <= 0)
-            return BadRequest(new ApiResponse(400, "Top count must be a positive number."));
+            return Result.Failure(VolunteerHoursErrors.InvalidTopCount).ToProblem();
 
         var spec = new TopVolunteersSpecification(topCount);
         var topVolunteers = await unitOfWork.Repository<Volunteer>().GetAllWithSpecAsync(spec);
 
         if (topVolunteers == null || topVolunteers.Count == 0)
-            return NotFound(new ApiResponse(404, "No top volunteers found."));
+            return Result.Failure(VolunteerHoursErrors.NotFound).ToProblem();
 
         var topVolunteersDto = mapper.Map<List<VolunteerHoursDto>>(topVolunteers);
-        return Ok(topVolunteersDto);
+        return HandleResult(Result.Success(topVolunteersDto));
     }
 
     /// <summary>
@@ -34,17 +38,17 @@ public class VolunteerHoursController(IUnitOfWork unitOfWork, IMapper mapper)
     /// <param name="userId">The ID of the volunteer.</param>
     /// <returns>Details of the specified volunteer's hours.</returns>
     [HttpGet("{userId}")]
-    public async Task<IActionResult> GetVolunteerHoursByUserId(string userId)
+    public async Task<ActionResult<VolunteerHoursDto>> GetVolunteerHoursByUserId(string userId)
     {
         if (string.IsNullOrEmpty(userId))
-            return BadRequest(new ApiResponse(400, "User ID must be provided."));
+            return Result.Failure(VolunteerHoursErrors.InvalidUserId).ToProblem();
 
         var volunteer = await unitOfWork.Repository<Volunteer>().GetByIdAsync(userId);
         if (volunteer == null)
-            return NotFound(new ApiResponse(404, $"Volunteer with ID {userId} not found."));
+            return Result.Failure(VolunteerErrors.NotFound).ToProblem();
 
         var volunteerDto = mapper.Map<VolunteerHoursDto>(volunteer);
-        return Ok(volunteerDto);
+        return HandleResult(Result.Success(volunteerDto));
     }
 
     /// <summary>
@@ -57,11 +61,11 @@ public class VolunteerHoursController(IUnitOfWork unitOfWork, IMapper mapper)
     {
         var userId = User.GetId();
         if (string.IsNullOrEmpty(userId))
-            return Unauthorized(new ApiResponse(401, "User not authorized."));
+            return Result.Failure(AuthErrors.Unauthorized).ToProblem();
 
         var volunteer = await unitOfWork.Repository<Volunteer>().GetByIdAsync(userId);
         if (volunteer == null)
-            return NotFound(new ApiResponse(404, "Volunteer not found."));
+            return Result.Failure(VolunteerErrors.NotFound).ToProblem();
 
         var volunteerDto = mapper.Map<VolunteerHoursDto>(volunteer);
         return Ok(volunteerDto);
