@@ -13,11 +13,11 @@ public class UpdateVolunteerProfileValidator : AbstractValidator<UpdateVolunteer
 
         RuleFor(x => x.Email)
             .EmailAddress().WithMessage("Invalid email address.")
-            .When(x => !string.IsNullOrWhiteSpace(x.Email));
+            .When(x => x.Email is not null);
 
         RuleFor(x => x.PhoneNumber)
             .Matches(@"^\+?[0-9]{7,15}$").WithMessage("Invalid phone number.")
-            .When(x => !string.IsNullOrWhiteSpace(x.PhoneNumber));
+            .When(x => x.PhoneNumber is not null);
 
         RuleFor(x => x.AvailableVolunteeringHours)
             .GreaterThanOrEqualTo(0).WithMessage("Available volunteering hours cannot be negative.")
@@ -35,10 +35,10 @@ public class UpdateCharityProfileValidator : AbstractValidator<UpdateCharityProf
 
         RuleFor(x => x.Email)
             .EmailAddress().WithMessage("Invalid email address.")
-            .When(x => !string.IsNullOrWhiteSpace(x.Email));
+            .When(x => x.Email is not null);
 
         RuleFor(x => x.PhoneNumber)
             .Matches(@"^\+?[0-9]{7,15}$").WithMessage("Invalid phone number.")
-            .When(x => !string.IsNullOrWhiteSpace(x.PhoneNumber));
+            .When(x => x.PhoneNumber is not null);
     }
 }

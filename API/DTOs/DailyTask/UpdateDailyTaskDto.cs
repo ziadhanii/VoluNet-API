@@ -31,21 +31,21 @@ public record UpdateDailyTaskDto
     /// </summary>
     /// <example>Gather materials from storage and arrange them at the venue.</example>
     [StringLength(1000, ErrorMessage = "Instructions cannot exceed 1000 characters.")]
-    public string? Instructions { get; set; } = string.Empty;
+    public string? Instructions { get; set; }
 
     /// <summary>
     /// Updated benefits or rewards for completing the task.
     /// </summary>
     /// <example>Free event access and lunch.</example>
     [StringLength(500, ErrorMessage = "Benefits cannot exceed 500 characters.")]
-    public string? Benefits { get; set; } = string.Empty;
+    public string? Benefits { get; set; }
 
     /// <summary>
     /// Updated location where the task will take place.
     /// </summary>
     /// <example>Community Hall, Downtown</example>
     [StringLength(200, ErrorMessage = "Location cannot exceed 200 characters.")]
-    public string? Location { get; set; } = string.Empty;
+    public string? Location { get; set; }
 
     /// <summary>
     /// Updated picture associated with the task, if any.
