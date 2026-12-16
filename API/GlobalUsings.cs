@@ -42,6 +42,7 @@ global using Infrastructure.Services.Internal_Services;
 global using Mapster;
 global using MapsterMapper;
 global using API.DTOs.Profile;
+global using API.Constants;
 global using Core.Constants;
 global using Core.Specifications;
 global using API.DTOs.VolunteerOpportunity;

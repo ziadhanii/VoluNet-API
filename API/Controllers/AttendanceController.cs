@@ -81,18 +81,14 @@ public class AttendanceController(IAttendanceService attendanceService, IQRCodeS
     [HttpGet("volunteer")]
     [Authorize(Roles = Roles.Volunteer)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
-    public async Task<IActionResult> GetVolunteerAttendance(
-        [FromQuery] DateTime? startDate,
-        [FromQuery] DateTime? endDate,
-        [FromQuery] int page = 1,
-        [FromQuery] int pageSize = 10)
+    public async Task<IActionResult> GetVolunteerAttendance([FromQuery] AttendanceFilterRequest request)
     {
         var volunteerId = User.GetId();
         if (string.IsNullOrEmpty(volunteerId))
             return Result.Failure(AuthErrors.Unauthorized).ToProblem();
 
         var result = await attendanceService.GetVolunteerAttendanceAsync(
-            volunteerId, startDate, endDate, page, pageSize);
+            volunteerId, request.StartDate, request.EndDate, request.Page, request.PageSize);
 
         return result.IsSuccess
             ? Ok(new { result.Value.Attendances, result.Value.TotalCount })
@@ -102,18 +98,14 @@ public class AttendanceController(IAttendanceService attendanceService, IQRCodeS
     [HttpGet("charity")]
     [Authorize(Roles = Roles.Charity)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
-    public async Task<IActionResult> GetCharityAttendance(
-        [FromQuery] DateTime? startDate,
-        [FromQuery] DateTime? endDate,
-        [FromQuery] int page = 1,
-        [FromQuery] int pageSize = 10)
+    public async Task<IActionResult> GetCharityAttendance([FromQuery] AttendanceFilterRequest request)
     {
         var charityId = User.GetId();
         if (string.IsNullOrEmpty(charityId))
             return Result.Failure(AuthErrors.Unauthorized).ToProblem();
 
         var result = await attendanceService.GetCharityAttendanceAsync(
-            charityId, startDate, endDate, page, pageSize);
+            charityId, request.StartDate, request.EndDate, request.Page, request.PageSize);
 
         return result.IsSuccess
             ? Ok(new { result.Value.Attendances, result.Value.TotalCount })

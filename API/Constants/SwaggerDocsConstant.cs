@@ -1,5 +1,4 @@
-
-namespace Core.Constants;
+namespace API.Constants;
 
 public static class SwaggerDocsConstant
 {
