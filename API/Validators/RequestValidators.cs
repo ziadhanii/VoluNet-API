@@ -1,4 +1,10 @@
-using API.Controllers;
+using API.DTOs.Attendance;
+using API.DTOs.Auth;
+using API.DTOs.Chatbot;
+using API.DTOs.Opportunity;
+using API.DTOs.Profile;
+using API.DTOs.Volunteer;
+using API.DTOs.VolunteerOpportunity;
 using FluentValidation;
 
 namespace API.Validators;
@@ -21,9 +27,9 @@ public class MessageRequestValidator : AbstractValidator<MessageRequest>
     }
 }
 
-public class NotificationRequestValidator : AbstractValidator<NotificationRequest>
+public class SendNotificationRequestValidator : AbstractValidator<SendNotificationRequest>
 {
-    public NotificationRequestValidator()
+    public SendNotificationRequestValidator()
     {
         RuleFor(x => x.VolunteerId)
             .NotEmpty().WithMessage("Volunteer ID is required.");
@@ -35,5 +41,42 @@ public class NotificationRequestValidator : AbstractValidator<NotificationReques
         RuleFor(x => x.Message)
             .NotEmpty().WithMessage("Message is required.")
             .MaximumLength(1000).WithMessage("Message cannot exceed 1000 characters.");
+    }
+}
+
+public class ForgotPasswordRequestValidator : AbstractValidator<ForgotPasswordRequest>
+{
+    public ForgotPasswordRequestValidator()
+    {
+        RuleFor(x => x.Email)
+            .NotEmpty().WithMessage("Email is required.")
+            .EmailAddress().WithMessage("Invalid email address.");
+    }
+}
+
+public class RateVolunteerRequestValidator : AbstractValidator<RateVolunteerRequest>
+{
+    public RateVolunteerRequestValidator()
+    {
+        RuleFor(x => x.Rating)
+            .InclusiveBetween(1, 5).WithMessage("Rating must be between 1 and 5.");
+    }
+}
+
+public class OpportunitiesByCharityNameValidator : AbstractValidator<OpportunitiesByCharityName>
+{
+    public OpportunitiesByCharityNameValidator()
+    {
+        RuleFor(x => x.CharityName)
+            .NotEmpty().WithMessage("CharityName is required.");
+    }
+}
+
+public class UpdateProfilePictureDtoValidator : AbstractValidator<UpdateProfilePictureDto>
+{
+    public UpdateProfilePictureDtoValidator()
+    {
+        RuleFor(x => x.Picture)
+            .NotNull().WithMessage("Picture file is required.");
     }
 }
