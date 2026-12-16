@@ -1,4 +1,5 @@
 using API.Abstractions;
+using API.DTOs.Attendance;
 using API.Helpers.Cache;
 using Core.Abstractions;
 using Core.Abstractions.Errors;
@@ -119,5 +120,3 @@ public class AttendanceController(IAttendanceService attendanceService, IQRCodeS
             : result.ToProblem();
     }
 }
-
-public record QrCodeScanRequest(string QRCodeData, string? Notes = null);

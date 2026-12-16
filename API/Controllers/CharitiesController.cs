@@ -176,22 +176,15 @@ public class CharitiesController(IUnitOfWork unitOfWork, IMapper mapper, INotifi
     /// <returns>Statistics about the system.</returns>
     /// <response code="200">Returns statistics data.</response>
     [HttpGet("statistics")]
-    [ProducesResponseType(typeof(SystemStatisticsDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(SystemStatisticsResponse), StatusCodes.Status200OK)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
-    public async Task<ActionResult<SystemStatisticsDto>> GetStatistics()
+    public async Task<ActionResult<SystemStatisticsResponse>> GetStatistics()
     {
         var charitiesCount = await unitOfWork.Repository<Charity>().GetCountAsync();
         var volunteersCount = await unitOfWork.Repository<Volunteer>().GetCountAsync();
         var opportunitiesCount = await unitOfWork.Repository<Opportunity>().GetCountAsync();
 
-        var statisticsDto = new SystemStatisticsDto
-        {
-            CharitiesCount = charitiesCount,
-            VolunteersCount = volunteersCount,
-            OpportunitiesCount = opportunitiesCount
-        };
-
-        return Ok(statisticsDto);
+        return Ok(new SystemStatisticsResponse(charitiesCount, volunteersCount, opportunitiesCount));
     }
 
     /// <summary>
@@ -201,45 +194,26 @@ public class CharitiesController(IUnitOfWork unitOfWork, IMapper mapper, INotifi
     /// <response code="200">Returns the list of charities with volunteer counts.</response>
     /// <response code="204">If no charities exist in the system.</response>
     [HttpGet("volunteer-counts")]
-    [ProducesResponseType(typeof(List<CharityVolunteerCountDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(List<CharityVolunteerCountResponse>), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
-    public async Task<ActionResult<List<CharityVolunteerCountDto>>> GetCharitiesWithVolunteerCount()
+    public async Task<ActionResult<List<CharityVolunteerCountResponse>>> GetCharitiesWithVolunteerCount()
     {
         var charities = await unitOfWork.Repository<Charity>().GetAllAsync();
 
         if (charities == null || !charities.Any())
             return NoContent();
 
-        var result = new List<CharityVolunteerCountDto>();
+        var result = new List<CharityVolunteerCountResponse>();
 
         foreach (var charity in charities)
         {
             var spec = new VolunteersByCharitySpecification(charity.Id);
             var volunteerCount = await unitOfWork.Repository<VolunteerInCharity>().GetCountWithSpecAsync(spec);
 
-            result.Add(new CharityVolunteerCountDto
-            {
-                CharityId = charity.Id,
-                CharityName = charity.FullName,
-                VolunteerCount = volunteerCount
-            });
+            result.Add(new CharityVolunteerCountResponse(charity.Id, charity.FullName, volunteerCount));
         }
 
         return Ok(result);
     }
-}
-
-public class SystemStatisticsDto
-{
-    public int CharitiesCount { get; set; }
-    public int VolunteersCount { get; set; }
-    public int OpportunitiesCount { get; set; }
-}
-
-public class CharityVolunteerCountDto
-{
-    public string CharityId { get; set; } = default!;
-    public string CharityName { get; set; } = default!;
-    public int VolunteerCount { get; set; }
 }

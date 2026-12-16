@@ -1,4 +1,5 @@
 using API.Abstractions;
+using API.DTOs.Chatbot;
 using Core.Abstractions;
 using Core.Abstractions.Errors;
 using Mscc.GenerativeAI;
@@ -87,9 +88,4 @@ public class ChatbotController : BaseApiController
         
         return response?.Text?.Trim();
     }
-}
-
-public class MessageRequest
-{
-    public required string Message { get; set; }
 }

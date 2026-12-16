@@ -270,10 +270,9 @@ public class VolunteerApplicationsController(
     [HttpPut("rate/{id:int}")]
     [Authorize(Roles = Roles.Charity)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
-    public async Task<ActionResult> RateVolunteer(int id, [FromQuery] int rating)
+    public async Task<ActionResult> RateVolunteer(int id, [FromBody] RateVolunteerRequest request)
     {
-        if (rating is < 1 or > 5)
-            return Result.Failure(VolunteerApplicationErrors.InvalidRating).ToProblem();
+        var rating = request.Rating;
 
         var spec = new VolunteerOpportunitySpec(id);
         var volunteerApplication =

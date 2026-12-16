@@ -1,5 +1,6 @@
 using API.DTOs.Charity;
 using API.DTOs.Reward;
+using API.DTOs.Volunteer;
 using API.Helpers.PictureResolver;
 using Core.DTOs;
 
@@ -95,5 +96,9 @@ public static class MappingConfig
             .Map(d => d.RewardName, s => s.Reward.Name)
             .Map(d => d.Description, s => s.Reward.Description)
             .Map(d => d.PictureUrl, s => PictureUrlHelper.Resolve(configuration, s.Reward.PictureUrl));
+
+        config.NewConfig<Volunteer, VolunteerResponse>()
+            .Map(d => d.PictureUrl, s => PictureUrlHelper.Resolve(configuration, s.PictureUrl))
+            .Map(d => d.VolunteerHours, s => s.TotalVolunteerHours);
     }
 }

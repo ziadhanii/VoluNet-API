@@ -1,5 +1,5 @@
-using System.Linq.Expressions;
 using API.Abstractions;
+using API.DTOs.Volunteer;
 using Core.Abstractions;
 using Core.Abstractions.Errors;
 
@@ -7,34 +7,9 @@ namespace API.Controllers;
 
 [Authorize(Roles = Roles.Charity)]
 [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
-public class VolunteerController(Taw3nyContext context, IEmailService emailService) : BaseApiController
+public class VolunteerController(Taw3nyContext context, IEmailService emailService, TypeAdapterConfig mapperConfig)
+    : BaseApiController
 {
-    private static readonly Expression<Func<Volunteer, VolunteerDTO>> ProjectToVolunteerDto = v => new VolunteerDTO
-    {
-        Id = v.Id,
-        FullName = v.FullName,
-        PictureUrl = v.PictureUrl ?? string.Empty,
-        Email = v.Email ?? string.Empty,
-        PhoneNumber = v.PhoneNumber ?? string.Empty,
-        VolunteerHours = v.TotalVolunteerHours,
-        TotalVolunteerHours = v.TotalVolunteerHours,
-        HoursForOpportunities = v.HoursForOpportunities,
-        HoursForDailyTasks = v.HoursForDailyTasks,
-        TotalYearsOfExperienceInVolunteering = v.TotalYearsOfExperienceInVolunteering,
-        DateOfBirth = v.DateOfBirth,
-        Age = v.Age,
-        Gender = v.Gender,
-        Governorate = v.Governorate,
-        City = v.City,
-        Bio = v.Bio,
-        FacebookProfile = v.FacebookProfile,
-        WhatsAppNumber = v.WhatsAppNumber,
-        Education = v.Education,
-        AvailableVolunteeringHours = v.AvailableVolunteeringHours,
-        Interests = v.Interests,
-        Skills = v.Skills,
-    };
-
     /// <summary>
     /// Retrieves a list of volunteers participating in opportunities created by the charity.
     /// </summary>
@@ -48,9 +23,8 @@ public class VolunteerController(Taw3nyContext context, IEmailService emailServi
         var volunteers = await context.VolunteersInOpportunities
             .Where(v => v.Opportunity.CharityId == charityId)
             .Select(v => v.Volunteer)
-            .Select(ProjectToVolunteerDto)
-            .GroupBy(v => v.Id)
-            .Select(g => g.First())
+            .Distinct()
+            .ProjectToType<VolunteerResponse>(mapperConfig)
             .ToListAsync();
 
         if (volunteers.Count == 0)
@@ -72,7 +46,7 @@ public class VolunteerController(Taw3nyContext context, IEmailService emailServi
         var volunteers = await context.VolunteerInCharities
             .Where(v => v.CharityId == charityId)
             .Select(v => v.Volunteer)
-            .Select(ProjectToVolunteerDto)
+            .ProjectToType<VolunteerResponse>(mapperConfig)
             .ToListAsync();
 
         if (volunteers.Count == 0)
@@ -85,7 +59,7 @@ public class VolunteerController(Taw3nyContext context, IEmailService emailServi
     /// Sends a notification or an email to a volunteer.
     /// </summary>
     [HttpPost("notify")]
-    public async Task<IActionResult> SendNotificationOrEmail([FromForm] NotificationRequest request)
+    public async Task<IActionResult> SendNotificationOrEmail([FromForm] SendNotificationRequest request)
     {
         var charityId = User.GetId();
         if (string.IsNullOrEmpty(charityId))
@@ -136,7 +110,7 @@ public class VolunteerController(Taw3nyContext context, IEmailService emailServi
 
         var volunteer = await context.Volunteers
             .Where(v => v.Id == volunteerId)
-            .Select(ProjectToVolunteerDto)
+            .ProjectToType<VolunteerResponse>(mapperConfig)
             .FirstOrDefaultAsync();
 
         if (volunteer == null)
@@ -181,54 +155,4 @@ public class VolunteerController(Taw3nyContext context, IEmailService emailServi
                || await context.VolunteersInOpportunities
                    .AnyAsync(v => v.VolunteerId == volunteerId && v.Opportunity.CharityId == charityId);
     }
-}
-
-/// <summary>
-/// Request model for sending a notification or email.
-/// </summary>
-public class NotificationRequest
-{
-    public string VolunteerId { get; set; } = string.Empty;
-    public NotifyType Type { get; set; }
-    public string Title { get; set; } = string.Empty;
-    public string Message { get; set; } = string.Empty;
-}
-
-/// <summary>
-/// Enumeration representing notification types.
-/// </summary>
-public enum NotifyType
-{
-    Notification,
-    Email
-}
-
-/// <summary>
-/// Data transfer object for volunteers.
-/// </summary>
-public class VolunteerDTO
-{
-    public string Id { get; set; } = string.Empty;
-    public string FullName { get; set; } = string.Empty;
-    public string PictureUrl { get; set; } = string.Empty;
-    public string Email { get; set; } = string.Empty;
-    public string PhoneNumber { get; set; } = string.Empty;
-    public int VolunteerHours { get; set; }
-    public int? TotalVolunteerHours { get; set; }
-    public int? HoursForOpportunities { get; set; }
-    public int? HoursForDailyTasks { get; set; }
-    public int? TotalYearsOfExperienceInVolunteering { get; set; }
-    public DateTime? DateOfBirth { get; set; }
-    public int Age { get; set; }
-    public GenderType? Gender { get; set; }
-    public Governorate Governorate { get; set; }
-    public string? City { get; set; }
-    public string? Bio { get; set; }
-    public string? FacebookProfile { get; set; }
-    public string? WhatsAppNumber { get; set; }
-    public EducationType? Education { get; set; }
-    public int? AvailableVolunteeringHours { get; set; }
-    public List<InterestType>? Interests { get; set; }
-    public List<SkillType>? Skills { get; set; }
-    public double TrustScore { get; set; }
 }

@@ -110,12 +110,9 @@ public class AuthController(
     /// Requests a password reset by sending an OTP to the specified email.
     /// </summary>
     [HttpPost("request-password-reset")]
-    public async Task<IActionResult> RequestPasswordReset([FromBody] string email)
+    public async Task<IActionResult> RequestPasswordReset([FromBody] ForgotPasswordRequest request)
     {
-        if (string.IsNullOrWhiteSpace(email))
-            return Result.Failure(AuthErrors.InvalidEmail).ToProblem();
-
-        var success = await authService.RequestPasswordResetAsync(email);
+        var success = await authService.RequestPasswordResetAsync(request.Email);
 
         return success
             ? Ok(Result.Success())
