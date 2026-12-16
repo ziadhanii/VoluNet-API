@@ -1,6 +1,6 @@
 namespace API.DTOs.DailyTask;
 
-public class DailyTaskToReturnDto
+public class DailyTaskResponse
 {
     public int Id { get; set; }
     public required string Title { get; set; }

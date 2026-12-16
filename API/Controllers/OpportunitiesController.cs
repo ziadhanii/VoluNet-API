@@ -21,7 +21,7 @@ public class OpportunitiesController(
     /// </summary>
     [HttpGet]
     [Authorize(Roles = $"{Roles.Volunteer},{Roles.Charity}")]
-    public async Task<ActionResult<PaginatedList<OpportunityToReturnDto>>> GetOpportunities(
+    public async Task<ActionResult<PaginatedList<OpportunityResponse>>> GetOpportunities(
         [FromQuery] OpportunitySpecParams specParams)
     {
         var specResult = await GetOpportunitySpecForCurrentUserAsync(specParams);
@@ -32,8 +32,8 @@ public class OpportunitiesController(
         var opportunities = await unitOfWork.Repository<Opportunity>().GetAllWithSpecAsync(spec);
         var count = await unitOfWork.Repository<Opportunity>().GetCountWithSpecAsync(spec);
 
-        var data = mapper.Map<List<OpportunityToReturnDto>>(opportunities);
-        return Ok(new PaginatedList<OpportunityToReturnDto>(data, specParams.PageIndex, count, specParams.PageSize));
+        var data = mapper.Map<List<OpportunityResponse>>(opportunities);
+        return Ok(new PaginatedList<OpportunityResponse>(data, specParams.PageIndex, count, specParams.PageSize));
     }
 
     /// <summary>
@@ -41,7 +41,7 @@ public class OpportunitiesController(
     /// </summary>
     [HttpGet("all")]
     [Authorize(Roles = $"{Roles.Volunteer},{Roles.Charity}")]
-    public async Task<ActionResult<IReadOnlyList<OpportunityToReturnDto>>> GetAllOpportunities()
+    public async Task<ActionResult<IReadOnlyList<OpportunityResponse>>> GetAllOpportunities()
     {
         var defaultSpecParams = new OpportunitySpecParams { PageIndex = 1, PageSize = int.MaxValue };
         var specResult = await GetOpportunitySpecForCurrentUserAsync(defaultSpecParams);
@@ -50,9 +50,9 @@ public class OpportunitiesController(
 
         var opportunities = await unitOfWork.Repository<Opportunity>().GetAllWithSpecAsync(specResult.Value!);
         if (!opportunities.Any())
-            return Ok(new List<OpportunityToReturnDto>());
+            return Ok(new List<OpportunityResponse>());
 
-        var data = mapper.Map<IReadOnlyList<OpportunityToReturnDto>>(opportunities);
+        var data = mapper.Map<IReadOnlyList<OpportunityResponse>>(opportunities);
         return Ok(data);
     }
 
@@ -60,15 +60,15 @@ public class OpportunitiesController(
     /// Retrieves a specific volunteer opportunity by its ID.
     /// </summary>
     [HttpGet("{id:int}")]
-    public async Task<ActionResult<OpportunityToReturnDto>> GetOpportunity(int id)
+    public async Task<ActionResult<OpportunityResponse>> GetOpportunity(int id)
     {
         var spec = new OpportunityWithCharitySpecifications(id);
         var opportunity = await unitOfWork.Repository<Opportunity>().GetEntityByIdWithSpecAsync(spec);
 
         if (opportunity == null)
-            return Result.Failure<OpportunityToReturnDto>(OpportunityErrors.NotFound).ToProblem();
+            return Result.Failure<OpportunityResponse>(OpportunityErrors.NotFound).ToProblem();
 
-        return Ok(mapper.Map<OpportunityToReturnDto>(opportunity));
+        return Ok(mapper.Map<OpportunityResponse>(opportunity));
     }
 
     /// <summary>
@@ -77,27 +77,27 @@ public class OpportunitiesController(
     [Authorize(Roles = Roles.Volunteer)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
     [HttpGet("by-charityName")]
-    public async Task<ActionResult<PaginatedList<OpportunityToReturnDto>>> GetOpportunitiesByCharityName(
-        [FromQuery] OpportunitiesByCharityName? charityNameDto,
+    public async Task<ActionResult<PaginatedList<OpportunityResponse>>> GetOpportunitiesByCharityName(
+        [FromQuery] OpportunitiesByCharityNameRequest? charityNameDto,
         [FromQuery] OpportunitySpecParams specParams)
     {
         var volunteerId = User.GetId();
         if (string.IsNullOrEmpty(volunteerId))
-            return Result.Failure<PaginatedList<OpportunityToReturnDto>>(AuthErrors.Unauthorized).ToProblem();
+            return Result.Failure<PaginatedList<OpportunityResponse>>(AuthErrors.Unauthorized).ToProblem();
 
         if (string.IsNullOrWhiteSpace(charityNameDto?.CharityName))
-            return Result.Failure<PaginatedList<OpportunityToReturnDto>>(OpportunityErrors.CharityNameRequired).ToProblem();
+            return Result.Failure<PaginatedList<OpportunityResponse>>(OpportunityErrors.CharityNameRequired).ToProblem();
 
         var spec = new OpportunityWithCharitySpecifications(specParams, volunteerId: volunteerId,
             charityName: charityNameDto.CharityName);
 
         var opportunities = await unitOfWork.Repository<Opportunity>().GetAllWithSpecAsync(spec);
         if (!opportunities.Any())
-            return Result.Failure<PaginatedList<OpportunityToReturnDto>>(OpportunityErrors.NotFound).ToProblem();
+            return Result.Failure<PaginatedList<OpportunityResponse>>(OpportunityErrors.NotFound).ToProblem();
 
         var count = await unitOfWork.Repository<Opportunity>().GetCountWithSpecAsync(spec);
-        var data = mapper.Map<List<OpportunityToReturnDto>>(opportunities);
-        return Ok(new PaginatedList<OpportunityToReturnDto>(data, specParams.PageIndex, count, specParams.PageSize));
+        var data = mapper.Map<List<OpportunityResponse>>(opportunities);
+        return Ok(new PaginatedList<OpportunityResponse>(data, specParams.PageIndex, count, specParams.PageSize));
     }
 
     /// <summary>
@@ -106,25 +106,25 @@ public class OpportunitiesController(
     [Authorize(Roles = Roles.Volunteer)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
     [HttpGet("{charityId}")]
-    public async Task<ActionResult<PaginatedList<OpportunityToReturnDto>>> GetOpportunitiesByCharityId(string charityId,
+    public async Task<ActionResult<PaginatedList<OpportunityResponse>>> GetOpportunitiesByCharityId(string charityId,
         [FromQuery] OpportunitySpecParams specParams)
     {
         var volunteerId = User.GetId();
         if (string.IsNullOrEmpty(volunteerId))
-            return Result.Failure<PaginatedList<OpportunityToReturnDto>>(AuthErrors.Unauthorized).ToProblem();
+            return Result.Failure<PaginatedList<OpportunityResponse>>(AuthErrors.Unauthorized).ToProblem();
 
         if (string.IsNullOrWhiteSpace(charityId))
-            return Result.Failure<PaginatedList<OpportunityToReturnDto>>(CharityErrors.InvalidId).ToProblem();
+            return Result.Failure<PaginatedList<OpportunityResponse>>(CharityErrors.InvalidId).ToProblem();
 
         var spec = new OpportunityWithCharitySpecifications(specParams, volunteerId: volunteerId, charityId: charityId);
 
         var opportunities = await unitOfWork.Repository<Opportunity>().GetAllWithSpecAsync(spec);
         if (!opportunities.Any())
-            return Result.Failure<PaginatedList<OpportunityToReturnDto>>(OpportunityErrors.NotFound).ToProblem();
+            return Result.Failure<PaginatedList<OpportunityResponse>>(OpportunityErrors.NotFound).ToProblem();
 
         var count = await unitOfWork.Repository<Opportunity>().GetCountWithSpecAsync(spec);
-        var data = mapper.Map<List<OpportunityToReturnDto>>(opportunities);
-        return Ok(new PaginatedList<OpportunityToReturnDto>(data, specParams.PageIndex, count, specParams.PageSize));
+        var data = mapper.Map<List<OpportunityResponse>>(opportunities);
+        return Ok(new PaginatedList<OpportunityResponse>(data, specParams.PageIndex, count, specParams.PageSize));
     }
 
     /// <summary>
@@ -164,22 +164,22 @@ public class OpportunitiesController(
     [HttpPost]
     [Authorize(Roles = Roles.Charity)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
-    public async Task<ActionResult<OpportunityToReturnDto>> CreateOpportunity(
-        [FromForm] CreateOpportunityDto createOpportunityDto)
+    public async Task<ActionResult<OpportunityResponse>> CreateOpportunity(
+        [FromForm] CreateOpportunityRequest createOpportunityDto)
     {
         var userId = User.GetId();
         if (string.IsNullOrEmpty(userId))
-            return Result.Failure<OpportunityToReturnDto>(AuthErrors.Unauthorized).ToProblem();
+            return Result.Failure<OpportunityResponse>(AuthErrors.Unauthorized).ToProblem();
 
         var charity = await unitOfWork.Repository<Charity>().GetByIdAsync(userId);
         if (charity == null)
-            return Result.Failure<OpportunityToReturnDto>(CharityErrors.NotFound).ToProblem();
+            return Result.Failure<OpportunityResponse>(CharityErrors.NotFound).ToProblem();
 
         if (createOpportunityDto.MaxVolunteers <= 0)
-            return Result.Failure<OpportunityToReturnDto>(OpportunityErrors.InvalidMaxVolunteers).ToProblem();
+            return Result.Failure<OpportunityResponse>(OpportunityErrors.InvalidMaxVolunteers).ToProblem();
 
         if (createOpportunityDto.TotalHours <= 0)
-            return Result.Failure<OpportunityToReturnDto>(OpportunityErrors.InvalidTotalHours).ToProblem();
+            return Result.Failure<OpportunityResponse>(OpportunityErrors.InvalidTotalHours).ToProblem();
 
         var opportunity = mapper.Map<Opportunity>(createOpportunityDto);
         opportunity.CharityId = charity.Id;
@@ -192,7 +192,7 @@ public class OpportunitiesController(
         await unitOfWork.CompleteAsync();
 
         return CreatedAtAction(nameof(GetOpportunity), new { id = opportunity.Id },
-            mapper.Map<OpportunityToReturnDto>(opportunity));
+            mapper.Map<OpportunityResponse>(opportunity));
     }
 
     /// <summary>
@@ -201,29 +201,29 @@ public class OpportunitiesController(
     [HttpPut("{id:int}")]
     [Authorize(Roles = Roles.Charity)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
-    public async Task<ActionResult<OpportunityToReturnDto>> UpdateOpportunity(int id,
-        [FromForm] UpdateOpportunityDto updateOpportunityDto)
+    public async Task<ActionResult<OpportunityResponse>> UpdateOpportunity(int id,
+        [FromForm] UpdateOpportunityRequest updateOpportunityDto)
     {
         var opportunity = await unitOfWork.Repository<Opportunity>().GetByIdAsync(id);
         if (opportunity == null)
-            return Result.Failure<OpportunityToReturnDto>(OpportunityErrors.NotFound).ToProblem();
+            return Result.Failure<OpportunityResponse>(OpportunityErrors.NotFound).ToProblem();
 
         var userId = User.GetId();
         if (string.IsNullOrEmpty(userId))
-            return Result.Failure<OpportunityToReturnDto>(AuthErrors.Unauthorized).ToProblem();
+            return Result.Failure<OpportunityResponse>(AuthErrors.Unauthorized).ToProblem();
 
         var charity = await unitOfWork.Repository<Charity>().GetByIdAsync(userId);
         if (charity == null)
-            return Result.Failure<OpportunityToReturnDto>(CharityErrors.NotFound).ToProblem();
+            return Result.Failure<OpportunityResponse>(CharityErrors.NotFound).ToProblem();
 
         if (opportunity.CharityId != userId)
-            return Result.Failure<OpportunityToReturnDto>(OpportunityErrors.UnauthorizedAction).ToProblem();
+            return Result.Failure<OpportunityResponse>(OpportunityErrors.UnauthorizedAction).ToProblem();
 
         if (updateOpportunityDto.MaxVolunteers <= 0)
-            return Result.Failure<OpportunityToReturnDto>(OpportunityErrors.InvalidMaxVolunteers).ToProblem();
+            return Result.Failure<OpportunityResponse>(OpportunityErrors.InvalidMaxVolunteers).ToProblem();
 
         if (updateOpportunityDto.TotalHours <= 0)
-            return Result.Failure<OpportunityToReturnDto>(OpportunityErrors.InvalidTotalHours).ToProblem();
+            return Result.Failure<OpportunityResponse>(OpportunityErrors.InvalidTotalHours).ToProblem();
 
         mapper.Map(updateOpportunityDto, opportunity);
 
@@ -238,7 +238,7 @@ public class OpportunitiesController(
         unitOfWork.Repository<Opportunity>().Update(opportunity);
         await unitOfWork.CompleteAsync();
 
-        return Ok(mapper.Map<OpportunityToReturnDto>(opportunity));
+        return Ok(mapper.Map<OpportunityResponse>(opportunity));
     }
 
     /// <summary>

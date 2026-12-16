@@ -1,6 +1,6 @@
 namespace API.DTOs.Opportunity;
 
-public class OpportunityToReturnDto
+public class OpportunityResponse
 {
     public int Id { get; set; }
     public required string CharityName { get; set; }

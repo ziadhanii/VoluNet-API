@@ -1,6 +1,6 @@
 namespace API.Controllers;
 
-public class CategoryPercentageDto
+public class CategoryPercentageResponse
 {
     /// <summary>
     /// Gets or sets the category name.

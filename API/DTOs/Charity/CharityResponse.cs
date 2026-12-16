@@ -1,6 +1,6 @@
 namespace API.DTOs.Charity;
 
-public class CharityDto
+public class CharityResponse
 {
     public string Id { get; set; }
     public string FullName { get; set; }

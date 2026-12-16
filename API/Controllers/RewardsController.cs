@@ -12,49 +12,49 @@ public class RewardsController(IRewardService rewardService, IPictureService pic
     [HttpGet("points")]
     [Authorize(Roles = Roles.Volunteer)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
-    public async Task<ActionResult<PointsDto>> GetMyPoints()
+    public async Task<ActionResult<PointsResponse>> GetMyPoints()
     {
         var volunteerId = User.GetId();
         if (string.IsNullOrEmpty(volunteerId))
-            return Result.Failure<PointsDto>(AuthErrors.Unauthorized).ToProblem();
+            return Result.Failure<PointsResponse>(AuthErrors.Unauthorized).ToProblem();
 
         var result = await rewardService.GetVolunteerPoints(volunteerId);
         return result.IsSuccess
-            ? Ok(new PointsDto { Points = result.Value })
+            ? Ok(new PointsResponse { Points = result.Value })
             : result.ToProblem();
     }
 
     [HttpGet("available")]
     [Authorize(Roles = Roles.Volunteer)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
-    public async Task<ActionResult<IEnumerable<RewardDto>>> GetAvailableRewards()
+    public async Task<ActionResult<IEnumerable<RewardResponse>>> GetAvailableRewards()
     {
         var volunteerId = User.GetId();
         if (string.IsNullOrEmpty(volunteerId))
-            return Result.Failure<IEnumerable<RewardDto>>(AuthErrors.Unauthorized).ToProblem();
+            return Result.Failure<IEnumerable<RewardResponse>>(AuthErrors.Unauthorized).ToProblem();
 
         var result = await rewardService.GetAvailableRewards(volunteerId);
         if (result.IsFailure)
             return result.ToProblem();
 
-        var rewardDtos = mapper.Map<IEnumerable<RewardDto>>(result.Value);
+        var rewardDtos = mapper.Map<IEnumerable<RewardResponse>>(result.Value);
         return Ok(rewardDtos);
     }
 
     [HttpGet("my-rewards")]
     [Authorize(Roles = Roles.Volunteer)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
-    public async Task<ActionResult<IEnumerable<VolunteerRewardDto>>> GetMyRewards()
+    public async Task<ActionResult<IEnumerable<VolunteerRewardResponse>>> GetMyRewards()
     {
         var volunteerId = User.GetId();
         if (string.IsNullOrEmpty(volunteerId))
-            return Result.Failure<IEnumerable<VolunteerRewardDto>>(AuthErrors.Unauthorized).ToProblem();
+            return Result.Failure<IEnumerable<VolunteerRewardResponse>>(AuthErrors.Unauthorized).ToProblem();
 
         var result = await rewardService.GetVolunteerRewards(volunteerId);
         if (result.IsFailure)
             return result.ToProblem();
 
-        var rewardDtos = mapper.Map<IEnumerable<VolunteerRewardDto>>(result.Value);
+        var rewardDtos = mapper.Map<IEnumerable<VolunteerRewardResponse>>(result.Value);
         return Ok(rewardDtos);
     }
 
@@ -74,7 +74,7 @@ public class RewardsController(IRewardService rewardService, IPictureService pic
     [HttpPost]
     [Authorize(Roles = Roles.Admin)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Admin)]
-    public async Task<ActionResult> CreateReward([FromForm] CreateRewardDto createRewardDto)
+    public async Task<ActionResult> CreateReward([FromForm] CreateRewardRequest createRewardDto)
     {
         var reward = mapper.Map<Reward>(createRewardDto);
 
@@ -94,7 +94,7 @@ public class RewardsController(IRewardService rewardService, IPictureService pic
     [HttpPut("{id:int}")]
     [Authorize(Roles = Roles.Admin)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Admin)]
-    public async Task<ActionResult> UpdateReward(int id, [FromForm] UpdateRewardDto updateRewardDto)
+    public async Task<ActionResult> UpdateReward(int id, [FromForm] UpdateRewardRequest updateRewardDto)
     {
         if (id != updateRewardDto.Id)
             return Result.Failure(RewardErrors.IdMismatch).ToProblem();

@@ -1,6 +1,6 @@
 namespace API.DTOs.VolunteerOpportunity;
 
-public class RejectionReasonDto
+public class RejectionReasonRequest
 {
     public string RejectionReason { get; set; }
 }

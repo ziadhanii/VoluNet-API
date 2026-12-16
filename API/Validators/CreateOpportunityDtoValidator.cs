@@ -3,7 +3,7 @@ using FluentValidation;
 
 namespace API.Validators;
 
-public class CreateOpportunityDtoValidator : AbstractValidator<CreateOpportunityDto>
+public class CreateOpportunityDtoValidator : AbstractValidator<CreateOpportunityRequest>
 {
     public CreateOpportunityDtoValidator()
     {

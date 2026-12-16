@@ -1,6 +1,6 @@
 namespace API.Controllers;
 
-public class VolunteerHoursPerYearDto
+public class VolunteerHoursPerYearResponse
 {
     /// <summary>
     /// Gets or sets the year of the volunteer data.

@@ -1,6 +1,6 @@
 namespace API.DTOs.VolunteerOpportunity;
 
-public class VolunteerOpportunityToReturnDto
+public class VolunteerOpportunityResponse
 {
     public int Id { get; set; }
 

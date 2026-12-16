@@ -3,7 +3,7 @@ namespace API.DTOs.Reward;
 /// <summary>
 /// Data Transfer Object for Reward entity
 /// </summary>
-public class RewardDto
+public class RewardResponse
 {
     public int Id { get; set; }
     public string Name { get; set; }

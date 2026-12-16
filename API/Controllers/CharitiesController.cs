@@ -16,40 +16,40 @@ public class CharitiesController(IUnitOfWork unitOfWork, IMapper mapper, INotifi
     /// Retrieves a list of charities with pagination support.
     /// </summary>
     /// <param name="specParams">The parameters for pagination such as page index and page size.</param>
-    /// <returns>A <see cref="PaginatedList{CharityDto}"/> containing the paged list of charities and total count.</returns>
+    /// <returns>A <see cref="PaginatedList{CharityResponse}"/> containing the paged list of charities and total count.</returns>
     /// <response code="200">Returns a paged list of charity data.</response>
     /// <response code="204">If no charity data is found.</response>
     [HttpGet]
-    public async Task<ActionResult<PaginatedList<CharityDto>>> GetCharities([FromQuery] SpecParams specParams)
+    public async Task<ActionResult<PaginatedList<CharityResponse>>> GetCharities([FromQuery] SpecParams specParams)
     {
         var spec = new CharitySpecification(specParams);
 
         var charities = await unitOfWork.Repository<Charity>().GetAllWithSpecAsync(spec);
         var totalCount = await unitOfWork.Repository<Charity>().GetCountWithSpecAsync(spec);
 
-        var data = mapper.Map<List<CharityDto>>(charities);
+        var data = mapper.Map<List<CharityResponse>>(charities);
 
-        return Ok(new PaginatedList<CharityDto>(data, specParams.PageIndex, totalCount, specParams.PageSize));
+        return Ok(new PaginatedList<CharityResponse>(data, specParams.PageIndex, totalCount, specParams.PageSize));
     }
 
     /// <summary>
     /// Retrieves a specific charity by its ID.
     /// </summary>
     /// <param name="id">The ID of the charity to retrieve.</param>
-    /// <returns>A <see cref="CharityDto"/> representing the charity.</returns>
+    /// <returns>A <see cref="CharityResponse"/> representing the charity.</returns>
     /// <response code="200">Returns the charity information.</response>
     /// <response code="404">If the charity with the given ID is not found.</response>
     [HttpGet("{id}")]
-    [ProducesResponseType(typeof(CharityDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(CharityResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<CharityDto>> GetCharity(string id)
+    public async Task<ActionResult<CharityResponse>> GetCharity(string id)
     {
         var charity = await unitOfWork.Repository<Charity>().GetByIdAsync(id);
 
         if (charity is null)
-            return Result.Failure<CharityDto>(CharityErrors.NotFound).ToProblem();
+            return Result.Failure<CharityResponse>(CharityErrors.NotFound).ToProblem();
 
-        var charityDto = mapper.Map<CharityDto>(charity);
+        var charityDto = mapper.Map<CharityResponse>(charity);
 
         return HandleResult(Result.Success(charityDto));
     }
@@ -153,11 +153,11 @@ public class CharitiesController(IUnitOfWork unitOfWork, IMapper mapper, INotifi
     /// <response code="204">If the volunteer is not a member of any charity.</response>
     [HttpGet("my-charities")]
     [Authorize(Roles = Roles.Volunteer)]
-    public async Task<ActionResult<List<CharityDto>>> GetMyPermanentCharities()
+    public async Task<ActionResult<List<CharityResponse>>> GetMyPermanentCharities()
     {
         var volunteerId = User.GetId();
         if (string.IsNullOrWhiteSpace(volunteerId))
-            return Result.Failure<List<CharityDto>>(AuthErrors.Unauthorized).ToProblem();
+            return Result.Failure<List<CharityResponse>>(AuthErrors.Unauthorized).ToProblem();
 
         var spec = new CharitiesByVolunteerSpecification(volunteerId);
         var charities = await unitOfWork.Repository<Charity>().GetAllWithSpecAsync(spec);
@@ -165,7 +165,7 @@ public class CharitiesController(IUnitOfWork unitOfWork, IMapper mapper, INotifi
         if (charities == null || !charities.Any())
             return NoContent();
 
-        var data = mapper.Map<List<CharityDto>>(charities);
+        var data = mapper.Map<List<CharityResponse>>(charities);
 
         return Ok(data);
     }

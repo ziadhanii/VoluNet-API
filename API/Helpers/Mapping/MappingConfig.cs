@@ -10,42 +10,42 @@ public static class MappingConfig
 {
     public static void Configure(TypeAdapterConfig config, IConfiguration configuration)
     {
-        config.NewConfig<CreateOpportunityDto, Opportunity>()
+        config.NewConfig<CreateOpportunityRequest, Opportunity>()
             .Map(d => d.CreatedAt, _ => DateTime.UtcNow)
             .Ignore(d => d.PictureUrl!)
             .Ignore(d => d.CharityId)
             .Ignore(d => d.Charity);
 
-        config.NewConfig<UpdateOpportunityDto, Opportunity>()
+        config.NewConfig<UpdateOpportunityRequest, Opportunity>()
             .IgnoreNullValues(true)
             .Ignore(d => d.PictureUrl!);
 
-        config.NewConfig<Opportunity, OpportunityToReturnDto>()
+        config.NewConfig<Opportunity, OpportunityResponse>()
             .Map(d => d.CharityName, s => s.Charity.FullName)
             .Map(d => d.PictureUrl, s => PictureUrlHelper.Resolve(configuration, s.PictureUrl))
             .Map(d => d.VolunteerCount, s => s.ApprovedVolunteerCount);
 
-        config.NewConfig<Charity, CharityProfileToReturnDto>()
+        config.NewConfig<Charity, CharityProfileResponse>()
             .Map(d => d.PictureUrl, s => PictureUrlHelper.Resolve(configuration, s.PictureUrl));
 
-        config.NewConfig<Volunteer, VolunteerProfileToReturnDto>()
+        config.NewConfig<Volunteer, VolunteerProfileResponse>()
             .Map(d => d.PictureUrl, s => PictureUrlHelper.Resolve(configuration, s.PictureUrl));
 
-        config.NewConfig<UpdateVolunteerProfile, Volunteer>()
+        config.NewConfig<UpdateVolunteerProfileRequest, Volunteer>()
             .IgnoreNullValues(true)
             .Ignore(d => d.PictureUrl!);
 
-        config.NewConfig<UpdateCharityProfile, Charity>()
+        config.NewConfig<UpdateCharityProfileRequest, Charity>()
             .IgnoreNullValues(true)
             .Ignore(d => d.PictureUrl!);
 
-        config.NewConfig<VolunteerInOpportunity, OpportunityApplicationDto>()
+        config.NewConfig<VolunteerInOpportunity, OpportunityApplicationResponse>()
             .Map(d => d.OpportunityTitle, s => s.Opportunity.Title)
             .Map(d => d.PictureUrl, s => PictureUrlHelper.Resolve(configuration, s.Opportunity.PictureUrl))
             .Map(d => d.Status, s => s.Status.ToString())
             .Map(d => d.Rating, s => s.Rating);
 
-        config.NewConfig<VolunteerInOpportunity, VolunteerOpportunityToReturnDto>()
+        config.NewConfig<VolunteerInOpportunity, VolunteerOpportunityResponse>()
             .Map(d => d.Status, s => s.Status.ToString())
             .Map(d => d.OpportunityName, s => s.Opportunity.Title)
             .Map(d => d.ApplicationDate, s => s.ApplicationDate)
@@ -60,39 +60,39 @@ public static class MappingConfig
             .Map(d => d.RejectionReason, s => s.Status == VolunteerOpportunityStatus.Rejected ? s.RejectionReason : "لا يوجد")
             .Map(d => d.Rating, s => s.Rating);
 
-        config.NewConfig<Charity, CharityDto>()
+        config.NewConfig<Charity, CharityResponse>()
             .Map(d => d.Id, s => s.Id)
             .Map(d => d.FullName, s => s.FullName)
             .Map(d => d.Description, s => s.Description)
             .Map(d => d.PictureUrl, s => PictureUrlHelper.Resolve(configuration, s.PictureUrl));
 
-        config.NewConfig<DailyTask, DailyTaskToReturnDto>()
+        config.NewConfig<DailyTask, DailyTaskResponse>()
             .Map(d => d.PictureUrl, s => PictureUrlHelper.Resolve(configuration, s.PictureUrl))
             .Ignore(d => d.IsCompletedByCurrentUser);
 
-        config.NewConfig<CreateDailyTaskDto, DailyTask>()
+        config.NewConfig<CreateDailyTaskRequest, DailyTask>()
             .Ignore(d => d.PictureUrl!);
 
-        config.NewConfig<UpdateDailyTaskDto, DailyTask>()
+        config.NewConfig<UpdateDailyTaskRequest, DailyTask>()
             .IgnoreNullValues(true)
             .Ignore(d => d.PictureUrl!);
 
-        config.NewConfig<Volunteer, VolunteerHoursDto>()
+        config.NewConfig<Volunteer, VolunteerHoursResponse>()
             .Map(d => d.PictureUrl, s => PictureUrlHelper.Resolve(configuration, s.PictureUrl))
             .Map(d => d.Hours, s => s.TotalVolunteerHours);
 
-        config.NewConfig<Reward, RewardDto>()
+        config.NewConfig<Reward, RewardResponse>()
             .Map(d => d.ImageUrl, s => PictureUrlHelper.Resolve(configuration, s.PictureUrl));
 
-        config.NewConfig<CreateRewardDto, Reward>()
+        config.NewConfig<CreateRewardRequest, Reward>()
             .Map(d => d.CreatedAt, _ => DateTime.UtcNow)
             .Ignore(d => d.VolunteerRewards);
 
-        config.NewConfig<UpdateRewardDto, Reward>()
+        config.NewConfig<UpdateRewardRequest, Reward>()
             .Ignore(d => d.CreatedAt)
             .Ignore(d => d.VolunteerRewards);
 
-        config.NewConfig<VolunteerReward, VolunteerRewardDto>()
+        config.NewConfig<VolunteerReward, VolunteerRewardResponse>()
             .Map(d => d.RewardName, s => s.Reward.Name)
             .Map(d => d.Description, s => s.Reward.Description)
             .Map(d => d.PictureUrl, s => PictureUrlHelper.Resolve(configuration, s.Reward.PictureUrl));

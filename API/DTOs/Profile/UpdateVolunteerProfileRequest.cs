@@ -1,15 +1,16 @@
 namespace API.DTOs.Profile;
 
-public class VolunteerProfileToReturnDto
+public class UpdateVolunteerProfileRequest
 {
-    public string? Id { get; set; }
     public string? FullName { get; set; }
-    public string? UserName { get; set; }
+    public string? UserName { get; set; } 
     public string? Email { get; set; }
     public string? PhoneNumber { get; set; }
     public string? Address { get; set; }
     public string? Description { get; set; }
-    public string? PictureUrl { get; set; }
+
+    [AllowedExtensions(FileSettings.AllowedExtensions)]
+    public IFormFile? PictureImage { get; set; }
 
     public DateTime? DateOfBirth { get; set; }
     public GenderType? Gender { get; set; }
@@ -22,6 +23,5 @@ public class VolunteerProfileToReturnDto
     public int? AvailableVolunteeringHours { get; set; }
     public List<InterestType>? Interests { get; set; }
     public List<SkillType>? Skills { get; set; }
-    public int? Age { get; set; }
     public double TrustScore { get; set; }
 }

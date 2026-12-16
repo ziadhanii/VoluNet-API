@@ -3,7 +3,7 @@ namespace API.DTOs.Auth;
 /// <summary>
 /// Data transfer object for changing a user's password.
 /// </summary>
-public record ChangePasswordDto
+public record ChangePasswordRequest
 {
     /// <summary>
     /// Gets or sets the current password of the user.

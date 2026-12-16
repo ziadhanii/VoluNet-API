@@ -3,7 +3,7 @@ using FluentValidation;
 
 namespace API.Validators;
 
-public class UpdateDailyTaskDtoValidator : AbstractValidator<UpdateDailyTaskDto>
+public class UpdateDailyTaskDtoValidator : AbstractValidator<UpdateDailyTaskRequest>
 {
     public UpdateDailyTaskDtoValidator()
     {

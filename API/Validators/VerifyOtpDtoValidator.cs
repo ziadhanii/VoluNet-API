@@ -3,7 +3,7 @@ using FluentValidation;
 
 namespace API.Validators;
 
-public class VerifyOtpDtoValidator : AbstractValidator<VerifyOtpDto>
+public class VerifyOtpDtoValidator : AbstractValidator<VerifyOtpRequest>
 {
     public VerifyOtpDtoValidator()
     {

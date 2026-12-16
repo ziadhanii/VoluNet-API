@@ -3,7 +3,7 @@ namespace API.DTOs.Opportunity;
 /// <summary>
 /// DTO for filtering opportunities by charity name.
 /// </summary>
-public class OpportunitiesByCharityName
+public class OpportunitiesByCharityNameRequest
 {
     /// <summary>
     /// Gets or sets the charity name used to filter opportunities.

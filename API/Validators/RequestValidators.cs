@@ -80,7 +80,7 @@ public class RateVolunteerRequestValidator : AbstractValidator<RateVolunteerRequ
     }
 }
 
-public class OpportunitiesByCharityNameValidator : AbstractValidator<OpportunitiesByCharityName>
+public class OpportunitiesByCharityNameValidator : AbstractValidator<OpportunitiesByCharityNameRequest>
 {
     public OpportunitiesByCharityNameValidator()
     {
@@ -89,7 +89,7 @@ public class OpportunitiesByCharityNameValidator : AbstractValidator<Opportuniti
     }
 }
 
-public class UpdateProfilePictureDtoValidator : AbstractValidator<UpdateProfilePictureDto>
+public class UpdateProfilePictureDtoValidator : AbstractValidator<UpdateProfilePictureRequest>
 {
     public UpdateProfilePictureDtoValidator()
     {

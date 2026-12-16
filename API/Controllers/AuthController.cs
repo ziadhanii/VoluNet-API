@@ -93,7 +93,7 @@ public class AuthController(
     /// <returns>An ActionResult indicating the result of the password change.</returns>
     [Authorize]
     [HttpPost("change-password")]
-    public async Task<ActionResult> ChangePassword([FromBody] ChangePasswordDto password)
+    public async Task<ActionResult> ChangePassword([FromBody] ChangePasswordRequest password)
     {
         var email = User.GetEmail() ?? User.FindFirstValue("Email");
         if (string.IsNullOrEmpty(email))
@@ -137,10 +137,10 @@ public class AuthController(
     /// <summary>
     /// Verifies an OTP code sent to the user's email.
     /// </summary>
-    /// <param name="model">The VerifyOtpDto containing email and OTP information.</param>
+    /// <param name="model">The VerifyOtpRequest containing email and OTP information.</param>
     /// <returns>An IActionResult indicating whether the OTP is valid.</returns>
     [HttpPost("verify-otp")]
-    public async Task<IActionResult> VerifyOtp([FromBody] VerifyOtpDto model)
+    public async Task<IActionResult> VerifyOtp([FromBody] VerifyOtpRequest model)
     {
         return await otpService.VerifyOtpAsync(model.Email, model.Otp)
             ? Ok(Result.Success())

@@ -3,7 +3,7 @@ namespace API.DTOs.Opportunity;
 /// <summary>
 /// Represents the details of a volunteer opportunity.
 /// </summary>
-public class CreateOpportunityDto
+public class CreateOpportunityRequest
 {
     /// <summary>
     /// Gets or sets the title of the opportunity.

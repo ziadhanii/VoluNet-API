@@ -16,21 +16,21 @@ public class VolunteerApplicationsController(
     [HttpGet]
     [Authorize(Roles = Roles.Charity)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
-    public async Task<ActionResult<List<VolunteerOpportunityToReturnDto>>> GetCharityApplications(
+    public async Task<ActionResult<List<VolunteerOpportunityResponse>>> GetCharityApplications(
         VolunteerOpportunityStatus status)
     {
         var userId = User.GetId();
         if (string.IsNullOrEmpty(userId))
-            return Result.Failure<List<VolunteerOpportunityToReturnDto>>(AuthErrors.Unauthorized).ToProblem();
+            return Result.Failure<List<VolunteerOpportunityResponse>>(AuthErrors.Unauthorized).ToProblem();
 
         var repo = unitOfWork.Repository<VolunteerInOpportunity>();
         var spec = new VolunteerOpportunitySpec(charityId: userId, status: status, withoutPagination: true);
 
         var applications = await repo.GetAllWithSpecAsync(spec);
         if (!applications.Any())
-            return Ok(new List<VolunteerOpportunityToReturnDto>());
+            return Ok(new List<VolunteerOpportunityResponse>());
 
-        var data = mapper.Map<IReadOnlyList<VolunteerOpportunityToReturnDto>>(applications);
+        var data = mapper.Map<IReadOnlyList<VolunteerOpportunityResponse>>(applications);
         return Ok(data.ToList());
     }
 
@@ -40,24 +40,24 @@ public class VolunteerApplicationsController(
     [HttpGet("my-applications")]
     [Authorize(Roles = Roles.Volunteer)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
-    public async Task<ActionResult<PaginatedList<OpportunityApplicationDto>>> GetVolunteerApplications(
+    public async Task<ActionResult<PaginatedList<OpportunityApplicationResponse>>> GetVolunteerApplications(
         [FromQuery] SpecParams specParams)
     {
         var userId = User.GetId();
         if (string.IsNullOrEmpty(userId))
-            return Result.Failure<PaginatedList<OpportunityApplicationDto>>(AuthErrors.Unauthorized).ToProblem();
+            return Result.Failure<PaginatedList<OpportunityApplicationResponse>>(AuthErrors.Unauthorized).ToProblem();
 
         var spec = new VolunteerOpportunitySpec(specParams, volunteerId: userId,
             status: VolunteerOpportunityStatus.Pending);
         var volunteerOpportunities = await unitOfWork.Repository<VolunteerInOpportunity>().GetAllWithSpecAsync(spec);
 
         if (!volunteerOpportunities.Any())
-            return Result.Failure<PaginatedList<OpportunityApplicationDto>>(VolunteerApplicationErrors.NoneFound).ToProblem();
+            return Result.Failure<PaginatedList<OpportunityApplicationResponse>>(VolunteerApplicationErrors.NoneFound).ToProblem();
 
-        var opportunityDetails = mapper.Map<List<OpportunityApplicationDto>>(volunteerOpportunities);
+        var opportunityDetails = mapper.Map<List<OpportunityApplicationResponse>>(volunteerOpportunities);
         var totalCount = await unitOfWork.Repository<VolunteerInOpportunity>().GetCountWithSpecAsync(spec);
 
-        return Ok(new PaginatedList<OpportunityApplicationDto>(opportunityDetails, specParams.PageIndex, totalCount,
+        return Ok(new PaginatedList<OpportunityApplicationResponse>(opportunityDetails, specParams.PageIndex, totalCount,
             specParams.PageSize));
     }
 
@@ -173,7 +173,7 @@ public class VolunteerApplicationsController(
     [HttpPut("rejection-reason/{id:int}")]
     [Authorize(Roles = Roles.Charity)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
-    public async Task<IActionResult> SetRejectionReason(int id, [FromBody] RejectionReasonDto rejectionReason)
+    public async Task<IActionResult> SetRejectionReason(int id, [FromBody] RejectionReasonRequest rejectionReason)
     {
         if (string.IsNullOrEmpty(rejectionReason.RejectionReason))
             return Result.Failure(VolunteerApplicationErrors.EmptyRejectionReason).ToProblem();

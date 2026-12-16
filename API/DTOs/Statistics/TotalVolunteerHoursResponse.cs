@@ -1,6 +1,6 @@
 namespace API.Controllers;
 
-public class TotalVolunteerHoursDto
+public class TotalVolunteerHoursResponse
 {
     public int TotalVolunteerHours { get; set; }
 }

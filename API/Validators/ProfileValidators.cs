@@ -3,7 +3,7 @@ using FluentValidation;
 
 namespace API.Validators;
 
-public class UpdateVolunteerProfileValidator : AbstractValidator<UpdateVolunteerProfile>
+public class UpdateVolunteerProfileValidator : AbstractValidator<UpdateVolunteerProfileRequest>
 {
     public UpdateVolunteerProfileValidator()
     {
@@ -25,7 +25,7 @@ public class UpdateVolunteerProfileValidator : AbstractValidator<UpdateVolunteer
     }
 }
 
-public class UpdateCharityProfileValidator : AbstractValidator<UpdateCharityProfile>
+public class UpdateCharityProfileValidator : AbstractValidator<UpdateCharityProfileRequest>
 {
     public UpdateCharityProfileValidator()
     {

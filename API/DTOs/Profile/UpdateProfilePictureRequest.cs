@@ -1,7 +1,7 @@
 
 namespace API.DTOs.Profile;
 
-public class UpdateProfilePictureDto
+public class UpdateProfilePictureRequest
 {
     /// <summary>
     /// The new profile picture file.

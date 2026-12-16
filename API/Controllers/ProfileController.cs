@@ -31,8 +31,8 @@ public class ProfileController(
 
         return user switch
         {
-            Charity charity => Ok(mapper.Map<CharityProfileToReturnDto>(charity)),
-            Volunteer volunteer => Ok(mapper.Map<VolunteerProfileToReturnDto>(volunteer)),
+            Charity charity => Ok(mapper.Map<CharityProfileResponse>(charity)),
+            Volunteer volunteer => Ok(mapper.Map<VolunteerProfileResponse>(volunteer)),
             _ => Result.Failure(ProfileErrors.UnrecognizedUserType).ToProblem()
         };
     }
@@ -43,7 +43,7 @@ public class ProfileController(
     [HttpPut("volunteer")]
     [Authorize]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
-    public async Task<IActionResult> UpdateVolunteerProfile([FromForm] UpdateVolunteerProfile profileInfo)
+    public async Task<IActionResult> UpdateVolunteerProfileRequest([FromForm] UpdateVolunteerProfileRequest profileInfo)
     {
         var volunteerEmail = User.GetEmail();
         if (string.IsNullOrEmpty(volunteerEmail))
@@ -65,7 +65,7 @@ public class ProfileController(
         if (!result.Succeeded)
             return Result.Failure(ProfileErrors.UpdateFailed).ToProblem();
 
-        var updatedVolunteerInfo = mapper.Map<VolunteerProfileToReturnDto>(volunteer);
+        var updatedVolunteerInfo = mapper.Map<VolunteerProfileResponse>(volunteer);
         return Ok(updatedVolunteerInfo);
     }
 
@@ -75,7 +75,7 @@ public class ProfileController(
     [HttpPut("charity")]
     [Authorize]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
-    public async Task<IActionResult> UpdateCharityProfile([FromForm] UpdateCharityProfile profileInfo)
+    public async Task<IActionResult> UpdateCharityProfileRequest([FromForm] UpdateCharityProfileRequest profileInfo)
     {
         var charityEmail = User.GetEmail();
         if (string.IsNullOrEmpty(charityEmail))
@@ -97,7 +97,7 @@ public class ProfileController(
         if (!result.Succeeded)
             return Result.Failure(ProfileErrors.UpdateFailed).ToProblem();
 
-        var updatedCharityInfo = mapper.Map<CharityProfileToReturnDto>(charity);
+        var updatedCharityInfo = mapper.Map<CharityProfileResponse>(charity);
         return Ok(updatedCharityInfo);
     }
 
@@ -106,7 +106,7 @@ public class ProfileController(
     /// </summary>
     [HttpPut("picture")]
     [Authorize]
-    public async Task<IActionResult> UpdateProfilePicture([FromForm] UpdateProfilePictureDto profilePicture)
+    public async Task<IActionResult> UpdateProfilePicture([FromForm] UpdateProfilePictureRequest profilePicture)
     {
         var userEmail = User.GetEmail();
         if (string.IsNullOrEmpty(userEmail))

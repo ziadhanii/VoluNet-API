@@ -3,7 +3,7 @@ using FluentValidation;
 
 namespace API.Validators;
 
-public class ChangePasswordDtoValidator : AbstractValidator<ChangePasswordDto>
+public class ChangePasswordDtoValidator : AbstractValidator<ChangePasswordRequest>
 {
     public ChangePasswordDtoValidator()
     {

@@ -19,9 +19,9 @@ public class DailyTasksController(
     /// <summary>
     /// Retrieves a random list of daily tasks.
     /// </summary>
-    /// <returns>A list of <see cref="DailyTaskToReturnDto"/> objects with IsCompletedByCurrentUser flag.</returns>
+    /// <returns>A list of <see cref="DailyTaskResponse"/> objects with IsCompletedByCurrentUser flag.</returns>
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<DailyTaskToReturnDto>>> GetDailyTasks()
+    public async Task<ActionResult<IEnumerable<DailyTaskResponse>>> GetDailyTasks()
     {
         const int tasksCount = 10;
 
@@ -32,7 +32,7 @@ public class DailyTasksController(
         var random = new Random(DateTime.UtcNow.Date.GetHashCode());
         var randomTasks = tasks.OrderBy(_ => random.Next()).Take(tasksCount).ToList();
 
-        var taskDtos = mapper.Map<IEnumerable<DailyTaskToReturnDto>>(randomTasks).ToList();
+        var taskDtos = mapper.Map<IEnumerable<DailyTaskResponse>>(randomTasks).ToList();
 
         if (User.Identity?.IsAuthenticated != true || !User.IsInRole(Roles.Volunteer))
             return Ok(taskDtos);
@@ -65,15 +65,15 @@ public class DailyTasksController(
     /// Retrieves a specific daily task by ID.
     /// </summary>
     /// <param name="id">The ID of the task.</param>
-    /// <returns>The requested <see cref="DailyTaskToReturnDto"/> object with IsCompletedByCurrentUser flag.</returns>
+    /// <returns>The requested <see cref="DailyTaskResponse"/> object with IsCompletedByCurrentUser flag.</returns>
     [HttpGet("{id:int}")]
-    public async Task<ActionResult<DailyTaskToReturnDto>> GetDailyTask(int id)
+    public async Task<ActionResult<DailyTaskResponse>> GetDailyTask(int id)
     {
         var task = await unitOfWork.Repository<DailyTask>().GetByIdAsync(id);
         if (task == null)
-            return Result.Failure<DailyTaskToReturnDto>(DailyTaskErrors.NotFound).ToProblem();
+            return Result.Failure<DailyTaskResponse>(DailyTaskErrors.NotFound).ToProblem();
 
-        var taskDto = mapper.Map<DailyTaskToReturnDto>(task);
+        var taskDto = mapper.Map<DailyTaskResponse>(task);
 
         if (User.Identity?.IsAuthenticated == true && User.IsInRole(Roles.Volunteer))
         {
@@ -96,11 +96,11 @@ public class DailyTasksController(
     /// Creates a new daily task.
     /// </summary>
     /// <param name="taskDto">The DTO containing task creation data.</param>
-    /// <returns>The created <see cref="DailyTaskToReturnDto"/> object.</returns>
+    /// <returns>The created <see cref="DailyTaskResponse"/> object.</returns>
     [HttpPost]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Admin)]
     [Authorize(Roles = Roles.Admin)]
-    public async Task<ActionResult> CreateDailyTask([FromForm] CreateDailyTaskDto taskDto)
+    public async Task<ActionResult> CreateDailyTask([FromForm] CreateDailyTaskRequest taskDto)
     {
         var task = mapper.Map<DailyTask>(taskDto);
 
@@ -110,7 +110,7 @@ public class DailyTasksController(
         await unitOfWork.Repository<DailyTask>().AddAsync(task);
         await unitOfWork.CompleteAsync();
 
-        var returnDto = mapper.Map<DailyTaskToReturnDto>(task);
+        var returnDto = mapper.Map<DailyTaskResponse>(task);
         return Ok(returnDto);
     }
 
@@ -119,11 +119,11 @@ public class DailyTasksController(
     /// </summary>
     /// <param name="id">The ID of the task to update.</param>
     /// <param name="taskDto">The DTO containing updated task data.</param>
-    /// <returns>The updated <see cref="DailyTaskToReturnDto"/> object.</returns>
+    /// <returns>The updated <see cref="DailyTaskResponse"/> object.</returns>
     [HttpPut("{id:int}")]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Admin)]
     [Authorize(Roles = Roles.Admin)]
-    public async Task<ActionResult> UpdateDailyTask(int id, [FromForm] UpdateDailyTaskDto taskDto)
+    public async Task<ActionResult> UpdateDailyTask(int id, [FromForm] UpdateDailyTaskRequest taskDto)
     {
         var task = await unitOfWork.Repository<DailyTask>().GetByIdAsync(id);
         if (task == null)
@@ -137,7 +137,7 @@ public class DailyTasksController(
         unitOfWork.Repository<DailyTask>().Update(task);
         await unitOfWork.CompleteAsync();
 
-        var taskDtoResult = mapper.Map<DailyTaskToReturnDto>(task);
+        var taskDtoResult = mapper.Map<DailyTaskResponse>(task);
         return Ok(taskDtoResult);
     }
 
@@ -282,15 +282,15 @@ public class DailyTasksController(
     [HttpGet("volunteer-completed-tasks")]
     [Authorize(Roles = Roles.Volunteer)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
-    public async Task<ActionResult<IEnumerable<DailyTaskToReturnDto>>> GetVolunteerCompletedTasks()
+    public async Task<ActionResult<IEnumerable<DailyTaskResponse>>> GetVolunteerCompletedTasks()
     {
         var volunteerEmail = User.GetEmail();
         if (string.IsNullOrEmpty(volunteerEmail))
-            return Result.Failure<IEnumerable<DailyTaskToReturnDto>>(AuthErrors.Unauthorized).ToProblem();
+            return Result.Failure<IEnumerable<DailyTaskResponse>>(AuthErrors.Unauthorized).ToProblem();
 
         var volunteer = await volunteerManager.FindByEmailAsync(volunteerEmail);
         if (volunteer == null)
-            return Result.Failure<IEnumerable<DailyTaskToReturnDto>>(VolunteerErrors.NotFound).ToProblem();
+            return Result.Failure<IEnumerable<DailyTaskResponse>>(VolunteerErrors.NotFound).ToProblem();
 
         var spec = new VolunteerDailyTaskWithDailyTaskSpecification(volunteer.Id, true);
         var completedTasks = await unitOfWork.Repository<VolunteerDailyTask>()
@@ -300,7 +300,7 @@ public class DailyTasksController(
             return NoContent();
 
         var tasks = completedTasks.Select(vdt => vdt.DailyTask).ToList();
-        var taskDtos = mapper.Map<IEnumerable<DailyTaskToReturnDto>>(tasks).ToList();
+        var taskDtos = mapper.Map<IEnumerable<DailyTaskResponse>>(tasks).ToList();
 
         foreach (var task in taskDtos)
         {

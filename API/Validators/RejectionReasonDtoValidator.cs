@@ -3,7 +3,7 @@ using FluentValidation;
 
 namespace API.Validators;
 
-public class RejectionReasonDtoValidator : AbstractValidator<RejectionReasonDto>
+public class RejectionReasonDtoValidator : AbstractValidator<RejectionReasonRequest>
 {
     public RejectionReasonDtoValidator()
     {

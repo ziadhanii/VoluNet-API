@@ -1,6 +1,6 @@
 namespace API.DTOs.Profile;
 
-public class UpdateCharityProfile
+public class UpdateCharityProfileRequest
 {
     public string? FullName { get; set; }
     public string? UserName { get; set; }

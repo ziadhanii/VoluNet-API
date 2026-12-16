@@ -1,6 +1,6 @@
 namespace API.DTOs;
 
-public class VolunteerHoursDto
+public class VolunteerHoursResponse
 {
     public required string Id { get; init; }
     public required string FullName { get; init; }

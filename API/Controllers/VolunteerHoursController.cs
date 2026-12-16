@@ -17,7 +17,7 @@ public class VolunteerHoursController(IUnitOfWork unitOfWork, IMapper mapper)
     /// <param name="topCount">The number of top volunteers to retrieve (default is 10).</param>
     /// <returns>A list of top volunteers with their details.</returns>
     [HttpGet("honor-board")]
-    public async Task<ActionResult<List<VolunteerHoursDto>>> GetHonorBoard(int topCount = 10)
+    public async Task<ActionResult<List<VolunteerHoursResponse>>> GetHonorBoard(int topCount = 10)
     {
         if (topCount <= 0)
             return Result.Failure(VolunteerHoursErrors.InvalidTopCount).ToProblem();
@@ -28,7 +28,7 @@ public class VolunteerHoursController(IUnitOfWork unitOfWork, IMapper mapper)
         if (topVolunteers == null || topVolunteers.Count == 0)
             return Result.Failure(VolunteerHoursErrors.NotFound).ToProblem();
 
-        var topVolunteersDto = mapper.Map<List<VolunteerHoursDto>>(topVolunteers);
+        var topVolunteersDto = mapper.Map<List<VolunteerHoursResponse>>(topVolunteers);
         return HandleResult(Result.Success(topVolunteersDto));
     }
 
@@ -38,7 +38,7 @@ public class VolunteerHoursController(IUnitOfWork unitOfWork, IMapper mapper)
     /// <param name="userId">The ID of the volunteer.</param>
     /// <returns>Details of the specified volunteer's hours.</returns>
     [HttpGet("{userId}")]
-    public async Task<ActionResult<VolunteerHoursDto>> GetVolunteerHoursByUserId(string userId)
+    public async Task<ActionResult<VolunteerHoursResponse>> GetVolunteerHoursByUserId(string userId)
     {
         if (string.IsNullOrEmpty(userId))
             return Result.Failure(VolunteerHoursErrors.InvalidUserId).ToProblem();
@@ -47,7 +47,7 @@ public class VolunteerHoursController(IUnitOfWork unitOfWork, IMapper mapper)
         if (volunteer == null)
             return Result.Failure(VolunteerErrors.NotFound).ToProblem();
 
-        var volunteerDto = mapper.Map<VolunteerHoursDto>(volunteer);
+        var volunteerDto = mapper.Map<VolunteerHoursResponse>(volunteer);
         return HandleResult(Result.Success(volunteerDto));
     }
 
@@ -67,7 +67,7 @@ public class VolunteerHoursController(IUnitOfWork unitOfWork, IMapper mapper)
         if (volunteer == null)
             return Result.Failure(VolunteerErrors.NotFound).ToProblem();
 
-        var volunteerDto = mapper.Map<VolunteerHoursDto>(volunteer);
+        var volunteerDto = mapper.Map<VolunteerHoursResponse>(volunteer);
         return Ok(volunteerDto);
     }
 
