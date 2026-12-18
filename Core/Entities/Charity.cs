@@ -2,7 +2,7 @@ using Core.Entities.Auth;
 
 namespace Core.Entities;
 
-public class Charity : ISoftDeletable
+public class Charity : ISoftDeletable, IAuditable
 {
     /// <summary>
     /// The charity's own key, shared with the user's key and used as the foreign
@@ -14,6 +14,11 @@ public class Charity : ISoftDeletable
 
     public bool IsDeleted { get; set; }
     public DateTime? DeletedAt { get; set; }
+
+    public DateTime CreatedAt { get; set; }
+    public string? CreatedBy { get; set; }
+    public DateTime? UpdatedAt { get; set; }
+    public string? UpdatedBy { get; set; }
 
     public string? WebsiteUrl { get; set; }
     public string? FacebookLink { get; set; }

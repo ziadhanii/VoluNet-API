@@ -7,7 +7,7 @@ namespace Core.Entities.Auth;
 /// separate entity that shares this user's key one to one, so what someone can
 /// do is decided by their role, not by which class their account happens to be.
 /// </summary>
-public class AppUser : IdentityUser, ISoftDeletable
+public class AppUser : IdentityUser, ISoftDeletable, IAuditable
 {
     public string FullName { get; set; } = string.Empty;
     public string? PictureUrl { get; set; } = string.Empty;
@@ -16,6 +16,11 @@ public class AppUser : IdentityUser, ISoftDeletable
     public bool HasAcceptedTerms { get; set; }
     public bool IsDeleted { get; set; }
     public DateTime? DeletedAt { get; set; }
+
+    public DateTime CreatedAt { get; set; }
+    public string? CreatedBy { get; set; }
+    public DateTime? UpdatedAt { get; set; }
+    public string? UpdatedBy { get; set; }
 
     public List<RefreshToken> RefreshTokens { get; set; } = new();
 

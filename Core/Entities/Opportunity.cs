@@ -17,7 +17,6 @@ public class Opportunity : BaseEntity
 
     public CategoryTypeEnum Category { get; set; }
 
-    public DateTime CreatedAt { get; set; } = DateTime.Now;
 
     public int MaxVolunteers { get; set; }
 

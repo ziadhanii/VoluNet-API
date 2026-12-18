@@ -1,3 +1,4 @@
+using API.Identity;
 using API.Filters;
 using Microsoft.AspNetCore.SignalR;
 using FluentValidation;
@@ -13,7 +14,13 @@ builder.Services.AddSignalR(options =>
 });
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ??
                        throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
-builder.Services.AddDbContext<Taw3nyContext>(options => options.UseSqlServer(connectionString));
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ICurrentUser, CurrentUser>();
+builder.Services.AddScoped<AuditingSaveChangesInterceptor>();
+
+builder.Services.AddDbContext<Taw3nyContext>((serviceProvider, options) => options
+    .UseSqlServer(connectionString)
+    .AddInterceptors(serviceProvider.GetRequiredService<AuditingSaveChangesInterceptor>()));
 
 // Identity Configuration
 builder.Services.AddIdentity<AppUser, IdentityRole>(options =>
