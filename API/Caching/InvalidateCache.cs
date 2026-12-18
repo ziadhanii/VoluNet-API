@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc.Filters;
 
-namespace API.Helpers.Cache;
+namespace API.Caching;
 
 [AttributeUsage(AttributeTargets.Method)]
 public class InvalidateCacheAttribute : Attribute, IAsyncActionFilter

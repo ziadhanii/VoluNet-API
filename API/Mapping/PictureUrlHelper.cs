@@ -1,4 +1,4 @@
-namespace API.Helpers.PictureResolver;
+namespace API.Mapping;
 
 public static class PictureUrlHelper
 {

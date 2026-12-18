@@ -1,10 +1,10 @@
 using Core.DTOs.Charity;
 using Core.DTOs.Reward;
 using Core.DTOs.Volunteer;
-using API.Helpers.PictureResolver;
+using API.Mapping;
 using Core.DTOs.Attendance;
 
-namespace API.Helpers.Mapping;
+namespace API.Mapping;
 
 public static class MappingConfig
 {

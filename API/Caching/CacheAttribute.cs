@@ -1,7 +1,7 @@
 using System.Text;
 using Microsoft.AspNetCore.Mvc.Filters;
 
-namespace API.Helpers.Cache;
+namespace API.Caching;
 
 [AttributeUsage(AttributeTargets.Method)]
 public class CacheAttribute : Attribute, IAsyncActionFilter

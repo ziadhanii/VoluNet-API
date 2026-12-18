@@ -1,6 +1,6 @@
 using API.Abstractions;
 using Core.DTOs.Attendance;
-using API.Helpers.Cache;
+using API.Caching;
 using Core.Common;
 using Core.Errors;
 

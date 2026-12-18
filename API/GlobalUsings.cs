@@ -48,7 +48,7 @@ global using System.Text.Json.Serialization;
 global using API.Extensions;
 global using Core.Settings;
 global using System.Text;
-global using API.Helpers.Mapping;
+global using API.Mapping;
 global using StackExchange.Redis;
 global using Core.Entities.Auth;
 global using API.Hubs;
