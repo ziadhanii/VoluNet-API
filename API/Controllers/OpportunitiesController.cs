@@ -73,14 +73,7 @@ public class OpportunitiesController(IOpportunityService opportunityService, IEn
     /// </summary>
     [HttpGet("category")]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
-    public IActionResult GetCategory()
-    {
-        var categories = enumService.GetCategories();
-
-        return categories.Count == 0
-            ? Result.Failure(OpportunityErrors.NoCategoryFound).ToProblem()
-            : Ok(categories);
-    }
+    public IActionResult GetCategory() => Ok(enumService.GetCategories());
 
     /// <summary>
     /// Creates a new volunteer opportunity for a charity.

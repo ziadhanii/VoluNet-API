@@ -84,9 +84,6 @@ public class OpportunityService(
         if (string.IsNullOrEmpty(volunteerId))
             return Result.Failure<PaginatedList<OpportunityResponse>>(AuthErrors.Unauthorized);
 
-        if (string.IsNullOrWhiteSpace(charityId))
-            return Result.Failure<PaginatedList<OpportunityResponse>>(CharityErrors.InvalidId);
-
         var spec = new OpportunityWithCharitySpecifications(specParams, volunteerId: volunteerId, charityId: charityId);
 
         var opportunities = await unitOfWork.Repository<Opportunity>().GetAllWithSpecAsync(spec);

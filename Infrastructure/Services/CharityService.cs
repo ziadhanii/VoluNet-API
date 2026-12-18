@@ -37,9 +37,6 @@ public class CharityService(
     public async Task<Result> JoinAsPermanentMemberAsync(string charityId, string? volunteerId,
         string? volunteerFullName)
     {
-        if (string.IsNullOrWhiteSpace(charityId))
-            return Result.Failure(CharityErrors.InvalidId);
-
         if (string.IsNullOrWhiteSpace(volunteerId))
             return Result.Failure(AuthErrors.Unauthorized);
 
@@ -77,9 +74,6 @@ public class CharityService(
 
     public async Task<Result> LeaveCharityAsync(string charityId, string? volunteerId)
     {
-        if (string.IsNullOrWhiteSpace(charityId))
-            return Result.Failure(CharityErrors.InvalidId);
-
         if (string.IsNullOrWhiteSpace(volunteerId))
             return Result.Failure(AuthErrors.Unauthorized);
 

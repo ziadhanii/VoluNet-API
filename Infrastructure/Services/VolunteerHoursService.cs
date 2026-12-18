@@ -16,7 +16,7 @@ public class VolunteerHoursService(IUnitOfWork unitOfWork, IMapper mapper) : IVo
         var spec = new TopVolunteersSpecification(topCount);
         var topVolunteers = await unitOfWork.Repository<Volunteer>().GetAllWithSpecAsync(spec);
 
-        if (topVolunteers == null || topVolunteers.Count == 0)
+        if (topVolunteers.Count == 0)
             return Result.Failure<List<VolunteerHoursResponse>>(VolunteerHoursErrors.NotFound);
 
         return Result.Success(mapper.Map<List<VolunteerHoursResponse>>(topVolunteers));
