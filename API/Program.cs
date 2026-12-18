@@ -85,6 +85,7 @@ builder.Services.AddScoped<IQRCodeService, QrCodeService>();
 builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<IRewardService, RewardService>();
+builder.Services.AddScoped<IStatisticsService, StatisticsService>();
 
 
 
