@@ -63,6 +63,24 @@ public class AuthController(IAuthService authService) : BaseApiController
     
     
     
+    [HttpPost("verify-email")]
+    [AllowAnonymous]
+    public async Task<IActionResult> VerifyEmail([FromBody] VerifyOtpRequest model)
+    {
+        var result = await authService.VerifyEmailAsync(model.Email, model.Otp);
+
+        return result.IsSuccess ? NoContent() : result.ToProblem();
+    }
+
+    [HttpPost("resend-verification-code")]
+    [AllowAnonymous]
+    public async Task<IActionResult> ResendVerificationCode([FromBody] ForgotPasswordRequest request)
+    {
+        var result = await authService.ResendVerificationCodeAsync(request.Email);
+
+        return result.IsSuccess ? NoContent() : result.ToProblem();
+    }
+
     [HttpPost("verify-otp")]
     public async Task<IActionResult> VerifyOtp([FromBody] VerifyOtpRequest model)
         => AsResultEnvelope(await authService.VerifyOtpAsync(model.Email, model.Otp));

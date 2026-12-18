@@ -47,6 +47,8 @@ public class AuthService(
             $"أهلاً {user.FullName}، تم إنشاء حسابك بنجاح. ابدأ بالتقديم على الفرص القريبة منك.",
             ReceiverName: user.FullName) { Category = NotificationCategory.Account });
 
+        await SendVerificationCodeAsync(user);
+
         return Result.Success(await GenerateAuthModel(user));
     }
 
@@ -84,6 +86,8 @@ public class AuthService(
             "أهلاً بك في تطوعي",
             $"أهلاً {user.FullName}، تم إنشاء حساب الجمعية. انشر أول فرصة تطوع لتبدأ.",
             ReceiverName: user.FullName) { Category = NotificationCategory.Account });
+
+        await SendVerificationCodeAsync(user);
 
         return Result.Success(await GenerateAuthModel(user));
     }
@@ -218,6 +222,49 @@ public class AuthService(
 
     public async Task<Result> VerifyOtpAsync(string email, string otp)
         => await otpService.VerifyOtpAsync(email, otp);
+
+    public async Task<Result> VerifyEmailAsync(string email, string otp)
+    {
+        var verified = await otpService.VerifyOtpAsync(email, otp);
+        if (verified.IsFailure)
+            return Result.Failure(verified.Error);
+
+        var user = await accountManager.FindByEmailAsync(email);
+        if (user is null)
+            return Result.Failure(AuthErrors.UserNotFound);
+
+        if (user.EmailConfirmed)
+            return Result.Success();
+
+        user.EmailConfirmed = true;
+        var result = await accountManager.UpdateAsync(user);
+
+        return result.Succeeded ? Result.Success() : Result.Failure(AuthErrors.InvalidOtp);
+    }
+
+    public async Task<Result> ResendVerificationCodeAsync(string email)
+    {
+        var user = await accountManager.FindByEmailAsync(email);
+        if (user is null)
+            return Result.Failure(AuthErrors.UserNotFound);
+
+        if (user.EmailConfirmed)
+            return Result.Success();
+
+        return await SendVerificationCodeAsync(user);
+    }
+
+    private async Task<Result> SendVerificationCodeAsync(AppUser user)
+    {
+        if (user.Email is null || user.EmailConfirmed)
+            return Result.Success();
+
+        var otp = await otpService.GenerateOtpAsync(user.Email);
+        if (otp.IsFailure)
+            return Result.Failure(otp.Error);
+
+        return await emailService.SendOtpEmailAsync(user.Email, otp.Value);
+    }
 
     public async Task<bool> DeleteAccount(string email)
     {

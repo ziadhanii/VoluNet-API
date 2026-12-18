@@ -29,4 +29,8 @@ public interface IAuthService
     Task<Result> RequestPasswordResetAsync(string email);
     Task<Result> ResetPasswordAsync(ResetPasswordRequest model);
     Task<Result> VerifyOtpAsync(string email, string otp);
+
+    Task<Result> VerifyEmailAsync(string email, string otp);
+
+    Task<Result> ResendVerificationCodeAsync(string email);
 }
