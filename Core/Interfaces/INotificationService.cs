@@ -12,6 +12,4 @@ public interface INotificationService
     Task<bool> DeleteNotificationAsync(int notificationId, string userId);
     Task<bool> DeleteReadNotificationsAsync(string userId);
     Task<bool> DeleteAllNotificationsAsync(string userId);
-    Task UpdateNotificationsAsync(string userId, List<Notification> notifications);
-    Task UpdateNotificationsHistoryAsync(string userId, List<Notification> notifications);
 }

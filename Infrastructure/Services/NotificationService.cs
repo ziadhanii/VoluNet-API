@@ -445,20 +445,4 @@ public class NotificationService(
         await realTimeNotifier.SendToUserAsync(userId, "AllNotificationsDeleted");
         return true;
     }
-
-    public async Task UpdateNotificationsAsync(string userId, List<Notification> notifications)
-    {
-        if (string.IsNullOrEmpty(userId) || notifications == null)
-            return;
-
-        await realTimeNotifier.SendToUserAsync(userId, "UpdateNotifications", notifications);
-    }
-
-    public async Task UpdateNotificationsHistoryAsync(string userId, List<Notification> notifications)
-    {
-        if (string.IsNullOrEmpty(userId))
-            return;
-
-        await realTimeNotifier.SendToUserAsync(userId, "UpdateNotificationsHistory", notifications);
-    }
 }

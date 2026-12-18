@@ -11,6 +11,7 @@ namespace Infrastructure.Services;
 public class VolunteerService(
     Taw3nyContext context,
     IEmailService emailService,
+    INotificationService notificationService,
     TypeAdapterConfig mapperConfig)
     : IVolunteerService
 {
@@ -63,15 +64,16 @@ public class VolunteerService(
         switch (request.Type)
         {
             case NotifyType.Notification:
-                context.Notifications.Add(new Notification
+                await notificationService.AddNotificationAsync(new Notification
                 {
+                    SenderId = charityId,
                     ReceiverId = volunteer.Id,
-                    SenderName = request.Title,
+                    ReceiverName = volunteer.FullName,
+                    Title = request.Title,
                     Message = request.Message,
                     CreatedAt = DateTime.UtcNow
                 });
 
-                await context.SaveChangesAsync();
                 return Result.Success();
 
             case NotifyType.Email:
