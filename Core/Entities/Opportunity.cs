@@ -25,4 +25,5 @@ public class Opportunity : BaseEntity
 
     public int TotalHours { get; set; }
     public ICollection<VolunteerInOpportunity> VolunteerOpportunities { get; set; } = new List<VolunteerInOpportunity>();
+    public ICollection<SavedOpportunity> Saves { get; set; } = new List<SavedOpportunity>();
 }

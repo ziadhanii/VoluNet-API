@@ -4,8 +4,9 @@ namespace Core.Specifications;
 public class OpportunityWithCharitySpecifications : BaseSpecifications<Opportunity>
 {
     public OpportunityWithCharitySpecifications(OpportunitySpecParams specParams, string? volunteerId = null,
-        string? charityId = null, string? charityName = null, bool applyPagination = true)
-        : base(BuildCriteria(specParams, volunteerId, charityId, charityName))
+        string? charityId = null, string? charityName = null, bool applyPagination = true,
+        string? savedByVolunteerId = null)
+        : base(BuildCriteria(specParams, volunteerId, charityId, charityName, savedByVolunteerId))
     {
         Includes.Add(p => p.Charity);
         Includes.Add(p => p.VolunteerOpportunities);
@@ -24,7 +25,7 @@ public class OpportunityWithCharitySpecifications : BaseSpecifications<Opportuni
         Includes.Add(p => p.VolunteerOpportunities);
     }
     private static Expression<Func<Opportunity, bool>> BuildCriteria(OpportunitySpecParams specParams,
-        string? volunteerId, string? charityId, string? charityName)
+        string? volunteerId, string? charityId, string? charityName, string? savedByVolunteerId)
     {
         return p =>
             (string.IsNullOrEmpty(specParams.Search) ||
@@ -42,7 +43,8 @@ public class OpportunityWithCharitySpecifications : BaseSpecifications<Opportuni
             && (string.IsNullOrEmpty(specParams.CharityId) || p.CharityId == specParams.CharityId)
             && (string.IsNullOrEmpty(charityName) || EF.Functions.Like(p.Charity.User.FullName.ToLower(), "%" + charityName.ToLower() + "%"))
             && (string.IsNullOrEmpty(volunteerId) || p.VolunteerOpportunities.All(vo => vo.VolunteerId != volunteerId))
-            && (p.VolunteerOpportunities.Count < p.MaxVolunteers);
+            && (p.VolunteerOpportunities.Count < p.MaxVolunteers)
+            && (savedByVolunteerId == null || p.Saves.Any(s => s.VolunteerId == savedByVolunteerId));
     }
     
     

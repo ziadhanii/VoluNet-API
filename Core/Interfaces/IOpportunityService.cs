@@ -24,4 +24,10 @@ public interface IOpportunityService
         string? userId);
 
     Task<Result> DeleteOpportunityAsync(int id, string? userId);
+
+    Task<Result> ReportAsync(int opportunityId, string? volunteerId, ReportOpportunityRequest request);
+
+    Task<Result> SaveAsync(int opportunityId, string? volunteerId);
+
+    Task<Result> UnsaveAsync(int opportunityId, string? volunteerId);
 }

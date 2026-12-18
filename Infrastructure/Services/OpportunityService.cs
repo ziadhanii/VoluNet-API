@@ -211,9 +211,87 @@ public class OpportunityService(
                 applyPagination: applyPagination));
 
         if (roles.Contains(Roles.Volunteer))
+        {
+            var savedBy = specParams.SavedByMe ? user.Id : null;
+
             return Result.Success(new OpportunityWithCharitySpecifications(specParams, volunteerId: user.Id,
-                applyPagination: applyPagination));
+                applyPagination: applyPagination, savedByVolunteerId: savedBy));
+        }
 
         return Result.Failure<OpportunityWithCharitySpecifications>(OpportunityErrors.UnsupportedAccountType);
+    }
+
+    public async Task<Result> ReportAsync(int opportunityId, string? volunteerId, ReportOpportunityRequest request)
+    {
+        if (string.IsNullOrEmpty(volunteerId))
+            return Result.Failure(AuthErrors.Unauthorized);
+
+        if (string.IsNullOrWhiteSpace(request.Reason))
+            return Result.Failure(OpportunityReportErrors.EmptyReason);
+
+        var opportunity = await unitOfWork.Repository<Opportunity>().GetByIdAsync(opportunityId);
+        if (opportunity is null)
+            return Result.Failure(OpportunityErrors.NotFound);
+
+        var existing = await unitOfWork.Repository<OpportunityReport>()
+            .GetEntityByIdWithSpecAsync(new ReportByVolunteerAndOpportunitySpecification(volunteerId, opportunityId));
+
+        if (existing is not null)
+            return Result.Failure(OpportunityReportErrors.AlreadyReported);
+
+        await unitOfWork.Repository<OpportunityReport>().AddAsync(new OpportunityReport
+        {
+            OpportunityId = opportunityId,
+            VolunteerId = volunteerId,
+            Reason = request.Reason.Trim(),
+            Details = request.Details?.Trim()
+        });
+
+        await unitOfWork.CompleteAsync();
+
+        return Result.Success();
+    }
+
+    public async Task<Result> SaveAsync(int opportunityId, string? volunteerId)
+    {
+        if (string.IsNullOrEmpty(volunteerId))
+            return Result.Failure(AuthErrors.Unauthorized);
+
+        var opportunity = await unitOfWork.Repository<Opportunity>().GetByIdAsync(opportunityId);
+        if (opportunity is null)
+            return Result.Failure(OpportunityErrors.NotFound);
+
+        var existing = await unitOfWork.Repository<SavedOpportunity>()
+            .GetEntityByIdWithSpecAsync(new SavedOpportunitySpecification(volunteerId, opportunityId));
+
+        if (existing is not null)
+            return Result.Success();
+
+        await unitOfWork.Repository<SavedOpportunity>().AddAsync(new SavedOpportunity
+        {
+            OpportunityId = opportunityId,
+            VolunteerId = volunteerId
+        });
+
+        await unitOfWork.CompleteAsync();
+
+        return Result.Success();
+    }
+
+    public async Task<Result> UnsaveAsync(int opportunityId, string? volunteerId)
+    {
+        if (string.IsNullOrEmpty(volunteerId))
+            return Result.Failure(AuthErrors.Unauthorized);
+
+        var existing = await unitOfWork.Repository<SavedOpportunity>()
+            .GetEntityByIdWithSpecAsync(new SavedOpportunitySpecification(volunteerId, opportunityId));
+
+        if (existing is null)
+            return Result.Success();
+
+        unitOfWork.Repository<SavedOpportunity>().Delete(existing);
+        await unitOfWork.CompleteAsync();
+
+        return Result.Success();
     }
 }

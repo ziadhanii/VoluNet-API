@@ -79,4 +79,34 @@ public class OpportunitiesController(IOpportunityService opportunityService, IEn
 
         return result.IsSuccess ? NoContent() : result.ToProblem();
     }
+
+    [HttpPost("{id:int}/reports")]
+    [Authorize(Roles = Roles.Volunteer)]
+    [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
+    public async Task<IActionResult> Report(int id, ReportOpportunityRequest request)
+    {
+        var result = await opportunityService.ReportAsync(id, User.GetId(), request);
+
+        return result.IsSuccess ? NoContent() : result.ToProblem();
+    }
+
+    [HttpPost("{id:int}/saves")]
+    [Authorize(Roles = Roles.Volunteer)]
+    [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
+    public async Task<IActionResult> Save(int id)
+    {
+        var result = await opportunityService.SaveAsync(id, User.GetId());
+
+        return result.IsSuccess ? NoContent() : result.ToProblem();
+    }
+
+    [HttpDelete("{id:int}/saves")]
+    [Authorize(Roles = Roles.Volunteer)]
+    [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
+    public async Task<IActionResult> Unsave(int id)
+    {
+        var result = await opportunityService.UnsaveAsync(id, User.GetId());
+
+        return result.IsSuccess ? NoContent() : result.ToProblem();
+    }
 }

@@ -42,4 +42,6 @@ public class OpportunitySpecParams : PagedRequest
     private string? location;
 
     public string? CharityId { get; set; }
+
+    public bool SavedByMe { get; set; }
 }
