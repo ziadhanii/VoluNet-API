@@ -1,3 +1,4 @@
+using Serilog;
 using Infrastructure.Data.Seed;
 using API.Middleware;
 using API.Identity;
@@ -10,6 +11,11 @@ using Scalar.AspNetCore;
 QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Host.UseSerilog((context, services, configuration) => configuration
+    .ReadFrom.Configuration(context.Configuration)
+    .ReadFrom.Services(services)
+    .Enrich.FromLogContext());
 
 builder.Services.AddSignalR(options =>
 {
@@ -268,6 +274,12 @@ catch (Exception e)
     logger.LogError(e, "An error occurred while migrating the database.");
     throw;
 }
+
+app.UseSerilogRequestLogging(options =>
+{
+    options.MessageTemplate =
+        "{RequestMethod} {RequestPath} responded {StatusCode} in {Elapsed:0.0} ms";
+});
 
 app.UseExceptionHandler();
 
