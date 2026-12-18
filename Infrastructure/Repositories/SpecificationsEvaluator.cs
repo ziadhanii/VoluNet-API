@@ -1,4 +1,4 @@
-namespace Infrastructure;
+namespace Infrastructure.Repositories;
 
 internal static class SpecificationsEvaluator<T> where T : class
 {
