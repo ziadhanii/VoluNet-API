@@ -1,3 +1,4 @@
+using Core.Enums;
 using Core.Notifications;
 using Core.Common;
 using Core.DTOs.Charity;
@@ -10,7 +11,8 @@ namespace Infrastructure.Services;
 public class CharityService(
     IUnitOfWork unitOfWork,
     IMapper mapper,
-    INotificationDispatcher notificationDispatcher)
+    INotificationDispatcher notificationDispatcher,
+    IImageService imageService)
     : ICharityService
 {
     public async Task<PaginatedList<CharityResponse>> GetCharitiesAsync(PagedRequest specParams)
@@ -135,4 +137,55 @@ public class CharityService(
 
         return result;
     }
+
+    public async Task<Result<CharityVerificationResponse>> SubmitVerificationAsync(ImageUpload? document,
+        string? charityId)
+    {
+        if (string.IsNullOrEmpty(charityId))
+            return Result.Failure<CharityVerificationResponse>(AuthErrors.Unauthorized);
+
+        var charity = await unitOfWork.Repository<Charity>().GetByIdAsync(charityId);
+        if (charity is null)
+            return Result.Failure<CharityVerificationResponse>(CharityErrors.NotFound);
+
+        if (charity.VerificationStatus == CharityVerificationStatus.Pending)
+            return Result.Failure<CharityVerificationResponse>(CharityErrors.VerificationPending);
+
+        if (document is null || document.Length == 0)
+            return Result.Failure<CharityVerificationResponse>(CharityErrors.VerificationDocumentRequired);
+
+        var saved = await imageService.SaveAsync(document);
+        if (saved.IsFailure)
+            return Result.Failure<CharityVerificationResponse>(saved.Error);
+
+        charity.VerificationStatus = CharityVerificationStatus.Pending;
+        charity.VerificationDocumentUrl = saved.Value;
+        charity.VerificationSubmittedAt = DateTime.UtcNow;
+        charity.VerificationDecidedAt = null;
+        charity.VerificationReason = null;
+
+        unitOfWork.Repository<Charity>().Update(charity);
+        await unitOfWork.CompleteAsync();
+
+        return Result.Success(ToVerificationResponse(charity));
+    }
+
+    public async Task<Result<CharityVerificationResponse>> GetVerificationAsync(string? charityId)
+    {
+        if (string.IsNullOrEmpty(charityId))
+            return Result.Failure<CharityVerificationResponse>(AuthErrors.Unauthorized);
+
+        var charity = await unitOfWork.Repository<Charity>().GetByIdAsync(charityId);
+        if (charity is null)
+            return Result.Failure<CharityVerificationResponse>(CharityErrors.NotFound);
+
+        return Result.Success(ToVerificationResponse(charity));
+    }
+
+    private static CharityVerificationResponse ToVerificationResponse(Charity charity)
+        => new(charity.VerificationStatus.ToString(),
+            charity.VerificationDocumentUrl,
+            charity.VerificationSubmittedAt,
+            charity.VerificationDecidedAt,
+            charity.VerificationReason);
 }

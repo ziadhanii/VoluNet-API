@@ -13,4 +13,10 @@ public interface IAdminService
     Task<Result> SuspendCharityAsync(string charityId, string reason);
     Task<Result> SuspendVolunteerAsync(string volunteerId, string reason);
     Task<Result> RemoveOpportunityAsync(int opportunityId, string reason);
+
+    /// <summary>Accept a charity's proof, which is what lets it publish.</summary>
+    Task<Result> ApproveCharityAsync(string charityId);
+
+    /// <summary>Refuse it, with the reason the charity is told.</summary>
+    Task<Result> RejectCharityAsync(string charityId, string reason);
 }

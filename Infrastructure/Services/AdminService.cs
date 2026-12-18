@@ -1,3 +1,5 @@
+using Core.Enums;
+using Core.Common;
 using Core.DTOs.Admin;
 using Core.Errors;
 using Core.Notifications;
@@ -80,6 +82,40 @@ public class AdminService(
             userId,
             "إيقاف الحساب",
             $"تم إيقاف حسابك. السبب: {reason}"));
+
+        return Result.Success();
+    }
+
+    public async Task<Result> ApproveCharityAsync(string charityId)
+        => await DecideVerificationAsync(charityId, CharityVerificationStatus.Approved, null);
+
+    public async Task<Result> RejectCharityAsync(string charityId, string reason)
+        => await DecideVerificationAsync(charityId, CharityVerificationStatus.Rejected, reason);
+
+    private async Task<Result> DecideVerificationAsync(string charityId, CharityVerificationStatus decision,
+        string? reason)
+    {
+        var charity = await unitOfWork.Repository<Charity>().GetByIdAsync(charityId);
+        if (charity is null)
+            return Result.Failure(CharityErrors.NotFound);
+
+        if (charity.VerificationStatus != CharityVerificationStatus.Pending)
+            return Result.Failure(new Error("Admin.NothingToDecide",
+                "This charity has no verification request waiting.", 400));
+
+        charity.VerificationStatus = decision;
+        charity.VerificationDecidedAt = DateTime.UtcNow;
+        charity.VerificationReason = reason;
+
+        unitOfWork.Repository<Charity>().Update(charity);
+        await unitOfWork.CompleteAsync();
+
+        await notificationDispatcher.DispatchAsync(new NotificationEvent(
+            charityId,
+            decision == CharityVerificationStatus.Approved ? "تم توثيق الجمعية" : "رفض توثيق الجمعية",
+            decision == CharityVerificationStatus.Approved
+                ? "تم توثيق جمعيتك، ويمكنك الآن نشر الفرص."
+                : $"تم رفض طلب التوثيق. السبب: {reason}"));
 
         return Result.Success();
     }

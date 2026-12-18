@@ -1,3 +1,4 @@
+using Core.Common;
 using API.Abstractions;
 using Core.DTOs.Charity;
 
@@ -9,6 +10,29 @@ namespace API.Controllers;
 [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
 public class CharitiesController(ICharityService charityService) : BaseApiController
 {
+    /// <summary>
+    /// Submits the document that proves the charity is registered. Until an
+    /// administrator approves it, the charity cannot publish opportunities.
+    /// </summary>
+    [HttpPost("verification")]
+    [Authorize(Roles = Roles.Charity)]
+    [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
+    public async Task<ActionResult<CharityVerificationResponse>> SubmitVerification(
+        [FromForm] SubmitCharityVerificationRequest request)
+        => HandleResult(await charityService.SubmitVerificationAsync(
+            new ImageUpload(request.Document.OpenReadStream(), request.Document.FileName,
+                request.Document.ContentType, request.Document.Length),
+            User.GetId()));
+
+    /// <summary>
+    /// Where this charity stands with verification.
+    /// </summary>
+    [HttpGet("verification")]
+    [Authorize(Roles = Roles.Charity)]
+    [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
+    public async Task<ActionResult<CharityVerificationResponse>> GetVerification()
+        => HandleResult(await charityService.GetVerificationAsync(User.GetId()));
+
     /// <summary>
     /// Retrieves a list of charities with pagination support.
     /// </summary>

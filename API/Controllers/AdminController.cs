@@ -1,3 +1,4 @@
+using Core.DTOs.Charity;
 using API.Abstractions;
 using Core.DTOs.Admin;
 using Core.Interfaces;
@@ -36,6 +37,25 @@ public class AdminController(IAdminService adminService) : BaseApiController
     public async Task<IActionResult> SuspendVolunteer(string volunteerId, [FromBody] SuspendAccountRequest request)
     {
         var result = await adminService.SuspendVolunteerAsync(volunteerId, request.Reason);
+        return result.IsSuccess ? NoContent() : result.ToProblem();
+    }
+
+    [HttpPost("charities/{charityId}/verification/approve")]
+    [Authorize(Roles = Roles.Admin)]
+    [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Admin)]
+    public async Task<IActionResult> ApproveCharity(string charityId)
+    {
+        var result = await adminService.ApproveCharityAsync(charityId);
+        return result.IsSuccess ? NoContent() : result.ToProblem();
+    }
+
+    [HttpPost("charities/{charityId}/verification/reject")]
+    [Authorize(Roles = Roles.Admin)]
+    [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Admin)]
+    public async Task<IActionResult> RejectCharity(string charityId,
+        [FromBody] RejectCharityVerificationRequest request)
+    {
+        var result = await adminService.RejectCharityAsync(charityId, request.Reason);
         return result.IsSuccess ? NoContent() : result.ToProblem();
     }
 

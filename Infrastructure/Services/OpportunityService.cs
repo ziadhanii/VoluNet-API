@@ -1,3 +1,4 @@
+using Core.Enums;
 using Core.Common;
 using Core.DTOs.Opportunity;
 using Core.Errors;
@@ -118,6 +119,9 @@ public class OpportunityService(
 
         if (request.TotalHours <= 0)
             return Result.Failure<OpportunityResponse>(OpportunityErrors.InvalidTotalHours);
+
+        if (charity.VerificationStatus != CharityVerificationStatus.Approved)
+            return Result.Failure<OpportunityResponse>(CharityErrors.NotVerified);
 
         var opportunity = mapper.Map<Opportunity>(request);
         opportunity.CharityId = charity.Id;

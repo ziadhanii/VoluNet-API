@@ -24,6 +24,17 @@ public class Charity : ISoftDeletable, IAuditable
     public string? FacebookLink { get; set; }
     public string? InstagramLink { get; set; }
     public string? RegistrationNumber { get; set; }
+
+    /// <summary>
+    /// The charity's proof that it exists, and the platform's decision on it. A
+    /// charity cannot publish an opportunity until this is Approved.
+    /// </summary>
+    public CharityVerificationStatus VerificationStatus { get; set; } = CharityVerificationStatus.Unsubmitted;
+
+    public string? VerificationDocumentUrl { get; set; }
+    public DateTime? VerificationSubmittedAt { get; set; }
+    public DateTime? VerificationDecidedAt { get; set; }
+    public string? VerificationReason { get; set; }
     public ICollection<VolunteerInCharity> VolunteerCharities { get; set; } = new List<VolunteerInCharity>();
     public ICollection<Opportunity> VolunteerOpportunities { get; set; } = new List<Opportunity>();
 

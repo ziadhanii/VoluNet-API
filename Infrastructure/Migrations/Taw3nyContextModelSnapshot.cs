@@ -230,6 +230,21 @@ namespace Infrastructure.Migrations
                     b.Property<string>("UpdatedBy")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTime?>("VerificationDecidedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("VerificationDocumentUrl")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("VerificationReason")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("VerificationStatus")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("VerificationSubmittedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("WebsiteUrl")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
