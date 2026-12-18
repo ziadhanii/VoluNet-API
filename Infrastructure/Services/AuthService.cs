@@ -1,4 +1,5 @@
 using Core.Errors;
+using MapsterMapper;
 using Facebook;
 
 
@@ -12,7 +13,8 @@ public class AuthService(
     IEmailService emailService,
     IOTPService otpService,
     IConfiguration config,
-    Taw3nyContext dbContext)
+    Taw3nyContext dbContext,
+    IMapper mapper)
     : IAuthService
 {
     private readonly JwtSettings _jwtSettings = jwt.Value;
@@ -25,26 +27,7 @@ public class AuthService(
         if (!model.HasAcceptedTerms)
             return Result.Failure<AuthResponse>(AuthErrors.TermsNotAccepted);
 
-        var volunteer = new Volunteer()
-        {
-            FullName = model.DisplayName,
-            UserName = model.Email.Split('@')[0],
-            Email = model.Email,
-            PhoneNumber = model.PhoneNumber,
-            HasAcceptedTerms = model.HasAcceptedTerms,
-
-            DateOfBirth = model.DateOfBirth,
-            Gender = model.Gender,
-            Governorate = model.Governorate,
-            City = model.City,
-            Bio = model.Bio,
-            FacebookProfile = model.FacebookProfile,
-            WhatsAppNumber = model.WhatsAppNumber,
-            Education = model.Education,
-            AvailableVolunteeringHours = model.AvailableVolunteeringHours,
-            Interests = model.Interests ?? new List<InterestType>(),
-            Skills = model.Skills ?? new List<SkillType>()
-        };
+        var volunteer = mapper.Map<Volunteer>(model);
 
         var result = await volunteerManager.CreateAsync(volunteer, model.Password);
         if (!result.Succeeded)
@@ -64,19 +47,7 @@ public class AuthService(
         if (!model.HasAcceptedTerms)
             return Result.Failure<AuthResponse>(AuthErrors.TermsNotAccepted);
 
-        var charity = new Charity()
-        {
-            FullName = model.CharityName,
-            UserName = model.Email.Split('@')[0],
-            Email = model.Email,
-            PhoneNumber = model.PhoneNumber,
-            FacebookLink = model.FacebookLink,
-            InstagramLink = model.InstagramLink,
-            WebsiteUrl = model.WebsiteUrl,
-            Address = model.Address,
-            RegistrationNumber = model.RegistrationNumber,
-            HasAcceptedTerms = model.HasAcceptedTerms
-        };
+        var charity = mapper.Map<Charity>(model);
         var result = await charityManager.CreateAsync(charity, model.Password);
 
         if (!result.Succeeded)

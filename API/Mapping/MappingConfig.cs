@@ -2,6 +2,8 @@ using Core.DTOs.Charity;
 using Core.DTOs.Reward;
 using Core.DTOs.Volunteer;
 using Core.DTOs.Attendance;
+using Core.DTOs.Auth;
+using Core.DTOs.Notification;
 
 namespace API.Mapping;
 
@@ -99,5 +101,26 @@ public static class MappingConfig
         config.NewConfig<Volunteer, VolunteerResponse>()
             .Map(d => d.PictureUrl, s => images.Resolve(s.PictureUrl))
             .Map(d => d.VolunteerHours, s => s.TotalVolunteerHours);
+
+        config.NewConfig<RegisterVolunteerRequest, Volunteer>()
+            .Map(d => d.FullName, s => s.DisplayName)
+            .Map(d => d.UserName, s => s.Email.Split('@')[0])
+            .Map(d => d.Interests, s => s.Interests ?? new List<InterestType>())
+            .Map(d => d.Skills, s => s.Skills ?? new List<SkillType>());
+
+        config.NewConfig<RegisterCharityRequest, Charity>()
+            .Map(d => d.FullName, s => s.CharityName)
+            .Map(d => d.UserName, s => s.Email.Split('@')[0]);
+
+        config.NewConfig<Attendance, AttendanceDto>()
+            .Map(d => d.VolunteerName, s => s.Volunteer.FullName)
+            .Map(d => d.CharityName, s => s.Charity.FullName)
+            .Map(d => d.Notes, s => s.Notes ?? string.Empty)
+            .Map(d => d.Duration, s => s.CheckOutTime.HasValue ? s.CheckOutTime.Value - s.CheckInTime : (TimeSpan?)null)
+            .Map(d => d.IsActive, s => s.CheckOutTime == null)
+            .Map(d => d.Status, s => s.CheckOutTime == null ? "Active" : "Completed");
+
+        config.NewConfig<Notification, NotificationResponse>()
+            .Map(d => d.SenderPictureUrl, s => images.Resolve(s.SenderPictureUrl));
     }
 }

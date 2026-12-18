@@ -2,10 +2,11 @@ using Core.Common;
 using Core.Errors;
 using Core.DTOs.Attendance;
 using Infrastructure.Data;
+using MapsterMapper;
 
 namespace Infrastructure.Services;
 
-public class AttendanceService(Taw3nyContext context) : IAttendanceService
+public class AttendanceService(Taw3nyContext context, IMapper mapper) : IAttendanceService
 {
     public async Task<Result<AttendanceDto>> CheckInAsync(string volunteerId, string charityId, string? notes = null)
     {
@@ -35,7 +36,7 @@ public class AttendanceService(Taw3nyContext context) : IAttendanceService
         attendance.Volunteer = volunteer;
         attendance.Charity = charity;
 
-        return Result.Success(MapToDto(attendance));
+        return Result.Success(mapper.Map<AttendanceDto>(attendance));
     }
 
     public async Task<Result<AttendanceDto>> CheckOutAsync(string volunteerId, string charityId, string? notes = null)
@@ -58,7 +59,7 @@ public class AttendanceService(Taw3nyContext context) : IAttendanceService
         currentAttendance.Notes = notes;
         await context.SaveChangesAsync();
 
-        return Result.Success(MapToDto(currentAttendance));
+        return Result.Success(mapper.Map<AttendanceDto>(currentAttendance));
     }
 
     public async Task<Result<(IEnumerable<AttendanceDto> Attendances, int TotalCount)>> GetVolunteerAttendanceAsync(
@@ -101,10 +102,10 @@ public class AttendanceService(Taw3nyContext context) : IAttendanceService
                 a.CharityId == charityId &&
                 a.CheckOutTime == null);
 
-        return attendance is not null ? MapToDto(attendance) : null;
+        return attendance is not null ? mapper.Map<AttendanceDto>(attendance) : null;
     }
 
-    private static async Task<(IEnumerable<AttendanceDto> Attendances, int TotalCount)> GetPagedAttendanceAsync(
+    private async Task<(IEnumerable<AttendanceDto> Attendances, int TotalCount)> GetPagedAttendanceAsync(
         IQueryable<Attendance> query,
         DateTime? startDate,
         DateTime? endDate,
@@ -124,24 +125,7 @@ public class AttendanceService(Taw3nyContext context) : IAttendanceService
             .Take(pageSize)
             .ToListAsync();
 
-        return (attendances.Select(MapToDto), totalCount);
+        return (attendances.Select(attendance => mapper.Map<AttendanceDto>(attendance)), totalCount);
     }
 
-    private static AttendanceDto MapToDto(Attendance attendance)
-    {
-        return new AttendanceDto
-        {
-            Id = attendance.Id,
-            CheckInTime = attendance.CheckInTime,
-            CheckOutTime = attendance.CheckOutTime,
-            VolunteerId = attendance.VolunteerId,
-            VolunteerName = attendance.Volunteer.FullName,
-            CharityId = attendance.CharityId,
-            CharityName = attendance.Charity.FullName,
-            Notes = attendance.Notes ?? string.Empty,
-            Duration = attendance.CheckOutTime.HasValue ? attendance.CheckOutTime.Value - attendance.CheckInTime : null,
-            IsActive = attendance.CheckOutTime == null,
-            Status = attendance.CheckOutTime == null ? "Active" : "Completed"
-        };
-    }
 }

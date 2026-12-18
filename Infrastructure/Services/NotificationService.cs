@@ -1,5 +1,6 @@
 using Core.DTOs.Notification;
 using Core.Interfaces;
+using MapsterMapper;
 
 namespace Infrastructure.Services;
 
@@ -8,7 +9,8 @@ public class NotificationService(
     IRealTimeNotifier realTimeNotifier,
     UserManager<Account> userManager,
     IEmailService emailService,
-    IImageUrlResolver imageUrlResolver)
+    IImageUrlResolver imageUrlResolver,
+    IMapper mapper)
     : INotificationService
 {
     private async Task EnrichNotificationAsync(Notification notification)
@@ -324,7 +326,7 @@ public class NotificationService(
             try
             {
                 await realTimeNotifier.SendToUserAsync(notification.ReceiverId, "ReceiveNotification",
-                    ToResponse(notification));
+                    mapper.Map<NotificationResponse>(notification));
             }
             catch
             {
@@ -346,7 +348,7 @@ public class NotificationService(
         var spec = new NotificationSpecification(n => n.ReceiverId == userId && !n.IsRead);
         var unreadNotifications = await unitOfWork.Repository<Notification>().GetAllWithSpecAsync(spec);
 
-        var notifications = unreadNotifications.Select(ToResponse).ToList();
+        var notifications = unreadNotifications.Select(notification => mapper.Map<NotificationResponse>(notification)).ToList();
 
         await realTimeNotifier.SendToUserAsync(userId, "UpdateNotifications", notifications);
         return notifications;
@@ -360,7 +362,7 @@ public class NotificationService(
         var spec = new NotificationSpecification(n => n.ReceiverId == userId && n.IsRead);
         var readNotifications = await unitOfWork.Repository<Notification>().GetAllWithSpecAsync(spec);
 
-        var notifications = readNotifications.Select(ToResponse).ToList();
+        var notifications = readNotifications.Select(notification => mapper.Map<NotificationResponse>(notification)).ToList();
 
         await realTimeNotifier.SendToUserAsync(userId, "UpdateNotificationsHistory", notifications);
         return notifications;
@@ -454,20 +456,4 @@ public class NotificationService(
         await realTimeNotifier.SendToUserAsync(userId, "AllNotificationsDeleted");
         return true;
     }
-
-    private NotificationResponse ToResponse(Notification notification) => new()
-    {
-        Id = notification.Id,
-        IsDeleted = notification.IsDeleted,
-        DeletedAt = notification.DeletedAt,
-        SenderId = notification.SenderId,
-        SenderName = notification.SenderName,
-        SenderPictureUrl = imageUrlResolver.Resolve(notification.SenderPictureUrl),
-        ReceiverId = notification.ReceiverId,
-        ReceiverName = notification.ReceiverName,
-        Title = notification.Title,
-        Message = notification.Message,
-        IsRead = notification.IsRead,
-        CreatedAt = notification.CreatedAt
-    };
 }
