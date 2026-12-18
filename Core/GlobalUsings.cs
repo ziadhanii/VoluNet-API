@@ -14,7 +14,6 @@ global using Core.DTOs.Volunteer;
 global using Core.DTOs.Pagination;
 
 global using Core.DTOs.Opportunity;
-global using Core.Specifications;
 global using System.Linq.Expressions;
 global using Core.DTOs.Admin;
 global using Core.DTOs.Attendance;

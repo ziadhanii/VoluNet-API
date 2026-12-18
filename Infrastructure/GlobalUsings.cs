@@ -1,3 +1,4 @@
+global using Infrastructure.Specifications;
 global using System.Collections.Concurrent;
 global using System.IdentityModel.Tokens.Jwt;
 global using System.Security.Claims;
@@ -8,7 +9,6 @@ global using Core;
 global using Core.Entities;
 global using Core.Entities.Auth;
 global using Core.Interfaces;
-global using Core.Specifications;
 global using Core.DTOs.Auth;
 global using Core.Settings;
 global using Infrastructure.Data;

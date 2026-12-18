@@ -16,7 +16,6 @@ global using Core.Entities;
 global using Core.Interfaces;
 global using Core.DTOs.Auth;
 global using Core.DTOs.Opportunity;
-global using Core.Specifications;
 global using Core.Settings;
 global using Core.DTOs.Attendance;
 global using API.Middleware;
