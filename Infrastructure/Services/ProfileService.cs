@@ -11,6 +11,7 @@ public class ProfileService(
     IAuthService authService,
     UserManager<AppUser> accountManager,
     Taw3nyContext dbContext,
+    IUnitOfWork unitOfWork,
     IPictureService pictureService,
     IMapper mapper)
     : IProfileService
@@ -70,7 +71,7 @@ public class ProfileService(
             user.PictureUrl = pictureName;
         }
 
-        await dbContext.SaveChangesAsync();
+        await unitOfWork.CompleteAsync();
 
         return Result.Success(mapper.Map<VolunteerProfileResponse>(volunteer));
     }
@@ -98,7 +99,7 @@ public class ProfileService(
             user.PictureUrl = picturePath;
         }
 
-        await dbContext.SaveChangesAsync();
+        await unitOfWork.CompleteAsync();
 
         return Result.Success(mapper.Map<CharityProfileResponse>(charity));
     }

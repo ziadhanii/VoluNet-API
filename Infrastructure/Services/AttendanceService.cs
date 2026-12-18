@@ -6,7 +6,8 @@ using MapsterMapper;
 
 namespace Infrastructure.Services;
 
-public class AttendanceService(Taw3nyContext context, IMapper mapper) : IAttendanceService
+public class AttendanceService(Taw3nyContext context, IUnitOfWork unitOfWork, IMapper mapper)
+    : IAttendanceService
 {
     public async Task<Result<AttendanceDto>> CheckInAsync(string volunteerId, string charityId, string? notes = null)
     {
@@ -31,7 +32,7 @@ public class AttendanceService(Taw3nyContext context, IMapper mapper) : IAttenda
         };
 
         context.Attendances.Add(attendance);
-        await context.SaveChangesAsync();
+        await unitOfWork.CompleteAsync();
 
         attendance.Volunteer = volunteer;
         attendance.Charity = charity;
@@ -57,7 +58,7 @@ public class AttendanceService(Taw3nyContext context, IMapper mapper) : IAttenda
 
         currentAttendance.CheckOutTime = DateTime.UtcNow;
         currentAttendance.Notes = notes;
-        await context.SaveChangesAsync();
+        await unitOfWork.CompleteAsync();
 
         return Result.Success(mapper.Map<AttendanceDto>(currentAttendance));
     }

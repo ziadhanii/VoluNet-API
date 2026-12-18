@@ -12,6 +12,7 @@ public class AuthService(
     IOTPService otpService,
     IConfiguration config,
     Taw3nyContext dbContext,
+    IUnitOfWork unitOfWork,
     IMapper mapper)
     : IAuthService
 {
@@ -36,7 +37,7 @@ public class AuthService(
         await accountManager.AddToRoleAsync(user, Roles.Volunteer);
 
         dbContext.Volunteers.Add(new Volunteer { Id = user.Id });
-        await dbContext.SaveChangesAsync();
+        await unitOfWork.CompleteAsync();
 
         return Result.Success(await GenerateAuthModel(user));
     }
@@ -68,7 +69,7 @@ public class AuthService(
             WebsiteUrl = model.WebsiteUrl,
             RegistrationNumber = model.RegistrationNumber
         });
-        await dbContext.SaveChangesAsync();
+        await unitOfWork.CompleteAsync();
 
         return Result.Success(await GenerateAuthModel(user));
     }
@@ -274,7 +275,7 @@ public class AuthService(
             dbContext.Attendances.RemoveRange(attendances);
 
             // Save changes before committing transaction
-            await dbContext.SaveChangesAsync();
+            await unitOfWork.CompleteAsync();
             await transaction.CommitAsync();
         }
         catch
@@ -322,7 +323,7 @@ public class AuthService(
             dbContext.Attendances.RemoveRange(attendances);
 
             // Save changes before committing transaction
-            await dbContext.SaveChangesAsync();
+            await unitOfWork.CompleteAsync();
             await transaction.CommitAsync();
         }
         catch
@@ -482,7 +483,7 @@ public class AuthService(
         await accountManager.AddToRoleAsync(account, Roles.Volunteer);
 
         dbContext.Volunteers.Add(new Volunteer { Id = account.Id });
-        await dbContext.SaveChangesAsync();
+        await unitOfWork.CompleteAsync();
 
         return account;
     }

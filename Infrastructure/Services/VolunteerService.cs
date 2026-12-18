@@ -10,6 +10,7 @@ namespace Infrastructure.Services;
 
 public class VolunteerService(
     Taw3nyContext context,
+    IUnitOfWork unitOfWork,
     IEmailService emailService,
     INotificationService notificationService,
     TypeAdapterConfig mapperConfig)
@@ -126,7 +127,7 @@ public class VolunteerService(
             context.VolunteerDailyTasks.Where(vdt => vdt.VolunteerId == volunteerId));
 
         context.Volunteers.Remove(volunteer);
-        await context.SaveChangesAsync();
+        await unitOfWork.CompleteAsync();
 
         return Result.Success();
     }
