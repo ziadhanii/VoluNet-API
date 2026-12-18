@@ -47,3 +47,4 @@ global using Tweetinvi.Models;
 global using Core.Common;
 global using Core.Enums;
 global using Core.Constants;
+global using Core.DTOs.Volunteer;

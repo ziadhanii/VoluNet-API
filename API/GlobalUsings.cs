@@ -59,3 +59,4 @@ global using Core.DTOs;
 global using Core.DTOs.Statistics;
 global using Core.Common;
 global using Core.Constants;
+global using Core.DTOs.Volunteer;

@@ -18,3 +18,4 @@ global using Core.Attributes;
 global using Core.Settings;
 global using Core.Common;
 global using Core.Constants;
+global using Core.DTOs.Volunteer;
