@@ -2,7 +2,7 @@ using API.Abstractions;
 using Core.DTOs.Attendance;
 using API.Helpers.Cache;
 using Core.Common;
-using Core.Abstractions.Errors;
+using Core.Errors;
 
 namespace API.Controllers;
 

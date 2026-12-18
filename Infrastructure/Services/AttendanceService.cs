@@ -1,5 +1,5 @@
 using Core.Common;
-using Core.Abstractions.Errors;
+using Core.Errors;
 using Core.DTOs.Attendance;
 using Infrastructure.Data;
 

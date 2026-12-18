@@ -1,7 +1,7 @@
 using System.Linq.Expressions;
 using API.Abstractions;
 using Core.Common;
-using Core.Abstractions.Errors;
+using Core.Errors;
 using Core.Specifications;
 
 namespace API.Controllers;

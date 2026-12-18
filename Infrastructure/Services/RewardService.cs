@@ -1,5 +1,5 @@
 using Core.Common;
-using Core.Abstractions.Errors;
+using Core.Errors;
 
 namespace Infrastructure.Services;
 

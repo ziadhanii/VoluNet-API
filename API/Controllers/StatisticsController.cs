@@ -1,6 +1,6 @@
 using API.Abstractions;
 using Core.Common;
-using Core.Abstractions.Errors;
+using Core.Errors;
 
 namespace API.Controllers;
 

@@ -1,4 +1,4 @@
-namespace Core.Abstractions.Errors;
+namespace Core.Errors;
 
 public static class VolunteerApplicationErrors
 {
