@@ -310,4 +310,50 @@ public class AttendanceService(
 
         return Result.Success(record);
     }
+
+    public async Task<Result<List<AttendanceDto>>> GetPendingAttendanceAsync(int opportunityId, string? charityId)
+    {
+        if (string.IsNullOrEmpty(charityId))
+            return Result.Failure<List<AttendanceDto>>(AuthErrors.Unauthorized);
+
+        var opportunity = await unitOfWork.Repository<Opportunity>().GetByIdAsync(opportunityId);
+        if (opportunity is null)
+            return Result.Failure<List<AttendanceDto>>(OpportunityErrors.NotFound);
+
+        if (opportunity.CharityId != charityId)
+            return Result.Failure<List<AttendanceDto>>(OpportunityErrors.UnauthorizedAction);
+
+        var pending = await context.Attendances
+            .Include(a => a.Volunteer)
+            .Include(a => a.Charity)
+            .Where(a => a.OpportunityId == opportunityId
+                        && a.VerificationStatus == AttendanceVerificationStatus.Pending)
+            .OrderBy(a => a.CheckInTime)
+            .ToListAsync();
+
+        return Result.Success(pending.Select(mapper.Map<AttendanceDto>).ToList());
+    }
+
+    public async Task<Result<VolunteerAttendanceRecordResponse>> GetVolunteerRecordForCharityAsync(
+        string volunteerId, string? charityId)
+    {
+        if (string.IsNullOrEmpty(charityId))
+            return Result.Failure<VolunteerAttendanceRecordResponse>(AuthErrors.Unauthorized);
+
+        // A charity may look at a volunteer who has some connection with it: an
+        // application, a membership or an attendance.
+        var isConnected = await context.VolunteersInOpportunities
+                              .AnyAsync(a => a.VolunteerId == volunteerId &&
+                                             context.Opportunities.Any(o => o.Id == a.OpportunityId &&
+                                                                            o.CharityId == charityId))
+                          || await context.VolunteerInCharities
+                              .AnyAsync(m => m.VolunteerId == volunteerId && m.CharityId == charityId)
+                          || await context.Attendances
+                              .AnyAsync(a => a.VolunteerId == volunteerId && a.CharityId == charityId);
+
+        if (!isConnected)
+            return Result.Failure<VolunteerAttendanceRecordResponse>(AttendanceErrors.NotYourEvent);
+
+        return await GetVolunteerRecordAsync(volunteerId);
+    }
 }

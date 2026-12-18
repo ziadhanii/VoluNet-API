@@ -129,6 +129,25 @@ public class AttendanceController(IAttendanceService attendanceService, IQRCodeS
         => HandleResult(await attendanceService.RejectAttendanceAsync(attendanceId, request.Reason, User.GetId()));
 
     /// <summary>
+    /// Attendance at one event that is still waiting for this charity to confirm it.
+    /// </summary>
+    [HttpGet("pending/{opportunityId:int}")]
+    [Authorize(Roles = Roles.Charity)]
+    [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
+    public async Task<ActionResult<List<AttendanceDto>>> GetPendingAttendance(int opportunityId)
+        => HandleResult(await attendanceService.GetPendingAttendanceAsync(opportunityId, User.GetId()));
+
+    /// <summary>
+    /// A volunteer's verified record, read by a charity that has a connection with
+    /// them, so an application can be approved on more than a name.
+    /// </summary>
+    [HttpGet("record/{volunteerId}")]
+    [Authorize(Roles = Roles.Charity)]
+    [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
+    public async Task<ActionResult<VolunteerAttendanceRecordResponse>> GetVolunteerRecordForCharity(string volunteerId)
+        => HandleResult(await attendanceService.GetVolunteerRecordForCharityAsync(volunteerId, User.GetId()));
+
+    /// <summary>
     /// The volunteer's verified record: events scanned, events confirmed, hours and
     /// attendance rate.
     /// </summary>

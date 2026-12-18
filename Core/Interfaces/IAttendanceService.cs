@@ -29,4 +29,11 @@ public interface IAttendanceService
     Task<Result<AttendanceDto>> ConfirmAttendanceAsync(int attendanceId, decimal hours, string? charityId);
     Task<Result<AttendanceDto>> RejectAttendanceAsync(int attendanceId, string reason, string? charityId);
     Task<Result<VolunteerAttendanceRecordResponse>> GetVolunteerRecordAsync(string volunteerId);
+
+    /// <summary>Attendance waiting for this charity to confirm it, for one event.</summary>
+    Task<Result<List<AttendanceDto>>> GetPendingAttendanceAsync(int opportunityId, string? charityId);
+
+    /// <summary>The same verified record, read by a charity before it approves an application.</summary>
+    Task<Result<VolunteerAttendanceRecordResponse>> GetVolunteerRecordForCharityAsync(string volunteerId,
+        string? charityId);
 }
