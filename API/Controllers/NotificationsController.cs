@@ -22,34 +22,6 @@ public class NotificationsController(INotificationService notificationService) :
             : NoContent();
     }
 
-    [HttpPost("test")]
-    public async Task<IActionResult> Test()
-    {
-        var userId = User.GetId();
-        if (string.IsNullOrEmpty(userId))
-            return Result.Failure(AuthErrors.Unauthorized).ToProblem();
-
-        const string senderId = "2bd05bcf-ab2e-481e-83d4-94cdf63360e3";
-
-        await notificationService.AddNotificationAsync(new Notification
-        {
-            Title = "\ud83d\udce2 Test Notification",
-            Message = "\ud83d\udce2 This is a test notification",
-            ReceiverId = userId,
-            SenderId = senderId,
-            SenderName = "\ud83d\udce2 Test Sender",
-            SenderPictureUrl = "https://example.com/test.jpg",
-            ReceiverName = "Test Receiver",
-            IsRead = false,
-            CreatedAt = DateTime.UtcNow
-        });
-        return Ok();
-    }
-
-    
-    
-    
-    
     [HttpGet("history")]
     public async Task<IActionResult> GetNotificationsHistory()
     {
@@ -69,7 +41,7 @@ public class NotificationsController(INotificationService notificationService) :
     
     
     
-    [HttpPut("mark-read/{id:int}")]
+    [HttpPut("{id:int}/read")]
     public async Task<IActionResult> MarkNotificationAsRead(int id)
     {
         var userId = User.GetId();
@@ -86,7 +58,7 @@ public class NotificationsController(INotificationService notificationService) :
     
     
     
-    [HttpPut("mark-all-read")]
+    [HttpPut("read")]
     public async Task<IActionResult> MarkAllNotificationsAsRead()
     {
         var userId = User.GetId();
@@ -119,7 +91,7 @@ public class NotificationsController(INotificationService notificationService) :
     
     
     
-    [HttpDelete("delete-read")]
+    [HttpDelete("read")]
     public async Task<IActionResult> DeleteReadNotifications()
     {
         var userId = User.GetId();
@@ -136,7 +108,7 @@ public class NotificationsController(INotificationService notificationService) :
     
     
     
-    [HttpDelete("delete-all")]
+    [HttpDelete]
     public async Task<IActionResult> DeleteAllNotifications()
     {
         var userId = User.GetId();
@@ -147,49 +119,5 @@ public class NotificationsController(INotificationService notificationService) :
         return isDeleted
             ? Ok()
             : Result.Failure(NotificationErrors.NoneFound).ToProblem();
-    }
-
-    [HttpGet("signalR-Configuration")]
-    public IActionResult GetSignalRConfiguration()
-    {
-        var notificationExample = new Notification
-        {
-            Title = "New Message",
-            Message = "You have received a new message.",
-            SenderName = "John Doe",
-            SenderPictureUrl = "https://example.com/johndoe.jpg",
-            CreatedAt = DateTime.UtcNow
-        };
-
-        return Ok(new SignalRConfigurationResponse
-        {
-            HubName = "NotificationHub",
-            HubUrl = $"{Request.Scheme}://{Request.Host}/hubs/notification",
-            ClientMethod = "ReceiveNotification",
-            ClientMethodParameters = new Notification(),
-            Description = "This method is invoked on the client side when a notification is received via SignalR.",
-            ExampleClientMethodCall = "connection.on('ReceiveNotification', notification => { });",
-            ExampleClientMethodParameters = new[] { "notification" },
-            ExampleClientMethodParametersTypes = new[] { "Notification" },
-            ExampleClientMethodParametersDescription = new[]
-            {
-                "The notification object containing the details of the notification."
-            },
-            ExampleClientMethodParametersExample = new object[] { notificationExample },
-            ExampleClientMethodParametersExampleDescription = new[]
-            {
-                "This is an example notification object that will be received by the client."
-            },
-            ExampleClientMethodParametersExampleJson = new[]
-            {
-                "{ \"title\": \"New Message\", \"message\": \"You have received a new message.\", " +
-                "\"senderName\": \"John Doe\", \"senderPictureUrl\": \"https://example.com/johndoe.jpg\", " +
-                "\"createdAt\": \"2023-10-01T12:00:00Z\" }"
-            },
-            ExampleClientMethodParametersExampleJsonDescription = new[]
-            {
-                "A JSON representation of the notification object to be received by the client."
-            }
-        });
     }
 }
