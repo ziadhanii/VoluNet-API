@@ -1,5 +1,5 @@
 using Core.Common;
-using Core.Entities;
+using Core.DTOs.Reward;
 
 namespace Core.Interfaces;
 
@@ -7,10 +7,9 @@ public interface IRewardService
 {
     Task<Result<int>> GetVolunteerPoints(string volunteerId);
     Task<Result> RedeemReward(string volunteerId, int rewardId);
-    Task<Result<IEnumerable<Reward>>> GetAvailableRewards(string volunteerId);
-    Task<Result<IEnumerable<VolunteerReward>>> GetVolunteerRewards(string volunteerId);
-    Task<Result<Reward>> GetRewardById(int rewardId);
-    Task<Result> CreateReward(Reward reward);
-    Task<Result> UpdateReward(Reward reward);
+    Task<Result<IEnumerable<RewardResponse>>> GetAvailableRewards(string volunteerId);
+    Task<Result<IEnumerable<VolunteerRewardResponse>>> GetVolunteerRewards(string volunteerId);
+    Task<Result> CreateReward(CreateRewardRequest request);
+    Task<Result> UpdateReward(UpdateRewardRequest request);
     Task<Result> DeleteReward(int rewardId);
 }

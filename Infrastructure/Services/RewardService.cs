@@ -1,9 +1,12 @@
 using Core.Common;
+using Core.DTOs.Reward;
 using Core.Errors;
+using Core.Interfaces;
+using MapsterMapper;
 
 namespace Infrastructure.Services;
 
-public class RewardService(IUnitOfWork unitOfWork) : IRewardService
+public class RewardService(IUnitOfWork unitOfWork, IPictureService pictureService, IMapper mapper) : IRewardService
 {
     public async Task<Result<int>> GetVolunteerPoints(string volunteerId)
     {
@@ -53,11 +56,11 @@ public class RewardService(IUnitOfWork unitOfWork) : IRewardService
         return Result.Success();
     }
 
-    public async Task<Result<IEnumerable<Reward>>> GetAvailableRewards(string volunteerId)
+    public async Task<Result<IEnumerable<RewardResponse>>> GetAvailableRewards(string volunteerId)
     {
         var volunteer = await unitOfWork.Repository<Volunteer>().GetByIdAsync(volunteerId);
         if (volunteer is null)
-            return Result.Failure<IEnumerable<Reward>>(VolunteerErrors.NotFound);
+            return Result.Failure<IEnumerable<RewardResponse>>(VolunteerErrors.NotFound);
 
         var volunteerRewardSpec = new VolunteerRewardSpecification(vr => vr.VolunteerId == volunteerId);
         var redeemedRewards = await unitOfWork.Repository<VolunteerReward>().GetAllWithSpecAsync(volunteerRewardSpec);
@@ -66,28 +69,27 @@ public class RewardService(IUnitOfWork unitOfWork) : IRewardService
         var spec = new RewardSpecification(r => r.PointsRequired <= volunteer.TotalPoints && !redeemedRewardIds.Contains(r.Id));
         var rewards = await unitOfWork.Repository<Reward>().GetAllWithSpecAsync(spec);
 
-        return Result.Success<IEnumerable<Reward>>(rewards);
+        return Result.Success(mapper.Map<IEnumerable<RewardResponse>>(rewards));
     }
 
-    public async Task<Result<IEnumerable<VolunteerReward>>> GetVolunteerRewards(string volunteerId)
+    public async Task<Result<IEnumerable<VolunteerRewardResponse>>> GetVolunteerRewards(string volunteerId)
     {
         var spec = new VolunteerRewardSpecification(vr => vr.VolunteerId == volunteerId);
         var rewards = await unitOfWork.Repository<VolunteerReward>().GetAllWithSpecAsync(spec);
-        return Result.Success<IEnumerable<VolunteerReward>>(rewards);
+        return Result.Success(mapper.Map<IEnumerable<VolunteerRewardResponse>>(rewards));
     }
 
-    public async Task<Result<Reward>> GetRewardById(int rewardId)
+    public async Task<Result> CreateReward(CreateRewardRequest request)
     {
-        var spec = new RewardSpecification(r => r.Id == rewardId);
-        var reward = await unitOfWork.Repository<Reward>().GetEntityByIdWithSpecAsync(spec);
-        if (reward is null)
-            return Result.Failure<Reward>(RewardErrors.NotFound);
+        var reward = mapper.Map<Reward>(request);
 
-        return Result.Success(reward);
-    }
+        if (request.RewardImage != null)
+        {
+            var imageUrl = await pictureService.SavePicture(request.RewardImage);
+            if (!string.IsNullOrEmpty(imageUrl))
+                reward.PictureUrl = imageUrl;
+        }
 
-    public async Task<Result> CreateReward(Reward reward)
-    {
         reward.CreatedAt = DateTime.UtcNow;
 
         await unitOfWork.Repository<Reward>().AddAsync(reward);
@@ -95,11 +97,30 @@ public class RewardService(IUnitOfWork unitOfWork) : IRewardService
         return Result.Success();
     }
 
-    public async Task<Result> UpdateReward(Reward reward)
+    public async Task<Result> UpdateReward(UpdateRewardRequest request)
     {
-        var existingReward = await unitOfWork.Repository<Reward>().GetByIdAsync(reward.Id);
+        if (request.Id <= 0)
+            return Result.Failure(RewardErrors.NotFound);
+
+        var existingReward = await unitOfWork.Repository<Reward>().GetByIdAsync(request.Id);
         if (existingReward is null)
             return Result.Failure(RewardErrors.NotFound);
+
+        var reward = mapper.Map<Reward>(request);
+
+        if (request.RewardImage != null)
+        {
+            var updatedImageUrl = await pictureService.UpdatePictureAsync(request.RewardImage,
+                existingReward.PictureUrl);
+
+            reward.PictureUrl = !string.IsNullOrEmpty(updatedImageUrl)
+                ? updatedImageUrl
+                : existingReward.PictureUrl;
+        }
+        else
+        {
+            reward.PictureUrl = existingReward.PictureUrl;
+        }
 
         existingReward.Name = reward.Name;
         existingReward.Description = reward.Description;
@@ -116,6 +137,9 @@ public class RewardService(IUnitOfWork unitOfWork) : IRewardService
         var reward = await unitOfWork.Repository<Reward>().GetByIdAsync(rewardId);
         if (reward is null)
             return Result.Failure(RewardErrors.NotFound);
+
+        if (!string.IsNullOrEmpty(reward.PictureUrl))
+            await pictureService.DeletePictureAsync(reward.PictureUrl);
 
         unitOfWork.Repository<Reward>().Delete(reward);
         await unitOfWork.CompleteAsync();
