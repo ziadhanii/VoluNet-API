@@ -103,6 +103,16 @@ public class AdminController(IAdminService adminService) : BaseApiController
         return result.IsSuccess ? NoContent() : result.ToProblem();
     }
 
+    [HttpGet("audit")]
+    [Authorize(Roles = Roles.Admin)]
+    [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Admin)]
+    public async Task<IActionResult> GetAuditTrail([FromQuery] AuditFilterRequest request)
+    {
+        var result = await adminService.GetAuditTrailAsync(request);
+
+        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
+    }
+
     [HttpGet("statistics")]
     [Authorize(Roles = Roles.Admin)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Admin)]

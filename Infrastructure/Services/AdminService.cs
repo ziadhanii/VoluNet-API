@@ -250,4 +250,17 @@ public class AdminService(
 
         return Result.Success();
     }
+
+    public async Task<Result<PaginatedList<AuditEntryResponse>>> GetAuditTrailAsync(AuditFilterRequest request)
+    {
+        var spec = new AuditEntriesSpecification(request);
+        var entries = await unitOfWork.Repository<AuditEntry>().GetAllWithSpecAsync(spec);
+        var total = await unitOfWork.Repository<AuditEntry>().GetCountWithSpecAsync(spec);
+
+        var data = entries
+            .Select(e => new AuditEntryResponse(e.Id, e.EntityName, e.EntityKey, e.Action, e.UserId, e.Timestamp))
+            .ToList();
+
+        return Result.Success(new PaginatedList<AuditEntryResponse>(data, request.Page, total, request.PageSize));
+    }
 }

@@ -49,8 +49,20 @@ public class AuditingSaveChangesInterceptor(
                     continue;
             }
 
+            var entityName = entry.Metadata.ClrType.Name;
+            var entityKey = entry.Property("Id").CurrentValue?.ToString() ?? string.Empty;
+
             logger.LogInformation("Audit {Action} on {Entity}: {Id} by {User}",
-                entry.State, entry.Metadata.ClrType.Name, entry.Property("Id").CurrentValue, actor ?? "anonymous");
+                entry.State, entityName, entityKey, actor ?? "anonymous");
+
+            context.Add(new AuditEntry
+            {
+                EntityName = entityName,
+                EntityKey = entityKey,
+                Action = entry.State.ToString(),
+                UserId = actor,
+                Timestamp = now
+            });
         }
     }
 }
