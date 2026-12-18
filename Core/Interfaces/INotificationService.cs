@@ -1,3 +1,4 @@
+using Core.DTOs.Notification;
 using Core.Entities;
 
 namespace Core.Interfaces;
@@ -5,8 +6,8 @@ namespace Core.Interfaces;
 public interface INotificationService
 {
     Task<Notification> AddNotificationAsync(Notification notification);
-    Task<List<Notification>> GetUserNotificationsAsync(string userId);
-    Task<List<Notification>> GetUserNotificationsHistory(string userId);
+    Task<List<NotificationResponse>> GetUserNotificationsAsync(string userId);
+    Task<List<NotificationResponse>> GetUserNotificationsHistory(string userId);
     Task<bool> MarkNotificationAsReadAsync(int notificationId, string userId);
     Task MarkAllNotificationsAsReadAsync(string userId);
     Task<bool> DeleteNotificationAsync(int notificationId, string userId);

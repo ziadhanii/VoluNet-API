@@ -82,6 +82,7 @@ builder.Services.AddAuthentication(options =>
         };
     });
 builder.Services.AddSingleton<IUserIdProvider, UidUserIdProvider>();
+builder.Services.AddSingleton<IImageUrlResolver, ImageUrlResolver>();
 builder.Services.AddHttpClient();
 builder.Services.AddHttpContextAccessor();
 
@@ -119,7 +120,7 @@ builder.Services.AddScoped<IVolunteerApplicationService, VolunteerApplicationSer
 
 
 var typeAdapterConfig = TypeAdapterConfig.GlobalSettings;
-MappingConfig.Configure(typeAdapterConfig, builder.Configuration);
+MappingConfig.Configure(typeAdapterConfig, new ImageUrlResolver(builder.Configuration));
 builder.Services.AddSingleton(typeAdapterConfig);
 builder.Services.AddScoped<IMapper, ServiceMapper>();
 

@@ -8,7 +8,8 @@ public class PictureService : IPictureService
 
     public PictureService(IWebHostEnvironment webHostEnvironment)
     {
-        _imagesPath = $"{webHostEnvironment.WebRootPath}{FileSettings.ImagesPath}";
+        _imagesPath = Path.Combine(webHostEnvironment.WebRootPath, FileSettings.ImagesPath.TrimStart('/'));
+        Directory.CreateDirectory(_imagesPath);
     }
 
     public async Task<string> SavePicture(IFormFile picture)

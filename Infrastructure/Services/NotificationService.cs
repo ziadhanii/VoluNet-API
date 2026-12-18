@@ -1,10 +1,14 @@
+using Core.DTOs.Notification;
+using Core.Interfaces;
+
 namespace Infrastructure.Services;
 
 public class NotificationService(
     IUnitOfWork unitOfWork,
     IRealTimeNotifier realTimeNotifier,
     UserManager<Account> userManager,
-    IEmailService emailService)
+    IEmailService emailService,
+    IImageUrlResolver imageUrlResolver)
     : INotificationService
 {
     private async Task EnrichNotificationAsync(Notification notification)
@@ -51,8 +55,8 @@ public class NotificationService(
 
     private string CreateNotificationEmailTemplate(Notification notification)
     {
-        var senderImageUrl = !string.IsNullOrEmpty(notification.SenderPictureUrl) 
-            ? notification.SenderPictureUrl 
+        var senderImageUrl = !string.IsNullOrEmpty(notification.SenderPictureUrl)
+            ? imageUrlResolver.Resolve(notification.SenderPictureUrl)
             : "https://via.placeholder.com/60";
 
         // يمكنك تخصيص الألوان والأيقونات حسب نوع النوتيفيكيشن
@@ -319,7 +323,8 @@ public class NotificationService(
         {
             try
             {
-                await realTimeNotifier.SendToUserAsync(notification.ReceiverId, "ReceiveNotification", notification);
+                await realTimeNotifier.SendToUserAsync(notification.ReceiverId, "ReceiveNotification",
+                    ToResponse(notification));
             }
             catch
             {
@@ -333,28 +338,32 @@ public class NotificationService(
     }
 
 
-    public async Task<List<Notification>> GetUserNotificationsAsync(string userId)
+    public async Task<List<NotificationResponse>> GetUserNotificationsAsync(string userId)
     {
         if (string.IsNullOrEmpty(userId))
             return [];
 
         var spec = new NotificationSpecification(n => n.ReceiverId == userId && !n.IsRead);
-        var unreadNotifications = (await unitOfWork.Repository<Notification>().GetAllWithSpecAsync(spec)).ToList();
+        var unreadNotifications = await unitOfWork.Repository<Notification>().GetAllWithSpecAsync(spec);
 
-        await realTimeNotifier.SendToUserAsync(userId, "UpdateNotifications", unreadNotifications);
-        return unreadNotifications;
+        var notifications = unreadNotifications.Select(ToResponse).ToList();
+
+        await realTimeNotifier.SendToUserAsync(userId, "UpdateNotifications", notifications);
+        return notifications;
     }
 
-    public async Task<List<Notification>> GetUserNotificationsHistory(string userId)
+    public async Task<List<NotificationResponse>> GetUserNotificationsHistory(string userId)
     {
         if (string.IsNullOrEmpty(userId))
             return [];
 
         var spec = new NotificationSpecification(n => n.ReceiverId == userId && n.IsRead);
-        var readNotifications = (await unitOfWork.Repository<Notification>().GetAllWithSpecAsync(spec)).ToList();
+        var readNotifications = await unitOfWork.Repository<Notification>().GetAllWithSpecAsync(spec);
 
-        await realTimeNotifier.SendToUserAsync(userId, "UpdateNotificationsHistory", readNotifications);
-        return readNotifications;
+        var notifications = readNotifications.Select(ToResponse).ToList();
+
+        await realTimeNotifier.SendToUserAsync(userId, "UpdateNotificationsHistory", notifications);
+        return notifications;
     }
 
     public async Task<bool> MarkNotificationAsReadAsync(int notificationId, string userId)
@@ -445,4 +454,20 @@ public class NotificationService(
         await realTimeNotifier.SendToUserAsync(userId, "AllNotificationsDeleted");
         return true;
     }
+
+    private NotificationResponse ToResponse(Notification notification) => new()
+    {
+        Id = notification.Id,
+        IsDeleted = notification.IsDeleted,
+        DeletedAt = notification.DeletedAt,
+        SenderId = notification.SenderId,
+        SenderName = notification.SenderName,
+        SenderPictureUrl = imageUrlResolver.Resolve(notification.SenderPictureUrl),
+        ReceiverId = notification.ReceiverId,
+        ReceiverName = notification.ReceiverName,
+        Title = notification.Title,
+        Message = notification.Message,
+        IsRead = notification.IsRead,
+        CreatedAt = notification.CreatedAt
+    };
 }

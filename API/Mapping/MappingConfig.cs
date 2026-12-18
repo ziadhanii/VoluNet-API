@@ -1,14 +1,13 @@
 using Core.DTOs.Charity;
 using Core.DTOs.Reward;
 using Core.DTOs.Volunteer;
-using API.Mapping;
 using Core.DTOs.Attendance;
 
 namespace API.Mapping;
 
 public static class MappingConfig
 {
-    public static void Configure(TypeAdapterConfig config, IConfiguration configuration)
+    public static void Configure(TypeAdapterConfig config, IImageUrlResolver images)
     {
         config.NewConfig<CreateOpportunityRequest, Opportunity>()
             .Map(d => d.CreatedAt, _ => DateTime.UtcNow)
@@ -22,14 +21,14 @@ public static class MappingConfig
 
         config.NewConfig<Opportunity, OpportunityResponse>()
             .Map(d => d.CharityName, s => s.Charity.FullName)
-            .Map(d => d.PictureUrl, s => PictureUrlHelper.Resolve(configuration, s.PictureUrl))
+            .Map(d => d.PictureUrl, s => images.Resolve(s.PictureUrl))
             .Map(d => d.VolunteerCount, s => s.ApprovedVolunteerCount);
 
         config.NewConfig<Charity, CharityProfileResponse>()
-            .Map(d => d.PictureUrl, s => PictureUrlHelper.Resolve(configuration, s.PictureUrl));
+            .Map(d => d.PictureUrl, s => images.Resolve(s.PictureUrl));
 
         config.NewConfig<Volunteer, VolunteerProfileResponse>()
-            .Map(d => d.PictureUrl, s => PictureUrlHelper.Resolve(configuration, s.PictureUrl));
+            .Map(d => d.PictureUrl, s => images.Resolve(s.PictureUrl));
 
         config.NewConfig<UpdateVolunteerProfileRequest, Volunteer>()
             .IgnoreNullValues(true)
@@ -41,7 +40,7 @@ public static class MappingConfig
 
         config.NewConfig<VolunteerInOpportunity, OpportunityApplicationResponse>()
             .Map(d => d.OpportunityTitle, s => s.Opportunity.Title)
-            .Map(d => d.PictureUrl, s => PictureUrlHelper.Resolve(configuration, s.Opportunity.PictureUrl))
+            .Map(d => d.PictureUrl, s => images.Resolve(s.Opportunity.PictureUrl))
             .Map(d => d.Status, s => s.Status.ToString())
             .Map(d => d.Rating, s => s.Rating);
 
@@ -55,8 +54,8 @@ public static class MappingConfig
             .Map(d => d.VolunteerEmail, s => s.Volunteer.Email)
             .Map(d => d.VolunteerPhone, s => s.Volunteer.PhoneNumber)
             .Map(d => d.VolunteerId, s => s.VolunteerId)
-            .Map(d => d.PictureUrl, s => PictureUrlHelper.Resolve(configuration, s.Opportunity.PictureUrl))
-            .Map(d => d.VolunteerPictureUrl, s => PictureUrlHelper.Resolve(configuration, s.Volunteer.PictureUrl))
+            .Map(d => d.PictureUrl, s => images.Resolve(s.Opportunity.PictureUrl))
+            .Map(d => d.VolunteerPictureUrl, s => images.Resolve(s.Volunteer.PictureUrl))
             .Map(d => d.RejectionReason, s => s.Status == VolunteerOpportunityStatus.Rejected ? s.RejectionReason : "لا يوجد")
             .Map(d => d.Rating, s => s.Rating);
 
@@ -64,10 +63,10 @@ public static class MappingConfig
             .Map(d => d.Id, s => s.Id)
             .Map(d => d.FullName, s => s.FullName)
             .Map(d => d.Description, s => s.Description)
-            .Map(d => d.PictureUrl, s => PictureUrlHelper.Resolve(configuration, s.PictureUrl));
+            .Map(d => d.PictureUrl, s => images.Resolve(s.PictureUrl));
 
         config.NewConfig<DailyTask, DailyTaskResponse>()
-            .Map(d => d.PictureUrl, s => PictureUrlHelper.Resolve(configuration, s.PictureUrl))
+            .Map(d => d.PictureUrl, s => images.Resolve(s.PictureUrl))
             .Ignore(d => d.IsCompletedByCurrentUser);
 
         config.NewConfig<CreateDailyTaskRequest, DailyTask>()
@@ -78,11 +77,11 @@ public static class MappingConfig
             .Ignore(d => d.PictureUrl!);
 
         config.NewConfig<Volunteer, VolunteerHoursResponse>()
-            .Map(d => d.PictureUrl, s => PictureUrlHelper.Resolve(configuration, s.PictureUrl))
+            .Map(d => d.PictureUrl, s => images.Resolve(s.PictureUrl))
             .Map(d => d.Hours, s => s.TotalVolunteerHours);
 
         config.NewConfig<Reward, RewardResponse>()
-            .Map(d => d.ImageUrl, s => PictureUrlHelper.Resolve(configuration, s.PictureUrl));
+            .Map(d => d.ImageUrl, s => images.Resolve(s.PictureUrl));
 
         config.NewConfig<CreateRewardRequest, Reward>()
             .Map(d => d.CreatedAt, _ => DateTime.UtcNow)
@@ -95,10 +94,10 @@ public static class MappingConfig
         config.NewConfig<VolunteerReward, VolunteerRewardResponse>()
             .Map(d => d.RewardName, s => s.Reward.Name)
             .Map(d => d.Description, s => s.Reward.Description)
-            .Map(d => d.PictureUrl, s => PictureUrlHelper.Resolve(configuration, s.Reward.PictureUrl));
+            .Map(d => d.PictureUrl, s => images.Resolve(s.Reward.PictureUrl));
 
         config.NewConfig<Volunteer, VolunteerResponse>()
-            .Map(d => d.PictureUrl, s => PictureUrlHelper.Resolve(configuration, s.PictureUrl))
+            .Map(d => d.PictureUrl, s => images.Resolve(s.PictureUrl))
             .Map(d => d.VolunteerHours, s => s.TotalVolunteerHours);
     }
 }
