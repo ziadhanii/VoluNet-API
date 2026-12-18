@@ -20,4 +20,13 @@ public interface IAttendanceService
         int page = 1,
         int pageSize = 10);
     Task<AttendanceDto?> GetCurrentAttendanceAsync(string volunteerId, string charityId);
+
+    // Attendance for a specific opportunity: the charity shows a rotating code,
+    // the volunteer scans it on arrival and on departure, and the charity confirms
+    // or rejects afterwards. Both sides are required before it counts.
+    Task<Result<EventQrResponse>> CreateEventQrAsync(int opportunityId, string? charityId);
+    Task<Result<AttendanceDto>> ScanEventAsync(string payload, string? volunteerId, string? notes = null);
+    Task<Result<AttendanceDto>> ConfirmAttendanceAsync(int attendanceId, decimal hours, string? charityId);
+    Task<Result<AttendanceDto>> RejectAttendanceAsync(int attendanceId, string reason, string? charityId);
+    Task<Result<VolunteerAttendanceRecordResponse>> GetVolunteerRecordAsync(string volunteerId);
 }

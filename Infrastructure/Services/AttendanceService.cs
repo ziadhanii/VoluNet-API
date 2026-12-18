@@ -6,7 +6,11 @@ using MapsterMapper;
 
 namespace Infrastructure.Services;
 
-public class AttendanceService(Taw3nyContext context, IUnitOfWork unitOfWork, IMapper mapper)
+public class AttendanceService(
+    Taw3nyContext context,
+    IUnitOfWork unitOfWork,
+    IMapper mapper,
+    IAttendanceQrService qrService)
     : IAttendanceService
 {
     public async Task<Result<AttendanceDto>> CheckInAsync(string volunteerId, string charityId, string? notes = null)
@@ -129,4 +133,172 @@ public class AttendanceService(Taw3nyContext context, IUnitOfWork unitOfWork, IM
         return (attendances.Select(attendance => mapper.Map<AttendanceDto>(attendance)), totalCount);
     }
 
+
+    public async Task<Result<EventQrResponse>> CreateEventQrAsync(int opportunityId, string? charityId)
+    {
+        if (string.IsNullOrEmpty(charityId))
+            return Result.Failure<EventQrResponse>(AuthErrors.Unauthorized);
+
+        var opportunity = await unitOfWork.Repository<Opportunity>().GetByIdAsync(opportunityId);
+        if (opportunity is null)
+            return Result.Failure<EventQrResponse>(OpportunityErrors.NotFound);
+
+        if (opportunity.CharityId != charityId)
+            return Result.Failure<EventQrResponse>(OpportunityErrors.UnauthorizedAction);
+
+        return Result.Success(new EventQrResponse(opportunityId, qrService.CreatePayload(opportunityId), 60));
+    }
+
+    public async Task<Result<AttendanceDto>> ScanEventAsync(string payload, string? volunteerId, string? notes = null)
+    {
+        if (string.IsNullOrEmpty(volunteerId))
+            return Result.Failure<AttendanceDto>(AuthErrors.Unauthorized);
+
+        if (!qrService.TryReadPayload(payload, out var opportunityId))
+            return Result.Failure<AttendanceDto>(AttendanceErrors.InvalidQRCode);
+
+        var opportunity = await unitOfWork.Repository<Opportunity>().GetByIdAsync(opportunityId);
+        if (opportunity is null)
+            return Result.Failure<AttendanceDto>(OpportunityErrors.NotFound);
+
+        var application = await context.VolunteersInOpportunities
+            .FirstOrDefaultAsync(a => a.OpportunityId == opportunityId
+                                      && a.VolunteerId == volunteerId
+                                      && a.Status == VolunteerOpportunityStatus.Approved);
+
+        if (application is null)
+            return Result.Failure<AttendanceDto>(AttendanceErrors.NotApprovedVolunteer);
+
+        var attendance = await context.Attendances
+            .Include(a => a.Volunteer)
+            .Include(a => a.Charity)
+            .FirstOrDefaultAsync(a => a.OpportunityId == opportunityId
+                                      && a.VolunteerId == volunteerId
+                                      && a.CheckOutTime == null);
+
+        if (attendance is null)
+        {
+            attendance = new Attendance
+            {
+                VolunteerId = volunteerId,
+                CharityId = opportunity.CharityId,
+                OpportunityId = opportunityId,
+                CheckInTime = DateTime.UtcNow,
+                Notes = notes,
+                VerificationStatus = AttendanceVerificationStatus.Pending
+            };
+
+            context.Attendances.Add(attendance);
+        }
+        else
+        {
+            attendance.CheckOutTime = DateTime.UtcNow;
+            if (!string.IsNullOrWhiteSpace(notes))
+                attendance.Notes = notes;
+        }
+
+        await unitOfWork.CompleteAsync();
+
+        return Result.Success(mapper.Map<AttendanceDto>(attendance));
+    }
+
+    public async Task<Result<AttendanceDto>> ConfirmAttendanceAsync(int attendanceId, decimal hours, string? charityId)
+    {
+        if (string.IsNullOrEmpty(charityId))
+            return Result.Failure<AttendanceDto>(AuthErrors.Unauthorized);
+
+        if (hours <= 0 || hours > 24)
+            return Result.Failure<AttendanceDto>(AttendanceErrors.InvalidHours);
+
+        var attendance = await LoadForCharityAsync(attendanceId, charityId);
+        if (attendance.IsFailure)
+            return Result.Failure<AttendanceDto>(attendance.Error);
+
+        var record = attendance.Value;
+
+        if (record.VerificationStatus != AttendanceVerificationStatus.Pending)
+            return Result.Failure<AttendanceDto>(AttendanceErrors.AlreadyConfirmed);
+
+        if (record.CheckOutTime is null)
+            return Result.Failure<AttendanceDto>(AttendanceErrors.NotScanned);
+
+        record.VerificationStatus = AttendanceVerificationStatus.Confirmed;
+        record.ConfirmedHours = hours;
+        record.ConfirmedAt = DateTime.UtcNow;
+        record.RejectionReason = null;
+
+        var volunteer = await context.Volunteers.FirstOrDefaultAsync(v => v.Id == record.VolunteerId);
+        if (volunteer is not null)
+        {
+            volunteer.TotalVolunteerHours += (int)hours;
+            volunteer.HoursForOpportunities = (volunteer.HoursForOpportunities ?? 0) + (int)hours;
+        }
+
+        await unitOfWork.CompleteAsync();
+
+        return Result.Success(mapper.Map<AttendanceDto>(record));
+    }
+
+    public async Task<Result<AttendanceDto>> RejectAttendanceAsync(int attendanceId, string reason, string? charityId)
+    {
+        if (string.IsNullOrEmpty(charityId))
+            return Result.Failure<AttendanceDto>(AuthErrors.Unauthorized);
+
+        if (string.IsNullOrWhiteSpace(reason))
+            return Result.Failure<AttendanceDto>(AttendanceErrors.InvalidHours);
+
+        var attendance = await LoadForCharityAsync(attendanceId, charityId);
+        if (attendance.IsFailure)
+            return Result.Failure<AttendanceDto>(attendance.Error);
+
+        var record = attendance.Value;
+
+        if (record.VerificationStatus != AttendanceVerificationStatus.Pending)
+            return Result.Failure<AttendanceDto>(AttendanceErrors.AlreadyConfirmed);
+
+        record.VerificationStatus = AttendanceVerificationStatus.Rejected;
+        record.RejectionReason = reason;
+        record.ConfirmedAt = DateTime.UtcNow;
+        record.ConfirmedHours = null;
+
+        await unitOfWork.CompleteAsync();
+
+        return Result.Success(mapper.Map<AttendanceDto>(record));
+    }
+
+    public async Task<Result<VolunteerAttendanceRecordResponse>> GetVolunteerRecordAsync(string volunteerId)
+    {
+        if (string.IsNullOrEmpty(volunteerId))
+            return Result.Failure<VolunteerAttendanceRecordResponse>(AuthErrors.Unauthorized);
+
+        var attendances = await context.Attendances
+            .Where(a => a.VolunteerId == volunteerId && a.OpportunityId != null)
+            .ToListAsync();
+
+        var confirmed = attendances.Count(a => a.VerificationStatus == AttendanceVerificationStatus.Confirmed);
+        var rejected = attendances.Count(a => a.VerificationStatus == AttendanceVerificationStatus.Rejected);
+        var pending = attendances.Count(a => a.VerificationStatus == AttendanceVerificationStatus.Pending);
+        var totalHours = attendances.Sum(a => a.ConfirmedHours ?? 0);
+
+        var rate = attendances.Count == 0 ? 0 : Math.Round((double)confirmed / attendances.Count * 100, 1);
+
+        return Result.Success(new VolunteerAttendanceRecordResponse(
+            volunteerId, attendances.Count, confirmed, rejected, pending, totalHours, rate));
+    }
+
+    private async Task<Result<Attendance>> LoadForCharityAsync(int attendanceId, string charityId)
+    {
+        var record = await context.Attendances
+            .Include(a => a.Volunteer)
+            .Include(a => a.Charity)
+            .FirstOrDefaultAsync(a => a.Id == attendanceId);
+
+        if (record is null)
+            return Result.Failure<Attendance>(AttendanceErrors.NotFound);
+
+        if (record.CharityId != charityId)
+            return Result.Failure<Attendance>(AttendanceErrors.NotYourEvent);
+
+        return Result.Success(record);
+    }
 }

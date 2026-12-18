@@ -88,6 +88,56 @@ public class AttendanceController(IAttendanceService attendanceService, IQRCodeS
         }
     }
 
+    /// <summary>
+    /// The rotating code the charity shows at the event. It is valid for one
+    /// minute, so a screenshot shared later does not work.
+    /// </summary>
+    [HttpGet("event-qr/{opportunityId:int}")]
+    [Authorize(Roles = Roles.Charity)]
+    [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
+    public async Task<ActionResult<EventQrResponse>> GetEventQr(int opportunityId)
+        => HandleResult(await attendanceService.CreateEventQrAsync(opportunityId, User.GetId()));
+
+    /// <summary>
+    /// The volunteer scans the event code on arrival and again on departure.
+    /// Either scan leaves the attendance pending until the charity confirms it.
+    /// </summary>
+    [HttpPost("event-scan")]
+    [Authorize(Roles = Roles.Volunteer)]
+    [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
+    public async Task<ActionResult<AttendanceDto>> ScanEvent([FromBody] QrCodeScanRequest request)
+        => HandleResult(await attendanceService.ScanEventAsync(request.QRCodeData, User.GetId(), request.Notes));
+
+    /// <summary>
+    /// The charity confirms that the volunteer attended and sets the hours. This is
+    /// what makes the attendance count.
+    /// </summary>
+    [HttpPost("{attendanceId:int}/confirm")]
+    [Authorize(Roles = Roles.Charity)]
+    [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
+    public async Task<ActionResult<AttendanceDto>> ConfirmAttendance(int attendanceId, [FromBody] ConfirmAttendanceRequest request)
+        => HandleResult(await attendanceService.ConfirmAttendanceAsync(attendanceId, request.Hours, User.GetId()));
+
+    /// <summary>
+    /// The charity says the volunteer did not attend, or the hours cannot be
+    /// accepted.
+    /// </summary>
+    [HttpPost("{attendanceId:int}/reject")]
+    [Authorize(Roles = Roles.Charity)]
+    [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
+    public async Task<ActionResult<AttendanceDto>> RejectAttendance(int attendanceId, [FromBody] RejectAttendanceRequest request)
+        => HandleResult(await attendanceService.RejectAttendanceAsync(attendanceId, request.Reason, User.GetId()));
+
+    /// <summary>
+    /// The volunteer's verified record: events scanned, events confirmed, hours and
+    /// attendance rate.
+    /// </summary>
+    [HttpGet("record")]
+    [Authorize(Roles = Roles.Volunteer)]
+    [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
+    public async Task<ActionResult<VolunteerAttendanceRecordResponse>> GetVolunteerRecord()
+        => HandleResult(await attendanceService.GetVolunteerRecordAsync(User.GetId()!));
+
     [HttpGet("volunteer")]
     [Authorize(Roles = Roles.Volunteer)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]

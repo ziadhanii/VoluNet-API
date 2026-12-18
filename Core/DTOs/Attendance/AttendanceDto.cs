@@ -24,4 +24,12 @@ public class AttendanceDto
     public TimeSpan? Duration { get; set; }
     public bool IsActive { get; set; }
     public string Status { get; set; }
+
+    // Verification: a scan alone is pending, and only the charity's confirmation
+    // makes the attendance count.
+    public int? OpportunityId { get; set; }
+    public string Verification { get; set; } = string.Empty;
+    public decimal? ConfirmedHours { get; set; }
+    public DateTime? ConfirmedAt { get; set; }
+    public string? RejectionReason { get; set; }
 }
