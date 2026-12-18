@@ -51,3 +51,7 @@ A RESTful backend API for **Taw3ny**, a volunteer and charity management platfor
 5. **API Documentation:**
    - **Swagger UI:** `/` (root URL)
    - **Scalar API Reference:** `/scalar/v1`
+
+## Known issues
+
+- **Hardcoded Google Gemini API key.** The chatbot calls Gemini with a key written into the source in `Infrastructure/Services/ChatbotService.cs` and in `API/Program.cs` (`AddGeminiClient`). The repository is public, so the key should be revoked and replaced, and both places should read it from configuration (`Chatbot:GeminiApiKey`) instead.
