@@ -24,7 +24,7 @@ A RESTful backend API for **Taw3ny**, a volunteer and charity management platfor
 - `API/` — Web API entry point: controllers, FluentValidation validators and the validation filter, middleware, hubs, caching attributes, `ResultExtensions`, Mapster configuration (`Mapping/`), and the Scalar/Swagger setup. Controllers only bind the request, call a service and map its `Result` to a response.
 - `Core/` — Domain and contracts: entities (`BaseEntity`, `ISoftDeletable`, `Volunteer`, `Charity`, `Opportunity`, `DailyTask`, `Reward`, `Attendance`, `Notification`), enums (`Enums/`), shared primitives (`Common/`: `Result`, `Error`, `PaginatedList`), service and repository contracts (`Interfaces/`), specifications, every request/response contract (`DTOs/`, one folder per feature), static error classes (`Errors/`), settings (`Settings/`) and constants
 - `Infrastructure/` — EF Core `Taw3nyContext`, entity configurations (`Data/Configurations/`), migrations, data seeding, generic repository with unit of work and specification evaluator (`Repositories/`), and the service implementations (`Services/`)
-- `Taw3ny.sln` — .NET solution file
+- `Taw3ny.slnx` — .NET solution file (the XML solution format)
 
 ## Getting Started
 
