@@ -28,7 +28,8 @@
         </PackageReference>
         <PackageReference Include="MSCC.GenerativeAI" Version="2.4.0" />
         <PackageReference Include="OpenAI.API" Version="1.0.0" />
-        <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" Version="8.1.0" />
+        <PackageReference Include="Swashbuckle.AspNetCore" Version="8.1.0" />
+        <PackageReference Include="Swashbuckle.AspNetCore.Annotations" Version="8.1.0" />
     </ItemGroup>
 
     <ItemGroup>
