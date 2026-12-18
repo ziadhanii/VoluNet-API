@@ -91,6 +91,32 @@ namespace Infrastructure.Migrations
                     b.ToTable("Attendances", (string)null);
                 });
 
+            modelBuilder.Entity("Core.Entities.AttendanceProof", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AttendanceId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ImageUrl")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime>("UploadedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AttendanceId");
+
+                    b.ToTable("AttendanceProofs", (string)null);
+                });
+
             modelBuilder.Entity("Core.Entities.AuditEntry", b =>
                 {
                     b.Property<long>("Id")
@@ -962,6 +988,17 @@ namespace Infrastructure.Migrations
                     b.Navigation("Volunteer");
                 });
 
+            modelBuilder.Entity("Core.Entities.AttendanceProof", b =>
+                {
+                    b.HasOne("Core.Entities.Attendance", "Attendance")
+                        .WithMany("Proofs")
+                        .HasForeignKey("AttendanceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Attendance");
+                });
+
             modelBuilder.Entity("Core.Entities.Auth.AppUser", b =>
                 {
                     b.OwnsMany("Core.Entities.Auth.RefreshToken", "RefreshTokens", b1 =>
@@ -1157,6 +1194,11 @@ namespace Infrastructure.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Core.Entities.Attendance", b =>
+                {
+                    b.Navigation("Proofs");
                 });
 
             modelBuilder.Entity("Core.Entities.Auth.AppUser", b =>

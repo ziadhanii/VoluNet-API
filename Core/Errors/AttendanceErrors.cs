@@ -12,4 +12,6 @@ public static class AttendanceErrors
     public static readonly Error AlreadyConfirmed = new("Attendance.AlreadyConfirmed", "This attendance has already been decided.", 400);
     public static readonly Error NotScanned = new("Attendance.NotScanned", "The volunteer has not scanned this event yet.", 400);
     public static readonly Error InvalidHours = new("Attendance.InvalidHours", "The hours must be greater than zero and no more than 24.", 400);
+    public static readonly Error TooManyProofs = new("Attendance.TooManyProofs", "You can attach at most three photos to one attendance.", 400);
+    public static readonly Error NoProofsSupplied = new("Attendance.NoProofsSupplied", "Attach at least one photo.", 400);
 }

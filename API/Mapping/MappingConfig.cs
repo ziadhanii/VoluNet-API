@@ -129,7 +129,8 @@ public static class MappingConfig
             .Map(d => d.Duration, s => s.CheckOutTime.HasValue ? s.CheckOutTime.Value - s.CheckInTime : (TimeSpan?)null)
             .Map(d => d.IsActive, s => s.CheckOutTime == null)
             .Map(d => d.Status, s => s.CheckOutTime == null ? "Active" : "Completed")
-            .Map(d => d.Verification, s => s.VerificationStatus.ToString());
+            .Map(d => d.Verification, s => s.VerificationStatus.ToString())
+            .Map(d => d.ProofImageUrls, s => s.Proofs.Select(p => p.ImageUrl).ToList());
 
         config.NewConfig<Notification, NotificationResponse>();
     }

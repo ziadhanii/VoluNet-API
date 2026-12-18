@@ -9,7 +9,8 @@ public class AttendanceService(
     IMapper mapper,
     IAttendanceQrService qrService,
     INotificationDispatcher notificationDispatcher,
-    IVolunteerHoursCalculator hoursCalculator)
+    IVolunteerHoursCalculator hoursCalculator,
+    IImageService imageService)
     : IAttendanceService
 {
     public async Task<Result<AttendanceDto>> CheckInAsync(string volunteerId, string charityId, string? notes = null)
@@ -355,5 +356,50 @@ public class AttendanceService(
             return Result.Failure<VolunteerAttendanceRecordResponse>(AttendanceErrors.NotYourEvent);
 
         return await GetVolunteerRecordAsync(volunteerId);
+    }
+
+    public async Task<Result<AttendanceDto>> AddProofsAsync(int attendanceId, IReadOnlyList<ImageUpload> images,
+        string? volunteerId)
+    {
+        if (string.IsNullOrEmpty(volunteerId))
+            return Result.Failure<AttendanceDto>(AuthErrors.Unauthorized);
+
+        if (images.Count == 0)
+            return Result.Failure<AttendanceDto>(AttendanceErrors.NoProofsSupplied);
+
+        var attendance = await context.Attendances
+            .Include(a => a.Proofs)
+            .Include(a => a.Volunteer)
+            .Include(a => a.Charity)
+            .FirstOrDefaultAsync(a => a.Id == attendanceId);
+
+        if (attendance is null)
+            return Result.Failure<AttendanceDto>(AttendanceErrors.NotFound);
+
+        if (attendance.VolunteerId != volunteerId)
+            return Result.Failure<AttendanceDto>(AttendanceErrors.NotYourEvent);
+
+        if (attendance.VerificationStatus != AttendanceVerificationStatus.Pending)
+            return Result.Failure<AttendanceDto>(AttendanceErrors.AlreadyConfirmed);
+
+        if (attendance.Proofs.Count + images.Count > 3)
+            return Result.Failure<AttendanceDto>(AttendanceErrors.TooManyProofs);
+
+        foreach (var image in images)
+        {
+            var saved = await imageService.SaveAsync(image);
+            if (saved.IsFailure)
+                return Result.Failure<AttendanceDto>(saved.Error);
+
+            attendance.Proofs.Add(new AttendanceProof
+            {
+                ImageUrl = saved.Value,
+                UploadedAt = DateTime.UtcNow
+            });
+        }
+
+        await unitOfWork.CompleteAsync();
+
+        return Result.Success(mapper.Map<AttendanceDto>(attendance));
     }
 }

@@ -31,4 +31,5 @@ public class AttendanceDto
     public decimal? ConfirmedHours { get; set; }
     public DateTime? ConfirmedAt { get; set; }
     public string? RejectionReason { get; set; }
+    public List<string> ProofImageUrls { get; set; } = new();
 }

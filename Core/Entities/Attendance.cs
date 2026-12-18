@@ -27,6 +27,8 @@ public class Attendance : BaseEntity
 
     public string? RejectionReason { get; set; }
 
+    public List<AttendanceProof> Proofs { get; set; } = new();
+
     public Volunteer Volunteer { get; set; } = null!;
 
     public Charity Charity { get; set; } = null!;

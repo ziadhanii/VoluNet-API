@@ -33,6 +33,9 @@ public interface IAttendanceService
     
     Task<Result<List<AttendanceDto>>> GetPendingAttendanceAsync(int opportunityId, string? charityId);
 
+    Task<Result<AttendanceDto>> AddProofsAsync(int attendanceId, IReadOnlyList<ImageUpload> images,
+        string? volunteerId);
+
     
     Task<Result<VolunteerAttendanceRecordResponse>> GetVolunteerRecordForCharityAsync(string volunteerId,
         string? charityId);

@@ -11,6 +11,7 @@ public class AuthService(
     IConfiguration config,
     ILogger<AuthService> logger,
     INotificationDispatcher notificationDispatcher,
+    IImageService imageService,
     Taw3nyContext dbContext,
     IUnitOfWork unitOfWork,
     IMapper mapper)
@@ -279,7 +280,13 @@ public class AuthService(
                 .Where(vio => vio.VolunteerId == volunteerId);
             dbContext.VolunteersInOpportunities.RemoveRange(volunteersInOpportunities); 
             var attendances = dbContext.Attendances
-                .Where(a => a.VolunteerId == volunteerId);
+                .Include(a => a.Proofs)
+                .Where(a => a.VolunteerId == volunteerId)
+                .ToList();
+
+            foreach (var proof in attendances.SelectMany(a => a.Proofs))
+                await imageService.DeleteAsync(proof.ImageUrl);
+
             dbContext.Attendances.RemoveRange(attendances);
 
             
