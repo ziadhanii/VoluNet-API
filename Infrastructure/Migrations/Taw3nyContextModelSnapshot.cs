@@ -159,6 +159,9 @@ namespace Infrastructure.Migrations
                     b.Property<string>("Id")
                         .HasColumnType("nvarchar(450)");
 
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("FacebookLink")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
@@ -166,6 +169,9 @@ namespace Infrastructure.Migrations
                     b.Property<string>("InstagramLink")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
 
                     b.Property<string>("RegistrationNumber")
                         .HasMaxLength(100)
@@ -398,6 +404,9 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime?>("DateOfBirth")
                         .HasColumnType("datetime2");
 
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<int?>("Education")
                         .HasColumnType("int");
 
@@ -418,6 +427,9 @@ namespace Infrastructure.Migrations
 
                     b.PrimitiveCollection<string>("Interests")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
 
                     b.PrimitiveCollection<string>("Skills")
                         .HasColumnType("nvarchar(max)");
@@ -539,7 +551,8 @@ namespace Infrastructure.Migrations
                     b.HasIndex("OpportunityId");
 
                     b.HasIndex("VolunteerId", "OpportunityId")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[IsDeleted] = 0");
 
                     b.ToTable("VolunteersInOpportunities", (string)null);
                 });

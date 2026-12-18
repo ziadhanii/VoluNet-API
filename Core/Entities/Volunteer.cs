@@ -2,7 +2,7 @@ using Core.Entities.Auth;
 
 namespace Core.Entities;
 
-public class Volunteer
+public class Volunteer : ISoftDeletable
 {
     /// <summary>
     /// The volunteer's own key. It is the same value as the user's key and is
@@ -12,6 +12,9 @@ public class Volunteer
     public string Id { get; set; } = string.Empty;
 
     public AppUser User { get; set; } = null!;
+
+    public bool IsDeleted { get; set; }
+    public DateTime? DeletedAt { get; set; }
 
     public int TotalVolunteerHours { get; set; }
     //public int? TotalVolunteerHours => (HoursForOpportunities ?? 0) + (HoursForDailyTasks ?? 0);

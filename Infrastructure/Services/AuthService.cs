@@ -19,7 +19,7 @@ public class AuthService(
 
     public async Task<Result<AuthResponse>> RegisterVolunteerAsync(RegisterVolunteerRequest model)
     {
-        if (await accountManager.FindByEmailAsync(model.Email) != null)
+        if (await EmailIsTakenAsync(model.Email))
             return Result.Failure<AuthResponse>(AuthErrors.EmailAlreadyInUse);
 
         if (!model.HasAcceptedTerms)
@@ -43,7 +43,7 @@ public class AuthService(
 
     public async Task<Result<AuthResponse>> RegisterCharityAsync(RegisterCharityRequest model)
     {
-        if (await accountManager.FindByEmailAsync(model.Email) != null)
+        if (await EmailIsTakenAsync(model.Email))
             return Result.Failure<AuthResponse>(AuthErrors.EmailAlreadyInUse);
 
         if (!model.HasAcceptedTerms)
@@ -220,10 +220,18 @@ public class AuthService(
         if (roles.Contains(Roles.Volunteer))
         {
             await DeleteVolunteerRelatedData(user.Id);
+
+            var volunteer = await dbContext.Volunteers.FirstOrDefaultAsync(v => v.Id == user.Id);
+            if (volunteer != null)
+                dbContext.Volunteers.Remove(volunteer);
         }
         else if (roles.Contains(Roles.Charity))
         {
             await DeleteCharityRelatedData(user.Id);
+
+            var charity = await dbContext.Charities.FirstOrDefaultAsync(c => c.Id == user.Id);
+            if (charity != null)
+                dbContext.Charities.Remove(charity);
         }
 
         await accountManager.DeleteAsync(user);
@@ -448,6 +456,14 @@ public class AuthService(
             RefreshTokenExpiration = refreshToken.ExpiresOn
         };
     }
+
+    /// <summary>
+    /// Checks the whole user table, deleted rows included: a deleted account still
+    /// owns its email address, and letting it be registered again would leave two
+    /// rows that the sign-in path cannot tell apart.
+    /// </summary>
+    private async Task<bool> EmailIsTakenAsync(string email)
+        => await dbContext.Users.IgnoreQueryFilters().AnyAsync(u => u.Email == email);
 
     private async Task<AppUser> FindOrCreateAccountAsync(string email, string fullName, string profileImageUrl = null)
     {
