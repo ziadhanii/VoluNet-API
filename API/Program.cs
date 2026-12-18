@@ -63,6 +63,23 @@ builder.Services.AddAuthentication(options =>
                 new SymmetricSecurityKey(System.Text.Encoding.UTF8.GetBytes(builder.Configuration["JWT:Key"] ?? string.Empty)),
             ClockSkew = TimeSpan.Zero
         };
+        o.Events = new JwtBearerEvents
+        {
+            OnMessageReceived = context =>
+            {
+                // Browsers cannot set an Authorization header on a WebSocket handshake,
+                // so SignalR passes the token in the query string instead.
+                var accessToken = context.Request.Query["access_token"];
+
+                if (!string.IsNullOrEmpty(accessToken) &&
+                    context.HttpContext.Request.Path.StartsWithSegments("/hubs/notification"))
+                {
+                    context.Token = accessToken;
+                }
+
+                return Task.CompletedTask;
+            }
+        };
     });
 builder.Services.AddSingleton<IUserIdProvider, UidUserIdProvider>();
 builder.Services.AddHttpClient();
@@ -223,7 +240,7 @@ builder.Services.Configure<ApiBehaviorOptions>(options =>
 
 var app = builder.Build();
 
-app.MapHub<NotificationHub>("/notificationHub").RequireAuthorization();
+app.MapHub<NotificationHub>("/hubs/notification").RequireAuthorization();
 
 // Database Migration and Seeding
 using var scope = app.Services.CreateScope();
