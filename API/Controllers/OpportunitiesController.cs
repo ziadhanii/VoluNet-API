@@ -20,14 +20,6 @@ public class OpportunitiesController(IOpportunityService opportunityService, IEn
     
     
     
-    [HttpGet("all")]
-    [Authorize(Roles = $"{Roles.Volunteer},{Roles.Charity}")]
-    public async Task<IActionResult> GetAllOpportunities()
-    {
-        var result = await opportunityService.GetAllOpportunitiesAsync(User.GetEmail());
-
-        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
-    }
 
     
     
@@ -43,64 +35,23 @@ public class OpportunitiesController(IOpportunityService opportunityService, IEn
     
     
     
-    [Authorize(Roles = Roles.Volunteer)]
-    [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
-    [HttpGet("by-charityName")]
-    public async Task<IActionResult> GetOpportunitiesByCharityName(
-        [FromQuery] OpportunitySpecParams specParams)
-    {
-        var result = await opportunityService.GetOpportunitiesByCharityNameAsync(specParams, User.GetId());
 
-        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
-    }
+    
+    
+    
 
     
     
     
     [Authorize(Roles = Roles.Volunteer)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
-    [HttpGet("{charityId}")]
-    public async Task<IActionResult> GetOpportunitiesByCharityId(string charityId,
-        [FromQuery] OpportunitySpecParams specParams)
-    {
-        var result = await opportunityService.GetOpportunitiesByCharityIdAsync(
-            charityId, specParams, User.GetId());
-
-        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
-    }
-
-    
-    
-    
-    [Authorize(Roles = Roles.Volunteer)]
-    [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
-    [HttpGet("charities-names")]
+    [HttpGet("charity-names")]
     public async Task<IActionResult> GetCharitiesNames()
         => Ok(await opportunityService.GetCharityNamesAsync());
 
     
     
     
-    [HttpGet("category")]
-    [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
-    public IActionResult GetCategory() => Ok(enumService.GetCategories());
-
-    
-    
-    
-    [HttpPost]
-    [Authorize(Roles = Roles.Charity)]
-    [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
-    public async Task<IActionResult> CreateOpportunity(
-        [FromForm] CreateOpportunityRequest createOpportunityDto)
-    {
-        var result = await opportunityService.CreateOpportunityAsync(createOpportunityDto, User.GetId());
-
-        if (result.IsFailure)
-            return result.ToProblem();
-
-        return CreatedAtAction(nameof(GetOpportunity), new { id = result.Value!.Id }, result.Value);
-    }
 
     
     

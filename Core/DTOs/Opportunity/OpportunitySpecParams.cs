@@ -40,4 +40,6 @@ public class OpportunitySpecParams : PagedRequest
     public bool? HasSpace { get; set; }
 
     private string? location;
+
+    public string? CharityId { get; set; }
 }

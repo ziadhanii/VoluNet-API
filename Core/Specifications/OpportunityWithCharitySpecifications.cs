@@ -39,6 +39,7 @@ public class OpportunityWithCharitySpecifications : BaseSpecifications<Opportuni
             && (specParams.HasSpace == null || !specParams.HasSpace.Value ||
                 p.VolunteerOpportunities.Count < p.MaxVolunteers)
             && (string.IsNullOrEmpty(charityId) || p.CharityId == charityId)
+            && (string.IsNullOrEmpty(specParams.CharityId) || p.CharityId == specParams.CharityId)
             && (string.IsNullOrEmpty(charityName) || EF.Functions.Like(p.Charity.User.FullName.ToLower(), "%" + charityName.ToLower() + "%"))
             && (string.IsNullOrEmpty(volunteerId) || p.VolunteerOpportunities.All(vo => vo.VolunteerId != volunteerId))
             && (p.VolunteerOpportunities.Count < p.MaxVolunteers);
