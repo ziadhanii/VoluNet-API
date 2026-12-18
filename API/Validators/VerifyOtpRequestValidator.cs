@@ -3,9 +3,9 @@ using FluentValidation;
 
 namespace API.Validators;
 
-public class VerifyOtpDtoValidator : AbstractValidator<VerifyOtpRequest>
+public class VerifyOtpRequestValidator : AbstractValidator<VerifyOtpRequest>
 {
-    public VerifyOtpDtoValidator()
+    public VerifyOtpRequestValidator()
     {
         RuleFor(x => x.Email)
             .NotEmpty().WithMessage("Email is required.")

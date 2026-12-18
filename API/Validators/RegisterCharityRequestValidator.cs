@@ -20,14 +20,20 @@ public class RegisterCharityRequestValidator : AbstractValidator<RegisterCharity
             .MinimumLength(6).WithMessage("Password must be at least 6 characters long.");
 
         RuleFor(x => x.ConfirmPassword)
-            .NotEmpty().WithMessage("Confirm password is required.")
+            .NotEmpty().WithMessage("Password confirmation is required.")
             .Equal(x => x.Password).WithMessage("Passwords do not match.");
 
         RuleFor(x => x.PhoneNumber)
             .NotEmpty().WithMessage("Phone number is required.")
             .Matches(@"^\+?[0-9]{7,15}$").WithMessage("Invalid phone number.");
 
+        RuleFor(x => x.Address)
+            .NotEmpty().WithMessage("Address is required.");
+
+        RuleFor(x => x.RegistrationNumber)
+            .NotEmpty().WithMessage("Registration number is required.");
+
         RuleFor(x => x.HasAcceptedTerms)
-            .Equal(true).WithMessage("You need to accept the terms and conditions before registering.");
+            .Equal(true).WithMessage("Acceptance of terms is required.");
     }
 }

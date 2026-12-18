@@ -3,12 +3,12 @@ using FluentValidation;
 
 namespace API.Validators;
 
-public class UpdateRewardDtoValidator : AbstractValidator<UpdateRewardRequest>
+public class UpdateRewardRequestValidator : AbstractValidator<UpdateRewardRequest>
 {
-    public UpdateRewardDtoValidator()
+    public UpdateRewardRequestValidator()
     {
         RuleFor(x => x.Id)
-            .GreaterThan(0).WithMessage("Id must be greater than zero.");
+            .GreaterThan(0).WithMessage("Reward id is required.");
 
         RuleFor(x => x.Name)
             .NotEmpty().WithMessage("Name is required.");
@@ -18,5 +18,8 @@ public class UpdateRewardDtoValidator : AbstractValidator<UpdateRewardRequest>
 
         RuleFor(x => x.PointsRequired)
             .GreaterThan(0).WithMessage("Points required must be greater than zero.");
+
+        RuleFor(x => x.RewardImage)
+            .AllowedPictureExtension();
     }
 }

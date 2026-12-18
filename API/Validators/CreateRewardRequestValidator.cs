@@ -3,9 +3,9 @@ using FluentValidation;
 
 namespace API.Validators;
 
-public class CreateRewardDtoValidator : AbstractValidator<CreateRewardRequest>
+public class CreateRewardRequestValidator : AbstractValidator<CreateRewardRequest>
 {
-    public CreateRewardDtoValidator()
+    public CreateRewardRequestValidator()
     {
         RuleFor(x => x.Name)
             .NotEmpty().WithMessage("Name is required.");
@@ -15,5 +15,8 @@ public class CreateRewardDtoValidator : AbstractValidator<CreateRewardRequest>
 
         RuleFor(x => x.PointsRequired)
             .GreaterThan(0).WithMessage("Points required must be greater than zero.");
+
+        RuleFor(x => x.RewardImage)
+            .AllowedPictureExtension();
     }
 }

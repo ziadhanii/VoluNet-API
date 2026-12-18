@@ -3,9 +3,9 @@ using FluentValidation;
 
 namespace API.Validators;
 
-public class RejectionReasonDtoValidator : AbstractValidator<RejectionReasonRequest>
+public class RejectionReasonRequestValidator : AbstractValidator<RejectionReasonRequest>
 {
-    public RejectionReasonDtoValidator()
+    public RejectionReasonRequestValidator()
     {
         RuleFor(x => x.RejectionReason)
             .NotEmpty().WithMessage("Rejection reason cannot be empty.")

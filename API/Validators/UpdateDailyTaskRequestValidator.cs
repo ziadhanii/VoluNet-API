@@ -3,9 +3,9 @@ using FluentValidation;
 
 namespace API.Validators;
 
-public class UpdateDailyTaskDtoValidator : AbstractValidator<UpdateDailyTaskRequest>
+public class UpdateDailyTaskRequestValidator : AbstractValidator<UpdateDailyTaskRequest>
 {
-    public UpdateDailyTaskDtoValidator()
+    public UpdateDailyTaskRequestValidator()
     {
         RuleFor(x => x.Title)
             .MaximumLength(100).WithMessage("Title cannot exceed 100 characters.")
@@ -26,5 +26,12 @@ public class UpdateDailyTaskDtoValidator : AbstractValidator<UpdateDailyTaskRequ
         RuleFor(x => x.Benefits)
             .MaximumLength(500).WithMessage("Benefits cannot exceed 500 characters.")
             .When(x => x.Benefits is not null);
+
+        RuleFor(x => x.Location)
+            .MaximumLength(200).WithMessage("Location cannot exceed 200 characters.")
+            .When(x => x.Location is not null);
+
+        RuleFor(x => x.TaskPicture)
+            .AllowedPictureExtension();
     }
 }

@@ -20,14 +20,13 @@ public class RegisterVolunteerRequestValidator : AbstractValidator<RegisterVolun
             .MinimumLength(6).WithMessage("Password must be at least 6 characters long.");
 
         RuleFor(x => x.ConfirmPassword)
-            .NotEmpty().WithMessage("Confirm password is required.")
+            .NotEmpty().WithMessage("Password confirmation is required.")
             .Equal(x => x.Password).WithMessage("Passwords do not match.");
 
         RuleFor(x => x.PhoneNumber)
-            .NotEmpty().WithMessage("Phone number is required.")
-            .Matches(@"^\+?[0-9]{7,15}$").WithMessage("Invalid phone number.");
+            .NotEmpty().WithMessage("Phone number is required.");
 
         RuleFor(x => x.HasAcceptedTerms)
-            .Equal(true).WithMessage("Please accept the terms and conditions to proceed.");
+            .Equal(true).WithMessage("Acceptance of terms is required.");
     }
 }

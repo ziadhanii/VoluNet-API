@@ -3,9 +3,9 @@ using FluentValidation;
 
 namespace API.Validators;
 
-public class ChangePasswordDtoValidator : AbstractValidator<ChangePasswordRequest>
+public class ChangePasswordRequestValidator : AbstractValidator<ChangePasswordRequest>
 {
-    public ChangePasswordDtoValidator()
+    public ChangePasswordRequestValidator()
     {
         RuleFor(x => x.CurrentPassword)
             .NotEmpty().WithMessage("Current password is required.");

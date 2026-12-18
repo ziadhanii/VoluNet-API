@@ -18,5 +18,9 @@ public class ResetPasswordRequestValidator : AbstractValidator<ResetPasswordRequ
         RuleFor(x => x.NewPassword)
             .NotEmpty().WithMessage("New password is required.")
             .Length(6, 100).WithMessage("Password must be between 6 and 100 characters.");
+
+        RuleFor(x => x.ConfirmPassword)
+            .NotEmpty().WithMessage("Password confirmation is required.")
+            .Equal(x => x.NewPassword).WithMessage("The password and confirmation do not match.");
     }
 }
