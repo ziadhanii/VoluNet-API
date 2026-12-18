@@ -6,7 +6,7 @@ namespace API.Controllers;
 public class AttendanceController(IAttendanceService attendanceService, IQRCodeService qrCodeService)
     : BaseApiController
 {
-    [HttpGet("qrcode")]
+    [HttpGet("qr-code")]
     [Authorize(Roles = Roles.Charity)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
     public async Task<IActionResult> GetQrCode()
@@ -22,7 +22,7 @@ public class AttendanceController(IAttendanceService attendanceService, IQRCodeS
         return File(qrCode.Value, "image/png");
     }
 
-    [HttpGet("qrcode-pdf")]
+    [HttpGet("qr-code/file")]
     [Authorize(Roles = Roles.Charity)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
     public async Task<IActionResult> GetQrCodeAsPdf()
@@ -38,20 +38,7 @@ public class AttendanceController(IAttendanceService attendanceService, IQRCodeS
         return File(qrCode.Value, "application/pdf", $"QRCode-{charityId}.pdf");
     }
 
-    [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
-    [HttpGet("qr-test-for-mobile-app-in-swagger-to-integration")]
-    [Cache(CacheResource.AttendanceQrCode, 300)]
-    public async Task<IActionResult> Test()
-    {
-        const string charityId = "2bd05bcf-ab2e-481e-83d4-94cdf63360e3";
-        var qrCode = await qrCodeService.GenerateQRCodeAsync(charityId);
-        if (qrCode.IsFailure)
-            return Result.Failure(qrCode.Error).ToProblem();
-
-        return File(qrCode.Value, "image/png");
-    }
-
-    [HttpPost("scan")]
+    [HttpPost("scans")]
     [Authorize(Roles = Roles.Volunteer)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
     public async Task<IActionResult> ScanQrCode([FromBody] QrCodeScanRequest request)
@@ -88,7 +75,7 @@ public class AttendanceController(IAttendanceService attendanceService, IQRCodeS
     
     
     
-    [HttpGet("event-qr/{opportunityId:int}")]
+    [HttpGet("events/{opportunityId:int}/qr-code")]
     [Authorize(Roles = Roles.Charity)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
     public async Task<IActionResult> GetEventQr(int opportunityId)
@@ -102,7 +89,7 @@ public class AttendanceController(IAttendanceService attendanceService, IQRCodeS
     
     
     
-    [HttpPost("event-scan")]
+    [HttpPost("event-scans")]
     [Authorize(Roles = Roles.Volunteer)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
     public async Task<IActionResult> ScanEvent([FromBody] QrCodeScanRequest request)
@@ -195,37 +182,31 @@ public class AttendanceController(IAttendanceService attendanceService, IQRCodeS
         return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
     }
 
-    [HttpGet("volunteer")]
-    [Authorize(Roles = Roles.Volunteer)]
+    [HttpGet]
+    [Authorize(Roles = Roles.Volunteer + "," + Roles.Charity)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
-    public async Task<IActionResult> GetVolunteerAttendance([FromQuery] AttendanceFilterRequest request)
+    public async Task<IActionResult> GetAttendance([FromQuery] AttendanceFilterRequest request)
     {
-        var volunteerId = User.GetId();
-        if (string.IsNullOrEmpty(volunteerId))
+        var userId = User.GetId();
+        if (string.IsNullOrEmpty(userId))
             return Result.Failure(AuthErrors.Unauthorized).ToProblem();
 
-        var result = await attendanceService.GetVolunteerAttendanceAsync(
-            volunteerId, request.StartDate, request.EndDate, request.Page, request.PageSize);
+        if (User.IsInRole(Roles.Volunteer))
+        {
+            var volunteerResult = await attendanceService.GetVolunteerAttendanceAsync(
+                userId, request.StartDate, request.EndDate, request.Page, request.PageSize);
 
-        return result.IsSuccess
-            ? Ok(new PagedResponse<AttendanceDto>(result.Value.Attendances, result.Value.TotalCount))
-            : result.ToProblem();
-    }
+            return volunteerResult.IsSuccess
+                ? Ok(new PagedResponse<AttendanceDto>(volunteerResult.Value.Attendances,
+                    volunteerResult.Value.TotalCount))
+                : volunteerResult.ToProblem();
+        }
 
-    [HttpGet("charity")]
-    [Authorize(Roles = Roles.Charity)]
-    [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
-    public async Task<IActionResult> GetCharityAttendance([FromQuery] AttendanceFilterRequest request)
-    {
-        var charityId = User.GetId();
-        if (string.IsNullOrEmpty(charityId))
-            return Result.Failure(AuthErrors.Unauthorized).ToProblem();
+        var charityResult = await attendanceService.GetCharityAttendanceAsync(
+            userId, request.StartDate, request.EndDate, request.Page, request.PageSize);
 
-        var result = await attendanceService.GetCharityAttendanceAsync(
-            charityId, request.StartDate, request.EndDate, request.Page, request.PageSize);
-
-        return result.IsSuccess
-            ? Ok(new PagedResponse<AttendanceDto>(result.Value.Attendances, result.Value.TotalCount))
-            : result.ToProblem();
+        return charityResult.IsSuccess
+            ? Ok(new PagedResponse<AttendanceDto>(charityResult.Value.Attendances, charityResult.Value.TotalCount))
+            : charityResult.ToProblem();
     }
 }
