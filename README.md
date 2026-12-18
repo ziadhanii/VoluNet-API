@@ -8,8 +8,8 @@ A RESTful backend API for **Taw3ny**, a volunteer and charity management platfor
 - **Architecture:** Clean / Layered Architecture (`API`, `Core`, `Infrastructure`)
 - **Database & ORM:** SQL Server with Entity Framework Core & Soft Delete (`ISoftDeletable` + global query filters)
 - **Patterns & Abstractions:**
-  - **Result Pattern:** `Result`, `Result<T>`, `Error`, and `ResultExtensions.ToProblem()` (`ProblemDetails`) with centralized static error classes under `Core/Abstractions/Errors/`
-  - **Pagination:** `PaginatedList<T>` under `API/Abstractions/`
+  - **Result Pattern:** `Result`, `Result<T>`, `Error`, and `ResultExtensions.ToProblem()` (`ProblemDetails`) with centralized static error classes under `Core/Errors/`
+  - **Pagination:** `PaginatedList<T>` under `Core/Common/`
   - **Repository & Unit of Work:** Generic repository with Specifications (`SpecificationsEvaluator`)
 - **Validation:** FluentValidation (`ValidationFilter` + `record` DTOs)
 - **Object Mapping:** Mapster (`Mapster` + `Mapster.DependencyInjection`) with unified `PictureUrlHelper`
@@ -21,9 +21,9 @@ A RESTful backend API for **Taw3ny**, a volunteer and charity management platfor
 
 ## Project Structure
 
-- `API/` — Web API entry point, controllers, FluentValidation validators & filter, abstractions (`PaginatedList`, `ResultExtensions`), Mapster configuration, middleware, and Scalar/Swagger setup
-- `Core/` — Domain entities (`ISoftDeletable`, `BaseEntity`, `Volunteer`, `Charity`, `Opportunity`, `DailyTask`, `Reward`, `Attendance`, `Notification`), Result/Error abstractions, interfaces, and specifications
-- `Infrastructure/` — EF Core `Taw3nyContext`, entity configurations, migrations, data seeding, repositories, and service implementations
+- `API/` — Web API entry point: controllers, FluentValidation validators and the validation filter, middleware, hubs, caching attributes, `ResultExtensions`, Mapster configuration (`Mapping/`), and the Scalar/Swagger setup. Controllers only bind the request, call a service and map its `Result` to a response.
+- `Core/` — Domain and contracts: entities (`BaseEntity`, `ISoftDeletable`, `Volunteer`, `Charity`, `Opportunity`, `DailyTask`, `Reward`, `Attendance`, `Notification`), enums (`Enums/`), shared primitives (`Common/`: `Result`, `Error`, `PaginatedList`), service and repository contracts (`Interfaces/`), specifications, every request/response contract (`DTOs/`, one folder per feature), static error classes (`Errors/`), settings (`Settings/`) and constants
+- `Infrastructure/` — EF Core `Taw3nyContext`, entity configurations (`Data/Configurations/`), migrations, data seeding, generic repository with unit of work and specification evaluator (`Repositories/`), and the service implementations (`Services/`)
 - `Taw3ny.sln` — .NET solution file
 
 ## Getting Started
