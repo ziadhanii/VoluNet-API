@@ -2,7 +2,8 @@ using Core.Common;
 using Core.DTOs.Opportunity;
 using Core.Errors;
 using Core.Interfaces;
-using Core.Specifications.OpportunitySpecifications;
+using Core.DTOs.Opportunity;
+using Core.Specifications;
 using MapsterMapper;
 using Microsoft.AspNetCore.Identity;
 

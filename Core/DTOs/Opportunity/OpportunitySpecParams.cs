@@ -1,6 +1,6 @@
 using Core.Enums;
 
-namespace Core.Specifications.OpportunitySpecifications;
+namespace Core.DTOs.Opportunity;
 
 public class OpportunitySpecParams
 {

@@ -1,4 +1,4 @@
-namespace Core.Specifications;
+namespace Core.DTOs.Pagination;
 
 public class SpecParams
 {
