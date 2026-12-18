@@ -19,6 +19,7 @@ public class Taw3nyContext : IdentityDbContext<AppUser>
     public DbSet<VolunteerReward> VolunteerRewards { get; set; }
     public DbSet<AuditEntry> AuditEntries { get; set; }
     public DbSet<AttendanceProof> AttendanceProofs { get; set; }
+    public DbSet<HoursCertificate> HoursCertificates { get; set; }
 
     public Taw3nyContext(DbContextOptions<Taw3nyContext> options)
         : base(options)
