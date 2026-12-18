@@ -56,6 +56,18 @@ public class OpportunitiesController(IOpportunityService opportunityService, IEn
     
     
     
+    [HttpPost]
+    [Authorize(Roles = Roles.Charity)]
+    [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
+    [ProducesResponseType(typeof(OpportunityResponse), StatusCodes.Status201Created)]
+    public async Task<IActionResult> CreateOpportunity([FromForm] CreateOpportunityRequest request)
+    {
+        var result = await opportunityService.CreateOpportunityAsync(request, User.GetId());
+
+        return result.IsSuccess ? CreatedAtAction(nameof(GetOpportunity), new { id = result.Value.Id }, result.Value)
+            : result.ToProblem();
+    }
+
     [HttpPut("{id:int}")]
     [Authorize(Roles = Roles.Charity)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
