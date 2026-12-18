@@ -26,33 +26,23 @@ public class Taw3nyContext : IdentityDbContext<IdentityUser>
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
+        base.OnModelCreating(builder);
+
+        // Applied after the Identity base model so the entity configurations win
+        // over the default table names and schema Identity sets up.
         builder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
 
-        base.OnModelCreating(builder);
-        builder.Entity<IdentityUser>().ToTable("Users", "security");
-        builder.Entity<IdentityRole>().ToTable("Roles", "security");
-        builder.Entity<IdentityUserRole<string>>().ToTable("UserRoles", "security");
-        builder.Entity<IdentityUserClaim<string>>().ToTable("UserClaims", "security");
-        builder.Entity<IdentityUserLogin<string>>().ToTable("UserLogins", "security");
-        builder.Entity<IdentityRoleClaim<string>>().ToTable("RoleClaims", "security");
-        builder.Entity<IdentityUserToken<string>>().ToTable("UserTokens", "security");
+        ApplySoftDeleteQueryFilters(builder);
+    }
 
-        
-        
-        // Configure many-to-many relationship between Volunteer and DailyTask
-        builder.Entity<VolunteerDailyTask>()
-            .HasOne(vdt => vdt.Volunteer)
-            .WithMany(v => v.VolunteerDailyTasks)
-            .HasForeignKey(vdt => vdt.VolunteerId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.Entity<VolunteerDailyTask>()
-            .HasOne(vdt => vdt.DailyTask)
-            .WithMany(dt => dt.VolunteerDailyTasks)
-            .HasForeignKey(vdt => vdt.DailyTaskId)
-            .OnDelete(DeleteBehavior.Cascade);
-
-        // Global query filter for Soft Delete on all root ISoftDeletable entities
+    /// <summary>
+    /// Every root entity that implements <see cref="ISoftDeletable"/> gets a global
+    /// filter, so deleted rows are never read. This is a convention over the whole
+    /// model rather than configuration of one entity, which is why it is not an
+    /// IEntityTypeConfiguration.
+    /// </summary>
+    private static void ApplySoftDeleteQueryFilters(ModelBuilder builder)
+    {
         foreach (var entityType in builder.Model.GetEntityTypes())
         {
             if (entityType.BaseType == null && typeof(ISoftDeletable).IsAssignableFrom(entityType.ClrType))
