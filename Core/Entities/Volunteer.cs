@@ -1,9 +1,18 @@
-using System.ComponentModel.DataAnnotations.Schema;
+using Core.Entities.Auth;
 
 namespace Core.Entities;
 
-public class Volunteer : Account
+public class Volunteer
 {
+    /// <summary>
+    /// The volunteer's own key. It is the same value as the user's key and is
+    /// also the foreign key to it, so every id the app and the client already
+    /// hold keeps pointing at the same person.
+    /// </summary>
+    public string Id { get; set; } = string.Empty;
+
+    public AppUser User { get; set; } = null!;
+
     public int TotalVolunteerHours { get; set; }
     //public int? TotalVolunteerHours => (HoursForOpportunities ?? 0) + (HoursForDailyTasks ?? 0);
     public int? HoursForOpportunities { get; set; }

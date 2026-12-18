@@ -47,7 +47,7 @@ public class QrCodeService(Taw3nyContext context) : IQRCodeService
         var subTitleFont = FontFactory.GetFont(FontFactory.HELVETICA, 14, BaseColor.DARK_GRAY);
 
         document.Add(new Paragraph("Taw3ny Attendance QR Code", titleFont) { Alignment = Element.ALIGN_CENTER });
-        document.Add(new Paragraph($"Charity: {charity.FullName}", subTitleFont) { Alignment = Element.ALIGN_CENTER });
+        document.Add(new Paragraph($"Charity: {charity.User.FullName}", subTitleFont) { Alignment = Element.ALIGN_CENTER });
         document.Add(new Paragraph($"Generated on: {DateTime.Now:g}", subTitleFont) { Alignment = Element.ALIGN_CENTER });
         document.Add(Chunk.NEWLINE);
         document.Add(Chunk.NEWLINE);

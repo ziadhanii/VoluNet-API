@@ -13,7 +13,7 @@ public class OpportunityService(
     IUnitOfWork unitOfWork,
     IMapper mapper,
     IPictureService pictureService,
-    UserManager<Account> accountManager)
+    UserManager<AppUser> accountManager)
     : IOpportunityService
 {
     public async Task<Result<PaginatedList<OpportunityResponse>>> GetOpportunitiesAsync(
@@ -100,7 +100,7 @@ public class OpportunityService(
     public async Task<IReadOnlyList<string>> GetCharityNamesAsync()
     {
         var charities = await unitOfWork.Repository<Charity>().GetAllAsync();
-        return charities.Select(c => c.FullName).Distinct().ToList();
+        return charities.Select(c => c.User.FullName).Distinct().ToList();
     }
 
     public async Task<Result<OpportunityResponse>> CreateOpportunityAsync(CreateOpportunityRequest request,
@@ -201,13 +201,16 @@ public class OpportunityService(
         if (user == null)
             return Result.Failure<OpportunityWithCharitySpecifications>(AuthErrors.UserNotFound);
 
-        return user switch
-        {
-            Charity charity => Result.Success(
-                new OpportunityWithCharitySpecifications(specParams, charityId: charity.Id, applyPagination: applyPagination)),
-            Volunteer volunteer => Result.Success(
-                new OpportunityWithCharitySpecifications(specParams, volunteerId: volunteer.Id, applyPagination: applyPagination)),
-            _ => Result.Failure<OpportunityWithCharitySpecifications>(OpportunityErrors.UnsupportedAccountType)
-        };
+        var roles = await accountManager.GetRolesAsync(user);
+
+        if (roles.Contains(Roles.Charity))
+            return Result.Success(new OpportunityWithCharitySpecifications(specParams, charityId: user.Id,
+                applyPagination: applyPagination));
+
+        if (roles.Contains(Roles.Volunteer))
+            return Result.Success(new OpportunityWithCharitySpecifications(specParams, volunteerId: user.Id,
+                applyPagination: applyPagination));
+
+        return Result.Failure<OpportunityWithCharitySpecifications>(OpportunityErrors.UnsupportedAccountType);
     }
 }

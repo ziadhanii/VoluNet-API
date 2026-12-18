@@ -61,7 +61,7 @@ public class CategoryDistributionSpecification : BaseSpecifications<Opportunity>
 public class ActiveCharitiesSpecification : BaseSpecifications<Charity>
 {
     public ActiveCharitiesSpecification()
-        : base(c => c.EmailConfirmed)
+        : base(c => c.User.EmailConfirmed)
     {
     }
 }
@@ -69,7 +69,7 @@ public class ActiveCharitiesSpecification : BaseSpecifications<Charity>
 public class ActiveVolunteersSpecification : BaseSpecifications<Volunteer>
 {
     public ActiveVolunteersSpecification()
-        : base(v => v.EmailConfirmed)
+        : base(v => v.User.EmailConfirmed)
     {
     }
 }

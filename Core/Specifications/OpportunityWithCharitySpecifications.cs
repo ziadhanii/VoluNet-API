@@ -34,15 +34,13 @@ public class OpportunityWithCharitySpecifications : BaseSpecifications<Opportuni
             (string.IsNullOrEmpty(specParams.Search) ||
              EF.Functions.Like(p.Title.ToLower(), "%" + specParams.Search.ToLower() + "%") ||
              EF.Functions.Like(p.Id.ToString(), "%" + specParams.Search + "%") ||
-             EF.Functions.Like(p.Charity.FullName.ToLower(), "%" + specParams.Search.ToLower() + "%"))
+             EF.Functions.Like(p.Charity.User.FullName.ToLower(), "%" + specParams.Search.ToLower() + "%"))
             && (specParams.Category == null || p.Category == specParams.Category)
             && (string.IsNullOrEmpty(charityId) || p.CharityId == charityId)
-            && (string.IsNullOrEmpty(charityName) || EF.Functions.Like(p.Charity.FullName.ToLower(), "%" + charityName.ToLower() + "%"))
+            && (string.IsNullOrEmpty(charityName) || EF.Functions.Like(p.Charity.User.FullName.ToLower(), "%" + charityName.ToLower() + "%"))
             && (string.IsNullOrEmpty(volunteerId) || p.VolunteerOpportunities.All(vo => vo.VolunteerId != volunteerId))
             && (p.VolunteerOpportunities.Count < p.MaxVolunteers);
     }
-
-    /*************  ✨ Windsurf Command ⭐  *************/
     /// <summary>
     /// Applies sorting and pagination to the opportunities based on the specified sorting option and pagination parameters.
     /// If a specific sorting option is provided, the opportunities are sorted accordingly.

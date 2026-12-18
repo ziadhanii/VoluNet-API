@@ -16,7 +16,7 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 builder.Services.AddDbContext<Taw3nyContext>(options => options.UseSqlServer(connectionString));
 
 // Identity Configuration
-builder.Services.AddIdentity<Account, IdentityRole>(options =>
+builder.Services.AddIdentity<AppUser, IdentityRole>(options =>
     {
         options.Password.RequiredUniqueChars = 0;
         options.Password.RequireNonAlphanumeric = false;
@@ -25,18 +25,8 @@ builder.Services.AddIdentity<Account, IdentityRole>(options =>
         options.Password.RequireLowercase = false;
         options.Password.RequiredLength = 6;
         options.Tokens.ProviderMap.Add("Default",
-            new TokenProviderDescriptor(typeof(DataProtectorTokenProvider<Account>)));
+            new TokenProviderDescriptor(typeof(DataProtectorTokenProvider<AppUser>)));
     })
-    .AddEntityFrameworkStores<Taw3nyContext>()
-    .AddDefaultTokenProviders();
-
-builder.Services.AddIdentityCore<Volunteer>()
-    .AddRoles<IdentityRole>()
-    .AddEntityFrameworkStores<Taw3nyContext>()
-    .AddDefaultTokenProviders();
-
-builder.Services.AddIdentityCore<Charity>()
-    .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<Taw3nyContext>()
     .AddDefaultTokenProviders();
 
@@ -248,13 +238,12 @@ var services = scope.ServiceProvider;
 var dbContext = services.GetRequiredService<Taw3nyContext>();
 var loggerFactory = services.GetRequiredService<ILoggerFactory>();
 var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
-var userManager = services.GetRequiredService<UserManager<Account>>();
-var userManagerCharity = services.GetRequiredService<UserManager<Charity>>();
+var userManager = services.GetRequiredService<UserManager<AppUser>>();
 try
 {
     await dbContext.Database.MigrateAsync();
     await Taw3nyContextSeed.SeedRolesAsync(roleManager);
-    await Taw3nyContextSeed.SeedDataAsync(dbContext, userManagerCharity);
+    await Taw3nyContextSeed.SeedDataAsync(dbContext, userManager);
     await Taw3nyContextSeed.SeedDailyTasksData(dbContext);
     await Taw3nyContextSeed.SeedOpportunitiesAsync(dbContext);
     await Taw3nyContextSeed.SeedAdminAsync(userManager, roleManager);

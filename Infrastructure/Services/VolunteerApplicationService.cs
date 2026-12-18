@@ -94,7 +94,7 @@ public class VolunteerApplicationService(
             $"لقد قدمت طلبك لفرصة: '{opportunity.Title}' . نأمل أن يتم النظر في طلبك والموافقة عليه قريبًا. شكرًا لاهتمامك ومشاركتك.";
 
         var charity = await unitOfWork.Repository<Charity>().GetByIdAsync(opportunity.CharityId);
-        var charityName = charity?.FullName ?? "الجمعية غير محددة";
+        var charityName = charity?.User.FullName ?? "الجمعية غير محددة";
 
         await notificationService.AddNotificationAsync(new Notification
         {
@@ -112,7 +112,7 @@ public class VolunteerApplicationService(
             ReceiverName = volunteerName,
             SenderId = opportunity.CharityId,
             SenderName = charityName,
-            SenderPictureUrl = charity?.PictureUrl,
+            SenderPictureUrl = charity?.User.PictureUrl,
             Title = "تقديم طلب تطوع",
             Message = volunteerMessage,
         });
@@ -156,11 +156,11 @@ public class VolunteerApplicationService(
         await unitOfWork.CompleteAsync();
 
         var charity = await unitOfWork.Repository<Charity>().GetByIdAsync(volunteerApplication.Opportunity.CharityId);
-        var charityName = charity?.FullName ?? "الجمعية غير محددة";
+        var charityName = charity?.User.FullName ?? "الجمعية غير محددة";
         await notificationService.AddNotificationAsync(new Notification
         {
             ReceiverId = volunteerApplication.VolunteerId,
-            ReceiverName = volunteerApplication.Volunteer.FullName,
+            ReceiverName = volunteerApplication.Volunteer.User.FullName,
             SenderId = charity?.Id ?? string.Empty,
             SenderName = charityName,
             Title = "ايضاح سبب رفض طلب تطوع",
@@ -197,7 +197,7 @@ public class VolunteerApplicationService(
         await unitOfWork.CompleteAsync();
 
         var charity = await unitOfWork.Repository<Charity>().GetByIdAsync(opportunity.CharityId);
-        var charityName = charity?.FullName ?? "الجمعية غير محددة";
+        var charityName = charity?.User.FullName ?? "الجمعية غير محددة";
 
         await notificationService.AddNotificationAsync(new Notification
         {
@@ -252,14 +252,14 @@ public class VolunteerApplicationService(
         volunteerApplication.Volunteer.TotalPoints += (int)newHours;
 
         var charity = await unitOfWork.Repository<Charity>().GetByIdAsync(volunteerApplication.Opportunity.CharityId);
-        var charityName = charity?.FullName ?? "الجمعية غير محددة";
+        var charityName = charity?.User.FullName ?? "الجمعية غير محددة";
 
         await unitOfWork.CompleteAsync();
 
         await notificationService.AddNotificationAsync(new Notification
         {
             ReceiverId = volunteerApplication.VolunteerId,
-            ReceiverName = volunteerApplication.Volunteer.FullName,
+            ReceiverName = volunteerApplication.Volunteer.User.FullName,
             SenderId = charity?.Id ?? string.Empty,
             SenderName = charityName,
             Title = "تقييم مشاركة",
@@ -291,14 +291,14 @@ public class VolunteerApplicationService(
             volunteerApplication.RejectionReason = null;
 
         var charity = await unitOfWork.Repository<Charity>().GetByIdAsync(volunteerApplication.Opportunity.CharityId);
-        var charityName = charity?.FullName ?? "الجمعية غير محددة";
+        var charityName = charity?.User.FullName ?? "الجمعية غير محددة";
 
         await unitOfWork.CompleteAsync();
 
         await notificationService.AddNotificationAsync(new Notification
         {
             ReceiverId = volunteerApplication.VolunteerId,
-            ReceiverName = volunteerApplication.Volunteer.FullName,
+            ReceiverName = volunteerApplication.Volunteer.User.FullName,
             SenderId = charity?.Id ?? string.Empty,
             SenderName = charityName,
             Title = notificationTitle,

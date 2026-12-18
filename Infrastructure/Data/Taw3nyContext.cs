@@ -4,7 +4,7 @@ using Core.Entities.Auth;
 
 namespace Infrastructure.Data;
 
-public class Taw3nyContext : IdentityDbContext<IdentityUser>
+public class Taw3nyContext : IdentityDbContext<AppUser>
 {
     public DbSet<Volunteer> Volunteers { get; set; }
     public DbSet<Charity> Charities { get; set; }

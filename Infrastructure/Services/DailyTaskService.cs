@@ -11,7 +11,8 @@ namespace Infrastructure.Services;
 public class DailyTaskService(
     IUnitOfWork unitOfWork,
     IMapper mapper,
-    UserManager<Volunteer> volunteerManager,
+    UserManager<AppUser> userManager,
+    Taw3nyContext dbContext,
     IPictureService pictureService)
     : IDailyTaskService
 {
@@ -131,10 +132,6 @@ public class DailyTaskService(
         volunteer.TotalPoints += task.Hours;
         volunteer.HoursForDailyTasks = (volunteer.HoursForDailyTasks ?? 0) + task.Hours;
 
-        var result = await volunteerManager.UpdateAsync(volunteer);
-        if (!result.Succeeded)
-            return Result.Failure(DailyTaskErrors.UpdateHoursFailed);
-
         await unitOfWork.CompleteAsync();
         return Result.Success();
     }
@@ -163,10 +160,6 @@ public class DailyTaskService(
         volunteer.TotalVolunteerHours = Math.Max(0, volunteer.TotalVolunteerHours - task.Hours);
         if (volunteer.HoursForDailyTasks.HasValue)
             volunteer.HoursForDailyTasks = Math.Max(0, volunteer.HoursForDailyTasks.Value - task.Hours);
-
-        var result = await volunteerManager.UpdateAsync(volunteer);
-        if (!result.Succeeded)
-            return Result.Failure(DailyTaskErrors.UpdateHoursFailed);
 
         await unitOfWork.CompleteAsync();
         return Result.Success();
@@ -204,7 +197,7 @@ public class DailyTaskService(
         if (string.IsNullOrEmpty(volunteerEmail))
             return Result.Failure<IEnumerable<DailyTaskResponse>>(AuthErrors.Unauthorized);
 
-        var volunteer = await volunteerManager.FindByEmailAsync(volunteerEmail);
+        var volunteer = await FindVolunteerAsync(volunteerEmail);
         if (volunteer == null)
             return Result.Failure<IEnumerable<DailyTaskResponse>>(VolunteerErrors.NotFound);
 
@@ -228,7 +221,11 @@ public class DailyTaskService(
         if (string.IsNullOrEmpty(volunteerEmail))
             return null;
 
-        return await volunteerManager.FindByEmailAsync(volunteerEmail);
+        var user = await userManager.FindByEmailAsync(volunteerEmail);
+        if (user == null)
+            return null;
+
+        return await dbContext.Volunteers.FirstOrDefaultAsync(v => v.Id == user.Id);
     }
 
     private async Task<HashSet<int>> GetCompletedTaskIdsForVolunteer(string volunteerId)
@@ -244,7 +241,7 @@ public class DailyTaskService(
         if (string.IsNullOrEmpty(volunteerEmail))
             return Result.Failure<(Volunteer, DailyTask)>(AuthErrors.Unauthorized);
 
-        var volunteer = await volunteerManager.FindByEmailAsync(volunteerEmail);
+        var volunteer = await FindVolunteerAsync(volunteerEmail);
         if (volunteer == null)
             return Result.Failure<(Volunteer, DailyTask)>(VolunteerErrors.NotFound);
 

@@ -6,9 +6,7 @@ using Facebook;
 namespace Infrastructure.Services;
 
 public class AuthService(
-    UserManager<Volunteer> volunteerManager,
-    UserManager<Charity> charityManager,
-    UserManager<Account> accountManager,
+    UserManager<AppUser> accountManager,
     IOptions<JwtSettings> jwt,
     IEmailService emailService,
     IOTPService otpService,
@@ -21,34 +19,38 @@ public class AuthService(
 
     public async Task<Result<AuthResponse>> RegisterVolunteerAsync(RegisterVolunteerRequest model)
     {
-        if (await volunteerManager.FindByEmailAsync(model.Email) != null)
+        if (await accountManager.FindByEmailAsync(model.Email) != null)
             return Result.Failure<AuthResponse>(AuthErrors.EmailAlreadyInUse);
 
         if (!model.HasAcceptedTerms)
             return Result.Failure<AuthResponse>(AuthErrors.TermsNotAccepted);
 
-        var volunteer = mapper.Map<Volunteer>(model);
+        var user = mapper.Map<AppUser>(model);
 
-        var result = await volunteerManager.CreateAsync(volunteer, model.Password);
+        var result = await accountManager.CreateAsync(user, model.Password);
         if (!result.Succeeded)
         {
             throw new Exception(string.Join(", ", result.Errors.Select(e => e.Description)));
         }
 
-        await volunteerManager.AddToRoleAsync(volunteer, Roles.Volunteer);
-        return Result.Success(await GenerateAuthModel(volunteer));
+        await accountManager.AddToRoleAsync(user, Roles.Volunteer);
+
+        dbContext.Volunteers.Add(new Volunteer { Id = user.Id });
+        await dbContext.SaveChangesAsync();
+
+        return Result.Success(await GenerateAuthModel(user));
     }
 
     public async Task<Result<AuthResponse>> RegisterCharityAsync(RegisterCharityRequest model)
     {
-        if (await charityManager.FindByEmailAsync(model.Email) != null)
+        if (await accountManager.FindByEmailAsync(model.Email) != null)
             return Result.Failure<AuthResponse>(AuthErrors.EmailAlreadyInUse);
 
         if (!model.HasAcceptedTerms)
             return Result.Failure<AuthResponse>(AuthErrors.TermsNotAccepted);
 
-        var charity = mapper.Map<Charity>(model);
-        var result = await charityManager.CreateAsync(charity, model.Password);
+        var user = mapper.Map<AppUser>(model);
+        var result = await accountManager.CreateAsync(user, model.Password);
 
         if (!result.Succeeded)
         {
@@ -56,8 +58,19 @@ public class AuthService(
                 string.Join(", ", result.Errors.Select(e => e.Description)), 400));
         }
 
-        await charityManager.AddToRoleAsync(charity, Roles.Charity);
-        return Result.Success(await GenerateAuthModel(charity));
+        await accountManager.AddToRoleAsync(user, Roles.Charity);
+
+        dbContext.Charities.Add(new Charity
+        {
+            Id = user.Id,
+            FacebookLink = model.FacebookLink,
+            InstagramLink = model.InstagramLink,
+            WebsiteUrl = model.WebsiteUrl,
+            RegistrationNumber = model.RegistrationNumber
+        });
+        await dbContext.SaveChangesAsync();
+
+        return Result.Success(await GenerateAuthModel(user));
     }
 
     public async Task<Result<AuthResponse>> LoginAsync(LoginRequest model)
@@ -147,8 +160,7 @@ public class AuthService(
 
     public async Task<List<Volunteer>> GetAllVolunteersAsync()
     {
-        var volunteers = await volunteerManager.Users.ToListAsync();
-        return volunteers;
+        return await dbContext.Volunteers.ToListAsync();
     }
 
     public async Task<Result> ChangePasswordAsync(string? email, ChangePasswordRequest request)
@@ -202,16 +214,16 @@ public class AuthService(
         var user = await accountManager.FindByEmailAsync(email);
         if (user == null) return false;
 
-        // Delete all related data based on user type
-        if (user is Volunteer volunteer)
+        // What has to be cleaned up depends on the role the user holds, not on
+        // which class the account used to be.
+        var roles = await accountManager.GetRolesAsync(user);
+        if (roles.Contains(Roles.Volunteer))
         {
-            // Delete volunteer's relationships and data
-            await DeleteVolunteerRelatedData(volunteer.Id);
+            await DeleteVolunteerRelatedData(user.Id);
         }
-        else if (user is Charity charity)
+        else if (roles.Contains(Roles.Charity))
         {
-            // Delete charity's relationships and data
-            await DeleteCharityRelatedData(charity.Id);
+            await DeleteCharityRelatedData(user.Id);
         }
 
         await accountManager.DeleteAsync(user);
@@ -366,7 +378,7 @@ public class AuthService(
         return true;
     }
 
-    private async Task<JwtSecurityToken> CreateJwtToken(Account account)
+    private async Task<JwtSecurityToken> CreateJwtToken(AppUser account)
     {
         var userClaims = await accountManager.GetClaimsAsync(account);
         var role = await accountManager.GetRolesAsync(account);
@@ -408,7 +420,7 @@ public class AuthService(
         };
     }
 
-    private async Task<AuthResponse> GenerateAuthModel(Account account)
+    private async Task<AuthResponse> GenerateAuthModel(AppUser account)
     {
         account.RefreshTokens = account.RefreshTokens
             .Where(t => t.IsActive)
@@ -437,11 +449,12 @@ public class AuthService(
         };
     }
 
-    private async Task<Account> FindOrCreateAccountAsync(string email, string fullName, string profileImageUrl = null)
+    private async Task<AppUser> FindOrCreateAccountAsync(string email, string fullName, string profileImageUrl = null)
     {
-        var account = await volunteerManager.FindByEmailAsync(email);
+        var account = await accountManager.FindByEmailAsync(email);
         if (account != null) return account;
-        account = new Volunteer()
+
+        account = new AppUser
         {
             FullName = fullName,
             UserName = email.Split('@')[0],
@@ -449,8 +462,11 @@ public class AuthService(
             PictureUrl = profileImageUrl,
             HasAcceptedTerms = true
         };
-        await volunteerManager.CreateAsync(account);
-        await volunteerManager.AddToRoleAsync(account, Roles.Volunteer);
+        await accountManager.CreateAsync(account);
+        await accountManager.AddToRoleAsync(account, Roles.Volunteer);
+
+        dbContext.Volunteers.Add(new Volunteer { Id = account.Id });
+        await dbContext.SaveChangesAsync();
 
         return account;
     }

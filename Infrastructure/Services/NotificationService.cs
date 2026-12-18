@@ -7,7 +7,7 @@ namespace Infrastructure.Services;
 public class NotificationService(
     IUnitOfWork unitOfWork,
     IRealTimeNotifier realTimeNotifier,
-    UserManager<Account> userManager,
+    UserManager<AppUser> userManager,
     IEmailService emailService,
     IImageUrlResolver imageUrlResolver,
     IMapper mapper)

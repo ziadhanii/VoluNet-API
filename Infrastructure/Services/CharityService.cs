@@ -64,7 +64,7 @@ public class CharityService(
         {
             SenderId = volunteerId,
             ReceiverId = charity.Id,
-            Message = $"{volunteerFullName} has joined your charity '{charity.FullName}'.",
+            Message = $"{volunteerFullName} has joined your charity '{charity.User.FullName}'.",
             IsRead = false,
             CreatedAt = DateTime.UtcNow
         });
@@ -94,7 +94,7 @@ public class CharityService(
         {
             SenderId = volunteerId,
             ReceiverId = charity.Id,
-            Message = $"The volunteer {volunteerId} has left the charity: {charity.FullName}.",
+            Message = $"The volunteer {volunteerId} has left the charity: {charity.User.FullName}.",
             IsRead = false,
             CreatedAt = DateTime.UtcNow
         });
@@ -133,7 +133,7 @@ public class CharityService(
             var spec = new VolunteersByCharitySpecification(charity.Id);
             var volunteerCount = await unitOfWork.Repository<VolunteerInCharity>().GetCountWithSpecAsync(spec);
 
-            result.Add(new CharityVolunteerCountResponse(charity.Id, charity.FullName, volunteerCount));
+            result.Add(new CharityVolunteerCountResponse(charity.Id, charity.User.FullName, volunteerCount));
         }
 
         return result;

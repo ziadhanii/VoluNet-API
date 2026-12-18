@@ -68,7 +68,7 @@ public class VolunteerService(
                 {
                     SenderId = charityId,
                     ReceiverId = volunteer.Id,
-                    ReceiverName = volunteer.FullName,
+                    ReceiverName = volunteer.User.FullName,
                     Title = request.Title,
                     Message = request.Message,
                     CreatedAt = DateTime.UtcNow
@@ -77,7 +77,7 @@ public class VolunteerService(
                 return Result.Success();
 
             case NotifyType.Email:
-                await emailService.SendEmailAsync(volunteer.Email ?? string.Empty, request.Title, request.Message);
+                await emailService.SendEmailAsync(volunteer.User.Email ?? string.Empty, request.Title, request.Message);
                 return Result.Success();
 
             default:

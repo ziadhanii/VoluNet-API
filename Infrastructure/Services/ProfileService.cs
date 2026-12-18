@@ -9,9 +9,8 @@ namespace Infrastructure.Services;
 
 public class ProfileService(
     IAuthService authService,
-    UserManager<Volunteer> volunteerManager,
-    UserManager<Charity> charityManager,
-    UserManager<Account> accountManager,
+    UserManager<AppUser> accountManager,
+    Taw3nyContext dbContext,
     IPictureService pictureService,
     IMapper mapper)
     : IProfileService
@@ -25,12 +24,27 @@ public class ProfileService(
         if (user == null)
             return Result.Failure<object>(AuthErrors.UserNotFound);
 
-        return user switch
+        var roles = await accountManager.GetRolesAsync(user);
+
+        if (roles.Contains(Roles.Charity))
         {
-            Charity charity => Result.Success<object>(mapper.Map<CharityProfileResponse>(charity)),
-            Volunteer volunteer => Result.Success<object>(mapper.Map<VolunteerProfileResponse>(volunteer)),
-            _ => Result.Failure<object>(ProfileErrors.UnrecognizedUserType)
-        };
+            var charity = await dbContext.Charities.FirstOrDefaultAsync(c => c.Id == user.Id);
+            if (charity == null)
+                return Result.Failure<object>(ProfileErrors.UnrecognizedUserType);
+
+            return Result.Success<object>(mapper.Map<CharityProfileResponse>(charity));
+        }
+
+        if (roles.Contains(Roles.Volunteer))
+        {
+            var volunteer = await dbContext.Volunteers.FirstOrDefaultAsync(v => v.Id == user.Id);
+            if (volunteer == null)
+                return Result.Failure<object>(ProfileErrors.UnrecognizedUserType);
+
+            return Result.Success<object>(mapper.Map<VolunteerProfileResponse>(volunteer));
+        }
+
+        return Result.Failure<object>(ProfileErrors.UnrecognizedUserType);
     }
 
     public async Task<Result<VolunteerProfileResponse>> UpdateVolunteerProfileAsync(
@@ -39,21 +53,24 @@ public class ProfileService(
         if (string.IsNullOrEmpty(email))
             return Result.Failure<VolunteerProfileResponse>(AuthErrors.Unauthorized);
 
-        var volunteer = await volunteerManager.FindByEmailAsync(email);
+        var user = await accountManager.FindByEmailAsync(email);
+        if (user == null)
+            return Result.Failure<VolunteerProfileResponse>(VolunteerErrors.NotFound);
+
+        var volunteer = await dbContext.Volunteers.FirstOrDefaultAsync(v => v.Id == user.Id);
         if (volunteer == null)
             return Result.Failure<VolunteerProfileResponse>(VolunteerErrors.NotFound);
 
         mapper.Map(request, volunteer);
+        mapper.Map(request, user);
 
         if (request.PictureImage != null)
         {
             var pictureName = await pictureService.SavePicture(request.PictureImage);
-            volunteer.PictureUrl = pictureName;
+            user.PictureUrl = pictureName;
         }
 
-        var result = await volunteerManager.UpdateAsync(volunteer);
-        if (!result.Succeeded)
-            return Result.Failure<VolunteerProfileResponse>(ProfileErrors.UpdateFailed);
+        await dbContext.SaveChangesAsync();
 
         return Result.Success(mapper.Map<VolunteerProfileResponse>(volunteer));
     }
@@ -64,21 +81,24 @@ public class ProfileService(
         if (string.IsNullOrEmpty(email))
             return Result.Failure<CharityProfileResponse>(AuthErrors.Unauthorized);
 
-        var charity = await charityManager.FindByEmailAsync(email);
+        var user = await accountManager.FindByEmailAsync(email);
+        if (user == null)
+            return Result.Failure<CharityProfileResponse>(CharityErrors.NotFound);
+
+        var charity = await dbContext.Charities.FirstOrDefaultAsync(c => c.Id == user.Id);
         if (charity == null)
             return Result.Failure<CharityProfileResponse>(CharityErrors.NotFound);
 
         mapper.Map(request, charity);
+        mapper.Map(request, user);
 
         if (request.PictureImage != null)
         {
             var picturePath = await pictureService.SavePicture(request.PictureImage);
-            charity.PictureUrl = picturePath;
+            user.PictureUrl = picturePath;
         }
 
-        var result = await charityManager.UpdateAsync(charity);
-        if (!result.Succeeded)
-            return Result.Failure<CharityProfileResponse>(ProfileErrors.UpdateFailed);
+        await dbContext.SaveChangesAsync();
 
         return Result.Success(mapper.Map<CharityProfileResponse>(charity));
     }

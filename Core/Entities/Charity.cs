@@ -1,7 +1,17 @@
+using Core.Entities.Auth;
+
 namespace Core.Entities;
 
-public class Charity : Account
+public class Charity
 {
+    /// <summary>
+    /// The charity's own key, shared with the user's key and used as the foreign
+    /// key to it, so existing ids and references stay valid.
+    /// </summary>
+    public string Id { get; set; } = string.Empty;
+
+    public AppUser User { get; set; } = null!;
+
     public string? WebsiteUrl { get; set; }
     public string? FacebookLink { get; set; }
     public string? InstagramLink { get; set; }

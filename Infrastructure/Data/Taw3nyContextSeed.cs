@@ -5,45 +5,59 @@ namespace Infrastructure.Data;
 
 public static class Taw3nyContextSeed
 {
-    private static readonly Charity Charity1 = new Charity
+    private static readonly AppUser ResalaUser = new()
     {
+        Id = "6c1f0b0e-0000-4000-8000-000000000001",
         FullName = "رسالة",
         Email = "resala@resala.org",
-        NormalizedEmail = "resala@resala.org".ToUpper(),
-        UserName = "resala@resala.org".Split('@')[0],
-        NormalizedUserName = "resala@resala.org".Split('@')[0].ToUpper(),
+        NormalizedEmail = "RESALA@RESALA.ORG",
+        UserName = "resala",
+        NormalizedUserName = "RESALA",
         Description = "جمعية خيرية تهدف إلى مساعدة المحتاجين في جميع أنحاء مصر",
         PhoneNumber = "01012345678",
         PictureUrl = "https://example.com/resala.png",
         Address = "شارع التحرير - القاهرة",
-        FacebookLink = "https://www.facebook.com/resala.org",
-        RegistrationNumber = "1234567890",
-        InstagramLink = "https://www.instagram.com/resala.org",
-        WebsiteUrl = "https://www.resala.org",
         HasAcceptedTerms = true
     };
 
-    private static readonly Charity Charity2 = new Charity
+    private static readonly Charity Charity1 = new()
     {
+        Id = ResalaUser.Id,
+        User = ResalaUser,
+        FacebookLink = "https://www.facebook.com/resala.org",
+        RegistrationNumber = "1234567890",
+        InstagramLink = "https://www.instagram.com/resala.org",
+        WebsiteUrl = "https://www.resala.org"
+    };
+
+    private static readonly AppUser MisrElKheirUser = new()
+    {
+        Id = "6c1f0b0e-0000-4000-8000-000000000002",
         FullName = "مصر الخير",
         Email = "misrelkheir@misrelkheir.org",
-        NormalizedEmail = "misrelkheir@misrelkheir.org".ToUpper(),
-        UserName = "misrelkheir@misrelkheir.org".Split('@')[0],
-        NormalizedUserName = "misrelkheir@misrelkheir.org".Split('@')[0].ToUpper(),
+        NormalizedEmail = "MISRELKHEIR@MISRELKHEIR.ORG",
+        UserName = "misrelkheir",
+        NormalizedUserName = "MISRELKHEIR",
         PhoneNumber = "01198765432",
         Description = "مؤسسة تعمل على توفير التعليم والصحة والمساعدات الإنسانية",
         PictureUrl = "https://example.com/misrelkheir.png",
         Address = "القاهرة - مدينة نصر",
+        HasAcceptedTerms = true
+    };
+
+    private static readonly Charity Charity2 = new()
+    {
+        Id = MisrElKheirUser.Id,
+        User = MisrElKheirUser,
         FacebookLink = "https://www.facebook.com/MisrElKheir.Org/",
         RegistrationNumber = "222004",
         InstagramLink = "https://www.instagram.com/misrelkheirorg/",
-        WebsiteUrl = "https://mekeg.org/ar",
-        HasAcceptedTerms = true
+        WebsiteUrl = "https://mekeg.org/ar"
     };
 
     #region Seed Data
 
-    public static async Task SeedDataAsync(Taw3nyContext context, UserManager<Charity> userManager)
+    public static async Task SeedDataAsync(Taw3nyContext context, UserManager<AppUser> userManager)
     {
         if (!context.Charities.Any())
         {
@@ -58,16 +72,16 @@ public static class Taw3nyContextSeed
         }
     }
 
-    private static async Task SeedCharitiesAsync(UserManager<Charity> userManager)
+    private static async Task SeedCharitiesAsync(UserManager<AppUser> userManager)
     {
-        var charities = new[] { Charity1, Charity2 };
+        var charities = new[] { ResalaUser, MisrElKheirUser };
 
-        foreach (var charity in charities)
+        foreach (var charityUser in charities)
         {
-            var result = await userManager.CreateAsync(charity, "123456");
+            var result = await userManager.CreateAsync(charityUser, "123456");
             if (result.Succeeded)
             {
-                await userManager.AddToRoleAsync(charity, Roles.Charity);
+                await userManager.AddToRoleAsync(charityUser, Roles.Charity);
             }
         }
     }
@@ -157,14 +171,14 @@ public static class Taw3nyContextSeed
 
     #region Seed Admin
 
-    public static async Task SeedAdminAsync(UserManager<Account> userManager, RoleManager<IdentityRole> roleManager)
+    public static async Task SeedAdminAsync(UserManager<AppUser> userManager, RoleManager<IdentityRole> roleManager)
     {
         const string adminEmail = "admin@taw3ny.com";
         const string adminPassword = "Admin@2024";
 
         if (await userManager.FindByEmailAsync(adminEmail) == null)
         {
-            var adminUser = new Account
+            var adminUser = new AppUser
             {
                 UserName = adminEmail,
                 Email = adminEmail,
