@@ -14,4 +14,8 @@ public interface IProfileService
     Task<Result> DeleteProfileAsync(string? email);
 
     Task<Result> ChangeEmailAsync(ChangeEmailRequest request, string? currentEmail);
+
+    Task<Result<List<NotificationPreferenceDto>>> GetNotificationPreferencesAsync(string? userId);
+
+    Task<Result> UpdateNotificationPreferencesAsync(UpdateNotificationPreferencesRequest request, string? userId);
 }

@@ -96,10 +96,10 @@ public class VolunteerApplicationService(
         await notificationDispatcher.DispatchAsync(new[]
         {
             new NotificationEvent(opportunity.CharityId, "طلب تطوع جديد", charityMessage,
-                SenderId: volunteerId, ReceiverName: charityName, SenderName: volunteerName),
+                SenderId: volunteerId, ReceiverName: charityName, SenderName: volunteerName) { Category = NotificationCategory.Applications },
             new NotificationEvent(volunteerId, "تقديم طلب تطوع", volunteerMessage,
                 SenderId: opportunity.CharityId, ReceiverName: volunteerName, SenderName: charityName,
-                SenderPictureUrl: charity?.User.PictureUrl)
+                SenderPictureUrl: charity?.User.PictureUrl) { Category = NotificationCategory.Applications }
         });
 
         return Result.Success();
@@ -150,7 +150,7 @@ public class VolunteerApplicationService(
             "تم ايضاح سبب رفض طلبك للتطوع في فرصة: " + volunteerApplication.Opportunity.Title,
             SenderId: charity?.Id,
             ReceiverName: volunteerApplication.Volunteer.User.FullName,
-            SenderName: charityName));
+            SenderName: charityName) { Category = NotificationCategory.Applications });
 
         return Result.Success();
     }
@@ -184,10 +184,10 @@ public class VolunteerApplicationService(
         {
             new NotificationEvent(opportunity.CharityId, "تقديم تطوع",
                 $"قام {volunteerName} بإلغاء تقديمه لفرصة: {opportunity.Title}.",
-                SenderId: volunteerId, ReceiverName: charityName, SenderName: volunteerName),
+                SenderId: volunteerId, ReceiverName: charityName, SenderName: volunteerName) { Category = NotificationCategory.Applications },
             new NotificationEvent(volunteerId, "تقديم تطوع",
                 $"لقد قمت بإلغاء تقديمك لفرصة: '{opportunity.Title}' . نتمنى لك التوفيق في فرص قادمة.",
-                SenderId: opportunity.CharityId, ReceiverName: volunteerName, SenderName: charityName)
+                SenderId: opportunity.CharityId, ReceiverName: volunteerName, SenderName: charityName) { Category = NotificationCategory.Applications }
         });
 
         return Result.Success();
@@ -233,7 +233,7 @@ public class VolunteerApplicationService(
             "تم تقييمك مشاركتك في فرصة: " + volunteerApplication.Opportunity.Title,
             SenderId: charity?.Id,
             ReceiverName: volunteerApplication.Volunteer.User.FullName,
-            SenderName: charityName));
+            SenderName: charityName) { Category = NotificationCategory.Applications });
 
         return Result.Success();
     }
@@ -277,7 +277,7 @@ public class VolunteerApplicationService(
             messagePrefix + volunteerApplication.Opportunity.Title,
             SenderId: charity?.Id,
             ReceiverName: volunteerApplication.Volunteer.User.FullName,
-            SenderName: charityName));
+            SenderName: charityName) { Category = NotificationCategory.Applications });
 
         return Result.Success();
     }

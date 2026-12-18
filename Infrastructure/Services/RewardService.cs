@@ -58,7 +58,7 @@ public class RewardService(
             volunteerId,
             "استبدال مكافأة",
             $"تم استبدال المكافأة: {reward.Name}. خُصم {reward.PointsRequired} من نقاطك.",
-            ReceiverName: volunteer.User.FullName));
+            ReceiverName: volunteer.User.FullName) { Category = NotificationCategory.Rewards });
 
         return Result.Success();
     }

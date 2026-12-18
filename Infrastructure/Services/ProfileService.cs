@@ -177,4 +177,60 @@ public class ProfileService(
 
         return Result.Success();
     }
+
+    public async Task<Result<List<NotificationPreferenceDto>>> GetNotificationPreferencesAsync(string? userId)
+    {
+        if (string.IsNullOrEmpty(userId))
+            return Result.Failure<List<NotificationPreferenceDto>>(AuthErrors.Unauthorized);
+
+        var stored = await unitOfWork.Repository<NotificationPreference>()
+            .GetAllWithSpecAsync(new NotificationPreferencesForUserSpecification(userId));
+
+        var preferences = Enum.GetValues<NotificationCategory>()
+            .Select(category =>
+            {
+                var match = stored.FirstOrDefault(p => p.Category == category);
+
+                return new NotificationPreferenceDto(category, match?.InApp ?? true, match?.Email ?? false);
+            })
+            .ToList();
+
+        return Result.Success(preferences);
+    }
+
+    public async Task<Result> UpdateNotificationPreferencesAsync(UpdateNotificationPreferencesRequest request,
+        string? userId)
+    {
+        if (string.IsNullOrEmpty(userId))
+            return Result.Failure(AuthErrors.Unauthorized);
+
+        var repository = unitOfWork.Repository<NotificationPreference>();
+        var stored = await repository.GetAllWithSpecAsync(new NotificationPreferencesForUserSpecification(userId));
+
+        foreach (var preference in request.Preferences)
+        {
+            var existing = stored.FirstOrDefault(p => p.Category == preference.Category);
+
+            if (existing is null)
+            {
+                await repository.AddAsync(new NotificationPreference
+                {
+                    UserId = userId,
+                    Category = preference.Category,
+                    InApp = preference.InApp,
+                    Email = preference.Email
+                });
+
+                continue;
+            }
+
+            existing.InApp = preference.InApp;
+            existing.Email = preference.Email;
+            repository.Update(existing);
+        }
+
+        await unitOfWork.CompleteAsync();
+
+        return Result.Success();
+    }
 }

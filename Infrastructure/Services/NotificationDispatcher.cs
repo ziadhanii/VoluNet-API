@@ -3,7 +3,9 @@ namespace Infrastructure.Services;
 
 public class NotificationDispatcher(
     INotificationService notificationService,
-    UserManager<AppUser> userManager) : INotificationDispatcher
+    UserManager<AppUser> userManager,
+    IUnitOfWork unitOfWork,
+    IEmailService emailService) : INotificationDispatcher
 {
     public async Task<Result> DispatchAsync(NotificationEvent notificationEvent,
         CancellationToken cancellationToken = default)
@@ -17,8 +19,16 @@ public class NotificationDispatcher(
             if (string.IsNullOrWhiteSpace(notificationEvent.ReceiverId))
                 return Result.Failure(NotificationErrors.MissingReceiver);
 
-            var notification = await BuildAsync(notificationEvent, cancellationToken);
-            await notificationService.AddNotificationAsync(notification);
+            var preference = await PreferenceAsync(notificationEvent.ReceiverId, notificationEvent.Category);
+
+            if (preference?.InApp != false)
+            {
+                var notification = await BuildAsync(notificationEvent, cancellationToken);
+                await notificationService.AddNotificationAsync(notification);
+            }
+
+            if (preference?.Email == true)
+                await EmailAsync(notificationEvent);
         }
 
         return Result.Success();
@@ -49,8 +59,22 @@ public class NotificationDispatcher(
             Title = notificationEvent.Title,
             Message = notificationEvent.Message,
             IsRead = false,
+            Category = notificationEvent.Category,
             CreatedAt = DateTime.UtcNow
         };
+    }
+
+    private async Task<NotificationPreference?> PreferenceAsync(string userId, NotificationCategory category)
+        => await unitOfWork.Repository<NotificationPreference>()
+            .GetEntityByIdWithSpecAsync(new NotificationPreferenceSpecification(userId, category));
+
+    private async Task EmailAsync(NotificationEvent notificationEvent)
+    {
+        var receiver = await userManager.FindByIdAsync(notificationEvent.ReceiverId);
+        if (receiver?.Email is null)
+            return;
+
+        await emailService.SendEmailAsync(receiver.Email, notificationEvent.Title, notificationEvent.Message);
     }
 
     private async Task<string?> DisplayNameAsync(string userId)

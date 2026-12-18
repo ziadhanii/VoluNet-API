@@ -7,4 +7,7 @@ public sealed record NotificationEvent(
     string? SenderId = null,
     string? ReceiverName = null,
     string? SenderName = null,
-    string? SenderPictureUrl = null);
+    string? SenderPictureUrl = null)
+{
+    public NotificationCategory Category { get; init; } = NotificationCategory.General;
+}

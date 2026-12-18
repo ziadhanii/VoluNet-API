@@ -46,7 +46,7 @@ public class AttendanceService(
             "حضور متطوع",
             $"{volunteer.User?.FullName} سجّل حضوره الآن.",
             SenderId: volunteerId,
-            SenderName: volunteer.User?.FullName));
+            SenderName: volunteer.User?.FullName) { Category = NotificationCategory.Attendance });
 
         return Result.Success(mapper.Map<AttendanceDto>(attendance));
     }

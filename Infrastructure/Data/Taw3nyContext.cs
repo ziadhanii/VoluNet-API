@@ -22,6 +22,7 @@ public class Taw3nyContext : IdentityDbContext<AppUser>
     public DbSet<HoursCertificate> HoursCertificates { get; set; }
     public DbSet<OpportunityReport> OpportunityReports { get; set; }
     public DbSet<SavedOpportunity> SavedOpportunities { get; set; }
+    public DbSet<NotificationPreference> NotificationPreferences { get; set; }
 
     public Taw3nyContext(DbContextOptions<Taw3nyContext> options)
         : base(options)

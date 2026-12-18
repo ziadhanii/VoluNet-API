@@ -72,4 +72,20 @@ public class ProfileController(IProfileService profileService) : BaseApiControll
 
         return result.IsSuccess ? NoContent() : result.ToProblem();
     }
+
+    [HttpGet("notification-preferences")]
+    public async Task<IActionResult> GetNotificationPreferences()
+    {
+        var result = await profileService.GetNotificationPreferencesAsync(User.GetId());
+
+        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
+    }
+
+    [HttpPut("notification-preferences")]
+    public async Task<IActionResult> UpdateNotificationPreferences(UpdateNotificationPreferencesRequest request)
+    {
+        var result = await profileService.UpdateNotificationPreferencesAsync(request, User.GetId());
+
+        return result.IsSuccess ? NoContent() : result.ToProblem();
+    }
 }

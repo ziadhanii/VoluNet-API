@@ -45,7 +45,7 @@ public class AuthService(
             user.Id,
             "أهلاً بك في تطوعي",
             $"أهلاً {user.FullName}، تم إنشاء حسابك بنجاح. ابدأ بالتقديم على الفرص القريبة منك.",
-            ReceiverName: user.FullName));
+            ReceiverName: user.FullName) { Category = NotificationCategory.Account });
 
         return Result.Success(await GenerateAuthModel(user));
     }
@@ -83,7 +83,7 @@ public class AuthService(
             user.Id,
             "أهلاً بك في تطوعي",
             $"أهلاً {user.FullName}، تم إنشاء حساب الجمعية. انشر أول فرصة تطوع لتبدأ.",
-            ReceiverName: user.FullName));
+            ReceiverName: user.FullName) { Category = NotificationCategory.Account });
 
         return Result.Success(await GenerateAuthModel(user));
     }
