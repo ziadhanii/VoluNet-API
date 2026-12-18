@@ -1,4 +1,4 @@
-namespace Infrastructure.Services.External_Services;
+namespace Infrastructure.Services;
 
 public class EmailService : IEmailService
 {

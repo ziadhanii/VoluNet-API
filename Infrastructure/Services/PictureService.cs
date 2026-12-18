@@ -1,6 +1,6 @@
 using Core.Settings;
 
-namespace Infrastructure.Services.Internal_Services;
+namespace Infrastructure.Services;
 
 public class PictureService : IPictureService
 {

@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Logging;
 
-namespace Infrastructure.Services.External_Services;
+namespace Infrastructure.Services;
 
 public class OtpService : IOTPService
 {

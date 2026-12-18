@@ -34,8 +34,6 @@ global using API.Middleware;
 global using Infrastructure;
 global using Infrastructure.Data;
 global using Infrastructure.Repositories;
-global using Infrastructure.Services.External_Services;
-global using Infrastructure.Services.Internal_Services;
 
 // Mapster
 global using Mapster;

@@ -2,7 +2,7 @@ using System.Text.Json;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging;
 
-namespace Infrastructure.Services.Internal_Services;
+namespace Infrastructure.Services;
 
 public class CacheService(IMemoryCache memoryCache, ILogger<CacheService> logger) : ICacheService
 {

@@ -1,7 +1,7 @@
 using Facebook;
 
 
-namespace Infrastructure.Services.Internal_Services;
+namespace Infrastructure.Services;
 
 public class AuthService(
     UserManager<Volunteer> volunteerManager,
