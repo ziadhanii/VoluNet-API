@@ -8,7 +8,8 @@ public class AttendanceService(
     IUnitOfWork unitOfWork,
     IMapper mapper,
     IAttendanceQrService qrService,
-    INotificationDispatcher notificationDispatcher)
+    INotificationDispatcher notificationDispatcher,
+    IVolunteerHoursCalculator hoursCalculator)
     : IAttendanceService
 {
     public async Task<Result<AttendanceDto>> CheckInAsync(string volunteerId, string charityId, string? notes = null)
@@ -211,7 +212,7 @@ public class AttendanceService(
         if (string.IsNullOrEmpty(charityId))
             return Result.Failure<AttendanceDto>(AuthErrors.Unauthorized);
 
-        if (hours <= 0 || hours > 24)
+        if (hours > 24)
             return Result.Failure<AttendanceDto>(AttendanceErrors.InvalidHours);
 
         var attendance = await LoadForCharityAsync(attendanceId, charityId);
@@ -226,16 +227,20 @@ public class AttendanceService(
         if (record.CheckOutTime is null)
             return Result.Failure<AttendanceDto>(AttendanceErrors.NotScanned);
 
+        var creditedHours = hoursCalculator.Calculate(record.CheckInTime, record.CheckOutTime, hours);
+        if (creditedHours <= 0)
+            return Result.Failure<AttendanceDto>(AttendanceErrors.InvalidHours);
+
         record.VerificationStatus = AttendanceVerificationStatus.Confirmed;
-        record.ConfirmedHours = hours;
+        record.ConfirmedHours = creditedHours;
         record.ConfirmedAt = DateTime.UtcNow;
         record.RejectionReason = null;
 
         var volunteer = await context.Volunteers.FirstOrDefaultAsync(v => v.Id == record.VolunteerId);
         if (volunteer is not null)
         {
-            volunteer.TotalVolunteerHours += (int)hours;
-            volunteer.HoursForOpportunities = (volunteer.HoursForOpportunities ?? 0) + (int)hours;
+            volunteer.TotalVolunteerHours += (int)creditedHours;
+            volunteer.HoursForOpportunities = (volunteer.HoursForOpportunities ?? 0) + (int)creditedHours;
         }
 
         await unitOfWork.CompleteAsync();
