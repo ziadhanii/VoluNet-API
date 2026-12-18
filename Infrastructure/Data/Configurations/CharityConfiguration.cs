@@ -1,6 +1,6 @@
 
 
-namespace Infrastructure.Data.Config;
+namespace Infrastructure.Data.Configurations;
 
 public class CharityConfiguration : IEntityTypeConfiguration<Charity>
 {

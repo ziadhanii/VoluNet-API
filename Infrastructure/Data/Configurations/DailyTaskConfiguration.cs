@@ -1,4 +1,4 @@
-namespace Infrastructure.Data.Config;
+namespace Infrastructure.Data.Configurations;
 
 public class DailyTaskConfiguration : IEntityTypeConfiguration<DailyTask>
 {

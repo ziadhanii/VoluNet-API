@@ -1,6 +1,6 @@
 using Core.Enums;
 
-namespace Infrastructure.Data.Config;
+namespace Infrastructure.Data.Configurations;
 
 public class OpportunityConfiguration : IEntityTypeConfiguration<Opportunity>
 {

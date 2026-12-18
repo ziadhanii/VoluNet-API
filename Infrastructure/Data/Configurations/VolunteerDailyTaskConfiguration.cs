@@ -2,7 +2,7 @@ using Core.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace Infrastructure.Data.Config;
+namespace Infrastructure.Data.Configurations;
 
 public class VolunteerDailyTaskConfiguration : IEntityTypeConfiguration<VolunteerDailyTask>
 {
