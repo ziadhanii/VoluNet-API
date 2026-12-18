@@ -4,7 +4,7 @@ public class VolunteerReward : BaseEntity
 {
     public DateTime EarnedAt { get; set; } = DateTime.UtcNow;
     public bool IsRedeemed { get; set; }
-    public DateTime? RedeemedAt { get; set; } = DateTime.UtcNow;
+    public DateTime? RedeemedAt { get; set; }
 
     public string PictureUrl => Reward.PictureUrl;
 
