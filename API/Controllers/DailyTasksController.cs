@@ -8,11 +8,21 @@ public class DailyTasksController(IDailyTaskService dailyTaskService) : BaseApiC
     
     
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<DailyTaskResponse>>> GetDailyTasks()
+    public async Task<IActionResult> GetDailyTasks([FromQuery] bool completedByMe = false)
     {
-        var tasks = await dailyTaskService.GetDailyTasksAsync(CurrentVolunteerEmail());
+        if (!completedByMe)
+        {
+            var tasks = await dailyTaskService.GetDailyTasksAsync(CurrentVolunteerEmail());
 
-        return tasks.Any() ? Ok(tasks) : NoContent();
+            return tasks.Any() ? Ok(tasks) : NoContent();
+        }
+
+        var result = await dailyTaskService.GetVolunteerCompletedTasksAsync(User.GetEmail());
+
+        if (result.IsFailure)
+            return result.ToProblem();
+
+        return result.Value!.Any() ? Ok(result.Value) : NoContent();
     }
 
     
@@ -64,7 +74,7 @@ public class DailyTasksController(IDailyTaskService dailyTaskService) : BaseApiC
     
     
     
-    [HttpPut("complete/{id:int}")]
+    [HttpPut("{id:int}/completion")]
     [Authorize(Roles = Roles.Volunteer)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
     public async Task<IActionResult> MakeDailyTaskComplete(int id)
@@ -79,7 +89,7 @@ public class DailyTasksController(IDailyTaskService dailyTaskService) : BaseApiC
     
     
     
-    [HttpPut("uncomplete/{id:int}")]
+    [HttpDelete("{id:int}/completion")]
     [Authorize(Roles = Roles.Volunteer)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
     public async Task<IActionResult> MakeDailyTaskUnComplete(int id)
@@ -108,19 +118,6 @@ public class DailyTasksController(IDailyTaskService dailyTaskService) : BaseApiC
     
     
     
-    [HttpGet("volunteer-completed-tasks")]
-    [Authorize(Roles = Roles.Volunteer)]
-    [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
-    public async Task<ActionResult<IEnumerable<DailyTaskResponse>>> GetVolunteerCompletedTasks()
-    {
-        var result = await dailyTaskService.GetVolunteerCompletedTasksAsync(User.GetEmail());
-
-        if (result.IsFailure)
-            return result.ToProblem();
-
-        return result.Value!.Any() ? Ok(result.Value) : NoContent();
-    }
-
     private string? CurrentVolunteerEmail()
         => User.Identity?.IsAuthenticated == true && User.IsInRole(Roles.Volunteer)
             ? User.GetEmail()
