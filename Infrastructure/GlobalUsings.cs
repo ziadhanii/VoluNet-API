@@ -11,7 +11,7 @@ global using System.Reflection;
 global using Core;
 global using Core.Entities;
 global using Core.Entities.Auth;
-global using Core.Repositories.Contracts;
+global using Core.Interfaces;
 global using Core.Specifications;
 global using Core.Interfaces;
 global using Core.DTOs.Auth;

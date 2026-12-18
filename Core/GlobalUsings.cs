@@ -11,7 +11,7 @@ global using Microsoft.AspNetCore.Http;
 global using System.Text.Json.Serialization;
 global using System.ComponentModel.DataAnnotations;
 
-global using Core.Repositories.Contracts;
+global using Core.Interfaces;
 global using Core.Enums;
 global using Core.Entities;
 global using Core.Attributes;

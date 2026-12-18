@@ -20,7 +20,7 @@ global using Core;
 global using Core.Entities;
 global using Core.Interfaces;
 global using Core.DTOs.Auth;
-global using Core.Repositories.Contracts;
+global using Core.Interfaces;
 global using Core.Specifications.OpportunitySpecifications;
 global using Core.Settings;
 

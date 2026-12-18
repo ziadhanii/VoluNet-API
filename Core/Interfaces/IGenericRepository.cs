@@ -1,7 +1,7 @@
 using System.Linq.Expressions;
 using Core.Specifications;
 
-namespace Core.Repositories.Contracts;
+namespace Core.Interfaces;
 
 public interface IGenericRepository<T> where T : class
 {
