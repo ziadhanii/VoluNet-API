@@ -13,7 +13,7 @@ public class DailyTaskService(
     IMapper mapper,
     UserManager<AppUser> userManager,
     Taw3nyContext dbContext,
-    IPictureService pictureService)
+    IImageService imageService)
     : IDailyTaskService
 {
     public async Task<IEnumerable<DailyTaskResponse>> GetDailyTasksAsync(string? volunteerEmail)
@@ -60,17 +60,23 @@ public class DailyTaskService(
         return Result.Success(taskDto);
     }
 
-    public async Task<DailyTaskResponse> CreateDailyTaskAsync(CreateDailyTaskRequest request)
+    public async Task<Result<DailyTaskResponse>> CreateDailyTaskAsync(CreateDailyTaskRequest request)
     {
         var task = mapper.Map<DailyTask>(request);
 
         if (request.TaskPicture != null)
-            task.PictureUrl = await pictureService.SavePicture(request.TaskPicture);
+        {
+            var saved = await imageService.SaveAsync(request.TaskPicture.ToImageUpload());
+            if (saved.IsFailure)
+                return Result.Failure<DailyTaskResponse>(saved.Error);
+
+            task.PictureUrl = saved.Value;
+        }
 
         await unitOfWork.Repository<DailyTask>().AddAsync(task);
         await unitOfWork.CompleteAsync();
 
-        return mapper.Map<DailyTaskResponse>(task);
+        return Result.Success(mapper.Map<DailyTaskResponse>(task));
     }
 
     public async Task<Result<DailyTaskResponse>> UpdateDailyTaskAsync(int id, UpdateDailyTaskRequest request)
@@ -82,7 +88,13 @@ public class DailyTaskService(
         mapper.Map(request, task);
 
         if (request.TaskPicture != null)
-            task.PictureUrl = await pictureService.UpdatePictureAsync(request.TaskPicture, task.PictureUrl);
+        {
+            var replaced = await imageService.ReplaceAsync(request.TaskPicture.ToImageUpload(), task.PictureUrl);
+            if (replaced.IsFailure)
+                return Result.Failure<DailyTaskResponse>(replaced.Error);
+
+            task.PictureUrl = replaced.Value;
+        }
 
         unitOfWork.Repository<DailyTask>().Update(task);
         await unitOfWork.CompleteAsync();
@@ -171,12 +183,7 @@ public class DailyTaskService(
         if (task == null)
             return Result.Failure(DailyTaskErrors.NotFound);
 
-        if (!string.IsNullOrEmpty(task.PictureUrl))
-        {
-            var isDeleted = await pictureService.DeletePictureAsync(task.PictureUrl);
-            if (!isDeleted)
-                return Result.Failure(DailyTaskErrors.DeletePictureFailed);
-        }
+        await imageService.DeleteAsync(task.PictureUrl);
 
         var volunteerTaskSpec = new VolunteerDailyTaskWithTaskIdSpecification(id);
         var volunteerTasks = await unitOfWork.Repository<VolunteerDailyTask>()

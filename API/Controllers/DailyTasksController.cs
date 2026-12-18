@@ -37,8 +37,8 @@ public class DailyTasksController(IDailyTaskService dailyTaskService) : BaseApiC
     [HttpPost]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Admin)]
     [Authorize(Roles = Roles.Admin)]
-    public async Task<ActionResult> CreateDailyTask([FromForm] CreateDailyTaskRequest taskDto)
-        => Ok(await dailyTaskService.CreateDailyTaskAsync(taskDto));
+    public async Task<ActionResult<DailyTaskResponse>> CreateDailyTask([FromForm] CreateDailyTaskRequest taskDto)
+        => HandleResult(await dailyTaskService.CreateDailyTaskAsync(taskDto));
 
     /// <summary>
     /// Updates an existing daily task.

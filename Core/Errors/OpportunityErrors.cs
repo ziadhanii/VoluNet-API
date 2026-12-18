@@ -8,5 +8,4 @@ public static class OpportunityErrors
     public static readonly Error InvalidMaxVolunteers = new("Opportunity.InvalidMaxVolunteers", "MaxVolunteers must be greater than zero.", 400);
     public static readonly Error InvalidTotalHours = new("Opportunity.InvalidTotalHours", "TotalHours must be greater than zero.", 400);
     public static readonly Error UnauthorizedAction = new("Opportunity.UnauthorizedAction", "You are not authorized to modify this opportunity.", 401);
-    public static readonly Error DeletePictureFailed = new("Opportunity.DeletePictureFailed", "Failed to delete the associated picture.", 500);
 }

@@ -72,7 +72,7 @@ builder.Services.AddAuthentication(options =>
         };
     });
 builder.Services.AddSingleton<IUserIdProvider, UidUserIdProvider>();
-builder.Services.AddSingleton<IImageUrlResolver, ImageUrlResolver>();
+
 builder.Services.AddHttpClient();
 builder.Services.AddHttpContextAccessor();
 
@@ -85,7 +85,7 @@ builder.Services.AddSingleton<IOTPService, OtpService>();
 builder.Services.AddSingleton<ICacheService, CacheService>();
 
 
-builder.Services.AddScoped<IPictureService, PictureService>();
+builder.Services.AddScoped<IImageService, ImageService>();
 builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddSingleton<IRealTimeNotifier, SignalRRealTimeNotifier>();
@@ -110,7 +110,7 @@ builder.Services.AddScoped<IVolunteerApplicationService, VolunteerApplicationSer
 
 
 var typeAdapterConfig = TypeAdapterConfig.GlobalSettings;
-MappingConfig.Configure(typeAdapterConfig, new ImageUrlResolver(builder.Configuration));
+MappingConfig.Configure(typeAdapterConfig);
 builder.Services.AddSingleton(typeAdapterConfig);
 builder.Services.AddScoped<IMapper, ServiceMapper>();
 

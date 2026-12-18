@@ -6,7 +6,7 @@ using MapsterMapper;
 
 namespace Infrastructure.Services;
 
-public class RewardService(IUnitOfWork unitOfWork, IPictureService pictureService, IMapper mapper) : IRewardService
+public class RewardService(IUnitOfWork unitOfWork, IImageService imageService, IMapper mapper) : IRewardService
 {
     public async Task<Result<int>> GetVolunteerPoints(string volunteerId)
     {
@@ -85,9 +85,11 @@ public class RewardService(IUnitOfWork unitOfWork, IPictureService pictureServic
 
         if (request.RewardImage != null)
         {
-            var imageUrl = await pictureService.SavePicture(request.RewardImage);
-            if (!string.IsNullOrEmpty(imageUrl))
-                reward.PictureUrl = imageUrl;
+            var saved = await imageService.SaveAsync(request.RewardImage.ToImageUpload());
+            if (saved.IsFailure)
+                return Result.Failure(saved.Error);
+
+            reward.PictureUrl = saved.Value;
         }
 
         reward.CreatedAt = DateTime.UtcNow;
@@ -110,12 +112,12 @@ public class RewardService(IUnitOfWork unitOfWork, IPictureService pictureServic
 
         if (request.RewardImage != null)
         {
-            var updatedImageUrl = await pictureService.UpdatePictureAsync(request.RewardImage,
+            var replaced = await imageService.ReplaceAsync(request.RewardImage.ToImageUpload(),
                 existingReward.PictureUrl);
+            if (replaced.IsFailure)
+                return Result.Failure(replaced.Error);
 
-            reward.PictureUrl = !string.IsNullOrEmpty(updatedImageUrl)
-                ? updatedImageUrl
-                : existingReward.PictureUrl;
+            reward.PictureUrl = replaced.Value;
         }
         else
         {
@@ -138,8 +140,7 @@ public class RewardService(IUnitOfWork unitOfWork, IPictureService pictureServic
         if (reward is null)
             return Result.Failure(RewardErrors.NotFound);
 
-        if (!string.IsNullOrEmpty(reward.PictureUrl))
-            await pictureService.DeletePictureAsync(reward.PictureUrl);
+        await imageService.DeleteAsync(reward.PictureUrl);
 
         unitOfWork.Repository<Reward>().Delete(reward);
         await unitOfWork.CompleteAsync();

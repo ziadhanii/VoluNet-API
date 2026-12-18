@@ -12,7 +12,7 @@ namespace Infrastructure.Services;
 public class OpportunityService(
     IUnitOfWork unitOfWork,
     IMapper mapper,
-    IPictureService pictureService,
+    IImageService imageService,
     UserManager<AppUser> accountManager)
     : IOpportunityService
 {
@@ -124,7 +124,13 @@ public class OpportunityService(
         opportunity.Charity = charity;
 
         if (request.OpportunityPicture != null)
-            opportunity.PictureUrl = await pictureService.SavePicture(request.OpportunityPicture);
+        {
+            var saved = await imageService.SaveAsync(request.OpportunityPicture.ToImageUpload());
+            if (saved.IsFailure)
+                return Result.Failure<OpportunityResponse>(saved.Error);
+
+            opportunity.PictureUrl = saved.Value;
+        }
 
         await unitOfWork.Repository<Opportunity>().AddAsync(opportunity);
         await unitOfWork.CompleteAsync();
@@ -158,8 +164,14 @@ public class OpportunityService(
         mapper.Map(request, opportunity);
 
         if (request.OpportunityPicture != null)
-            opportunity.PictureUrl =
-                await pictureService.UpdatePictureAsync(request.OpportunityPicture, opportunity.PictureUrl);
+        {
+            var replaced = await imageService.ReplaceAsync(request.OpportunityPicture.ToImageUpload(),
+                opportunity.PictureUrl);
+            if (replaced.IsFailure)
+                return Result.Failure<OpportunityResponse>(replaced.Error);
+
+            opportunity.PictureUrl = replaced.Value;
+        }
 
         opportunity.CharityId = charity.Id;
         opportunity.Charity = charity;
@@ -179,12 +191,7 @@ public class OpportunityService(
         if (opportunity.CharityId != userId)
             return Result.Failure(OpportunityErrors.UnauthorizedAction);
 
-        if (!string.IsNullOrEmpty(opportunity.PictureUrl))
-        {
-            var isDeleted = await pictureService.DeletePictureAsync(opportunity.PictureUrl);
-            if (!isDeleted)
-                return Result.Failure(OpportunityErrors.DeletePictureFailed);
-        }
+        await imageService.DeleteAsync(opportunity.PictureUrl);
 
         unitOfWork.Repository<Opportunity>().Delete(opportunity);
         await unitOfWork.CompleteAsync();

@@ -12,7 +12,7 @@ public class ProfileService(
     UserManager<AppUser> accountManager,
     Taw3nyContext dbContext,
     IUnitOfWork unitOfWork,
-    IPictureService pictureService,
+    IImageService imageService,
     IMapper mapper)
     : IProfileService
 {
@@ -67,8 +67,11 @@ public class ProfileService(
 
         if (request.PictureImage != null)
         {
-            var pictureName = await pictureService.SavePicture(request.PictureImage);
-            user.PictureUrl = pictureName;
+            var saved = await imageService.SaveAsync(request.PictureImage.ToImageUpload());
+            if (saved.IsFailure)
+                return Result.Failure<VolunteerProfileResponse>(saved.Error);
+
+            user.PictureUrl = saved.Value;
         }
 
         await unitOfWork.CompleteAsync();
@@ -95,8 +98,11 @@ public class ProfileService(
 
         if (request.PictureImage != null)
         {
-            var picturePath = await pictureService.SavePicture(request.PictureImage);
-            user.PictureUrl = picturePath;
+            var saved = await imageService.SaveAsync(request.PictureImage.ToImageUpload());
+            if (saved.IsFailure)
+                return Result.Failure<CharityProfileResponse>(saved.Error);
+
+            user.PictureUrl = saved.Value;
         }
 
         await unitOfWork.CompleteAsync();
@@ -116,7 +122,11 @@ public class ProfileService(
         var isUpdated = false;
         if (request.Picture != null)
         {
-            var picturePath = await pictureService.SavePicture(request.Picture);
+            var saved = await imageService.SaveAsync(request.Picture.ToImageUpload());
+            if (saved.IsFailure)
+                return Result.Failure(saved.Error);
+
+            var picturePath = saved.Value;
 
             if (user.PictureUrl != picturePath)
             {

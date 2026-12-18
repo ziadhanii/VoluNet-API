@@ -10,7 +10,6 @@ public class NotificationService(
     IRealTimeNotifier realTimeNotifier,
     UserManager<AppUser> userManager,
     IEmailService emailService,
-    IImageUrlResolver imageUrlResolver,
     IMapper mapper,
     ILogger<NotificationService> logger)
     : INotificationService
@@ -54,7 +53,7 @@ public class NotificationService(
     private string CreateNotificationEmailTemplate(Notification notification)
     {
         var senderImageUrl = !string.IsNullOrEmpty(notification.SenderPictureUrl)
-            ? imageUrlResolver.Resolve(notification.SenderPictureUrl)
+            ? notification.SenderPictureUrl
             : "https://via.placeholder.com/60";
 
         // يمكنك تخصيص الألوان والأيقونات حسب نوع النوتيفيكيشن
