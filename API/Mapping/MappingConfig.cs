@@ -104,9 +104,7 @@ public static class MappingConfig
 
         config.NewConfig<RegisterVolunteerRequest, Volunteer>()
             .Map(d => d.FullName, s => s.DisplayName)
-            .Map(d => d.UserName, s => s.Email.Split('@')[0])
-            .Map(d => d.Interests, s => s.Interests ?? new List<InterestType>())
-            .Map(d => d.Skills, s => s.Skills ?? new List<SkillType>());
+            .Map(d => d.UserName, s => s.Email.Split('@')[0]);
 
         config.NewConfig<RegisterCharityRequest, Charity>()
             .Map(d => d.FullName, s => s.CharityName)
