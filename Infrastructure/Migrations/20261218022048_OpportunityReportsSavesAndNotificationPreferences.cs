@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Infrastructure.Migrations
 {
     /// <inheritdoc />
-    public partial class NotificationPreferences : Migration
+    public partial class OpportunityReportsSavesAndNotificationPreferences : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -19,7 +19,7 @@ namespace Infrastructure.Migrations
                 defaultValue: 0);
 
             migrationBuilder.CreateTable(
-                name: "NotificationPreferences",
+                name: "OpportunityReportsSavesAndNotificationPreferences",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -37,7 +37,7 @@ namespace Infrastructure.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_NotificationPreferences", x => x.Id);
+                    table.PrimaryKey("PK_OpportunityReportsSavesAndNotificationPreferences", x => x.Id);
                     table.ForeignKey(
                         name: "FK_NotificationPreferences_Users_UserId",
                         column: x => x.UserId,
@@ -117,7 +117,7 @@ namespace Infrastructure.Migrations
 
             migrationBuilder.CreateIndex(
                 name: "IX_NotificationPreferences_UserId_Category",
-                table: "NotificationPreferences",
+                table: "OpportunityReportsSavesAndNotificationPreferences",
                 columns: new[] { "UserId", "Category" },
                 unique: true);
 
@@ -148,7 +148,7 @@ namespace Infrastructure.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "NotificationPreferences");
+                name: "OpportunityReportsSavesAndNotificationPreferences");
 
             migrationBuilder.DropTable(
                 name: "OpportunityReports");

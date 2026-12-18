@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Infrastructure.Migrations
 {
     [DbContext(typeof(Taw3nyContext))]
-    [Migration("20261218022048_NotificationPreferences")]
-    partial class NotificationPreferences
+    [Migration("20261218022048_OpportunityReportsSavesAndNotificationPreferences")]
+    partial class OpportunityReportsSavesAndNotificationPreferences
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -546,7 +546,7 @@ namespace Infrastructure.Migrations
                     b.HasIndex("UserId", "Category")
                         .IsUnique();
 
-                    b.ToTable("NotificationPreferences", (string)null);
+                    b.ToTable("OpportunityReportsSavesAndNotificationPreferences", (string)null);
                 });
 
             modelBuilder.Entity("Core.Entities.Opportunity", b =>
