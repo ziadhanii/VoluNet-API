@@ -19,7 +19,10 @@ public class AttendanceController(IAttendanceService attendanceService, IQRCodeS
             return Result.Failure(AuthErrors.Unauthorized).ToProblem();
 
         var qrCode = await qrCodeService.GenerateQRCodeAsync(charityId);
-        return File(qrCode, "image/png");
+        if (qrCode.IsFailure)
+            return Result.Failure(qrCode.Error).ToProblem();
+
+        return File(qrCode.Value, "image/png");
     }
 
     [HttpGet("qrcode-pdf")]
@@ -32,7 +35,10 @@ public class AttendanceController(IAttendanceService attendanceService, IQRCodeS
             return Result.Failure(AuthErrors.Unauthorized).ToProblem();
 
         var qrCode = await qrCodeService.GenerateQRCodePdfAsync(charityId);
-        return File(qrCode, "application/pdf", $"QRCode-{charityId}.pdf");
+        if (qrCode.IsFailure)
+            return Result.Failure(qrCode.Error).ToProblem();
+
+        return File(qrCode.Value, "application/pdf", $"QRCode-{charityId}.pdf");
     }
 
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
@@ -42,7 +48,10 @@ public class AttendanceController(IAttendanceService attendanceService, IQRCodeS
     {
         const string charityId = "2bd05bcf-ab2e-481e-83d4-94cdf63360e3";
         var qrCode = await qrCodeService.GenerateQRCodeAsync(charityId);
-        return File(qrCode, "image/png");
+        if (qrCode.IsFailure)
+            return Result.Failure(qrCode.Error).ToProblem();
+
+        return File(qrCode.Value, "image/png");
     }
 
     [HttpPost("scan")]

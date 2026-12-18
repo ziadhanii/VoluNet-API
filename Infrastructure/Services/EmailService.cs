@@ -1,3 +1,5 @@
+using Core.Errors;
+using Microsoft.Extensions.Logging;
 namespace Infrastructure.Services;
 
 public class EmailService : IEmailService
@@ -5,13 +7,17 @@ public class EmailService : IEmailService
     private readonly OtpSettings _otpSettings;
     private readonly EmailSettings _mailSettings;
 
-    public EmailService(IOptions<EmailSettings> mailSettings, IOptions<OtpSettings> otpSettings)
+    private readonly ILogger<EmailService> _logger;
+
+    public EmailService(IOptions<EmailSettings> mailSettings, IOptions<OtpSettings> otpSettings,
+        ILogger<EmailService> logger)
     {
         _otpSettings = otpSettings.Value;
         _mailSettings = mailSettings.Value;
+        _logger = logger;
     }
 
-    public async Task SendEmailAsync(string recipientEmail, string subject, string bodyContent,
+    public async Task<Result> SendEmailAsync(string recipientEmail, string subject, string bodyContent,
         IList<IFormFile>? attachments = null)
     {
         var emailMessage = CreateEmailMessage(recipientEmail, subject, bodyContent, attachments);
@@ -25,15 +31,18 @@ public class EmailService : IEmailService
         }
         catch (Exception ex)
         {
-            throw new InvalidOperationException("Failed to send email.", ex);
+            _logger.LogError(ex, "Failed to send an email to the mail server.");
+            return Result.Failure(EmailErrors.SendFailed);
         }
         finally
         {
             await smtpClient.DisconnectAsync(true);
         }
+
+        return Result.Success();
     }
 
-    public async Task SendOtpEmailAsync(string email, string otp)
+    public async Task<Result> SendOtpEmailAsync(string email, string otp)
     {
         const string subject = "Password Reset";
         var body = $@"
@@ -61,7 +70,7 @@ public class EmailService : IEmailService
 </body>
 </html>
 ";
-        await SendEmailAsync(email, subject, body);
+        return await SendEmailAsync(email, subject, body);
     }
 
     private MimeMessage CreateEmailMessage(string recipientEmail, string subject, string bodyContent,

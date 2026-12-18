@@ -1,3 +1,4 @@
+using Core.Errors;
 using QRCoder;
 using iTextSharp.text;
 using iTextSharp.text.pdf;
@@ -8,11 +9,11 @@ namespace Infrastructure.Services;
 
 public class QrCodeService(Taw3nyContext context) : IQRCodeService
 {
-    public async Task<byte[]> GenerateQRCodeAsync(string charityId)
+    public async Task<Result<byte[]>> GenerateQRCodeAsync(string charityId)
     {
         var charity = await context.Charities.FindAsync(charityId);
         if (charity == null)
-            throw new ArgumentException("Charity not found");
+            return Result.Failure<byte[]>(QrCodeErrors.CharityNotFound);
 
         var qrCodeData = $"{charityId}|{DateTime.UtcNow.Ticks}";
 
@@ -21,13 +22,13 @@ public class QrCodeService(Taw3nyContext context) : IQRCodeService
         using var qrCode = new BitmapByteQRCode(qrCodeDataObj);
         var qrCodeImage = qrCode.GetGraphic(20);
 
-        return qrCodeImage;
+        return Result.Success(qrCodeImage);
     }
-    public async Task<byte[]> GenerateQRCodePdfAsync(string charityId)
+    public async Task<Result<byte[]>> GenerateQRCodePdfAsync(string charityId)
     {
         var charity = await context.Charities.FindAsync(charityId);
         if (charity == null)
-            throw new ArgumentException("Charity not found");
+            return Result.Failure<byte[]>(QrCodeErrors.CharityNotFound);
 
         // Generate QR code
         var qrCodeData = $"{charityId}|{DateTime.UtcNow.Ticks}";
@@ -72,7 +73,7 @@ public class QrCodeService(Taw3nyContext context) : IQRCodeService
         document.Add(new Paragraph("4. Generate a new QR code if this one expires.", instructionFont) { Alignment = Element.ALIGN_LEFT });
 
         document.Close();
-        return memoryStream.ToArray();
+        return Result.Success(memoryStream.ToArray());
     }
 
     public async Task<bool> ValidateQRCodeAsync(string qrCodeData, string volunteerId)

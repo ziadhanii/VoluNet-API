@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Core.DTOs.Notification;
 using Core.Interfaces;
 using MapsterMapper;
@@ -10,7 +11,8 @@ public class NotificationService(
     UserManager<AppUser> userManager,
     IEmailService emailService,
     IImageUrlResolver imageUrlResolver,
-    IMapper mapper)
+    IMapper mapper,
+    ILogger<NotificationService> logger)
     : INotificationService
 {
     private async Task EnrichNotificationAsync(Notification notification)
@@ -44,15 +46,9 @@ public class NotificationService(
         var emailBody = CreateNotificationEmailTemplate(notification);
         var subject = $"Taw3ny - {notification.Title}";
 
-        try
-        {
-            await emailService.SendEmailAsync(receiverUser.Email, subject, emailBody);
-        }
-        catch
-        {
-            // Log the error but don't fail the notification creation
-            // You can add logging here if needed
-        }
+        var sent = await emailService.SendEmailAsync(receiverUser.Email, subject, emailBody);
+        if (sent.IsFailure)
+            logger.LogWarning("The notification was stored but its email could not be sent: {Code}", sent.Error.Code);
     }
 
     private string CreateNotificationEmailTemplate(Notification notification)

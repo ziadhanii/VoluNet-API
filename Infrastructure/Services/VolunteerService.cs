@@ -78,8 +78,9 @@ public class VolunteerService(
                 return Result.Success();
 
             case NotifyType.Email:
-                await emailService.SendEmailAsync(volunteer.User.Email ?? string.Empty, request.Title, request.Message);
-                return Result.Success();
+                var sent = await emailService.SendEmailAsync(volunteer.User.Email ?? string.Empty, request.Title,
+                    request.Message);
+                return sent.IsFailure ? Result.Failure(sent.Error) : Result.Success();
 
             default:
                 return Result.Failure(NotificationErrors.InvalidType);

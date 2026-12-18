@@ -3,8 +3,8 @@ namespace Core.Interfaces;
 
 public interface  IEmailService
 {
-    Task SendEmailAsync(string mailto, string subject, string body, IList<IFormFile>? attachment = null );
+    Task<Result> SendEmailAsync(string mailto, string subject, string body, IList<IFormFile>? attachment = null);
     
-    Task SendOtpEmailAsync(string email, string otp);
+    Task<Result> SendOtpEmailAsync(string email, string otp);
 
 }

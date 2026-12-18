@@ -1,3 +1,4 @@
+using Core.Errors;
 using Microsoft.Extensions.Logging;
 
 namespace Infrastructure.Services;
@@ -16,7 +17,7 @@ public class OtpService : IOTPService
         _logger = logger;
     }
 
-    public async Task<string> GenerateOtpAsync(string email)
+    public async Task<Result<string>> GenerateOtpAsync(string email)
     {
         var otp = GenerateRandomOtp();
         var expirationTime = TimeSpan.FromMinutes(_otpSettings.OtpValidityDurationMinutes);
@@ -29,13 +30,13 @@ public class OtpService : IOTPService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to store OTP for email: {Email}", email);
-            throw new RedisException("Failed to store OTP", ex);
+            return Result.Failure<string>(OtpErrors.StoreUnavailable);
         }
 
-        return otp;
+        return Result.Success(otp);
     }
 
-    public async Task<bool> VerifyOtpAsync(string email, string otp)
+    public async Task<Result> VerifyOtpAsync(string email, string otp)
     {
         try
         {
@@ -43,17 +44,17 @@ public class OtpService : IOTPService
             if (storedOtp.IsNullOrEmpty || storedOtp != otp)
             {
                 _logger.LogWarning("OTP verification failed for email: {Email}", email);
-                return false;
+                return Result.Failure(AuthErrors.InvalidOtp);
             }
 
             await _database.KeyDeleteAsync(email);
             _logger.LogInformation("OTP verified successfully for email: {Email}", email);
-            return true;
+            return Result.Success();
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to verify OTP for email: {Email}", email);
-            throw new RedisException("Failed to verify OTP", ex);
+            return Result.Failure(OtpErrors.StoreUnavailable);
         }
     }
 

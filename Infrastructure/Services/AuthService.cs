@@ -182,15 +182,18 @@ public class AuthService(
             return Result.Failure(AuthErrors.UserNotFound);
 
         var otp = await otpService.GenerateOtpAsync(email);
-        await emailService.SendOtpEmailAsync(email, otp);
+        if (otp.IsFailure)
+            return Result.Failure(otp.Error);
 
-        return Result.Success();
+        var sent = await emailService.SendOtpEmailAsync(email, otp.Value);
+        return sent.IsFailure ? Result.Failure(sent.Error) : Result.Success();
     }
 
     public async Task<Result> ResetPasswordAsync(ResetPasswordRequest model)
     {
-        if (!await otpService.VerifyOtpAsync(model.Email, model.Otp))
-            return Result.Failure(AuthErrors.InvalidOtp);
+        var verified = await otpService.VerifyOtpAsync(model.Email, model.Otp);
+        if (verified.IsFailure)
+            return Result.Failure(verified.Error);
 
         var user = await accountManager.FindByEmailAsync(model.Email);
         if (user == null)
@@ -203,9 +206,7 @@ public class AuthService(
     }
 
     public async Task<Result> VerifyOtpAsync(string email, string otp)
-        => await otpService.VerifyOtpAsync(email, otp)
-            ? Result.Success()
-            : Result.Failure(AuthErrors.InvalidOtp);
+        => await otpService.VerifyOtpAsync(email, otp);
 
     public async Task<bool> DeleteAccount(string email)
     {
