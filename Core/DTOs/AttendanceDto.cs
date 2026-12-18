@@ -28,9 +28,3 @@ public class AttendanceDto
     public bool IsActive { get; set; }
     public string Status { get; set; }
 }
-
-public class QRCodeResponseDto
-{
-    public byte[] QRCodeImage { get; set; }
-    public string VolunteerName { get; set; }
-}
