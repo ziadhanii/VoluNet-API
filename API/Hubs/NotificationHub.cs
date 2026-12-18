@@ -14,7 +14,7 @@ public class NotificationHub(
 {
     public override async Task OnConnectedAsync()
     {
-        var userId = Context.User?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        var userId = Context.UserIdentifier;
         if (userId != null)
         {
             await cacheService.CacheResponseAsync(userId, true, TimeSpan.FromMinutes(1));
@@ -24,15 +24,8 @@ public class NotificationHub(
         await base.OnConnectedAsync();
     }
 
-    public override async Task OnDisconnectedAsync(Exception? exception)
-    {
-        var userId = Context.User?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-        if (userId != null)
-        {
-            // await userConnectionService.RemoveConnectedUserAsync(userId, Context.ConnectionId);
-        }
-        await base.OnDisconnectedAsync(exception);
-    }
+    public override Task OnDisconnectedAsync(Exception? exception)
+        => base.OnDisconnectedAsync(exception);
 
     private async Task SendPendingNotificationsAsync(string userId)
     {

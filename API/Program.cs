@@ -1,4 +1,5 @@
 using API.Filters;
+using Microsoft.AspNetCore.SignalR;
 using FluentValidation;
 using Scalar.AspNetCore;
 
@@ -63,6 +64,7 @@ builder.Services.AddAuthentication(options =>
             ClockSkew = TimeSpan.Zero
         };
     });
+builder.Services.AddSingleton<IUserIdProvider, UidUserIdProvider>();
 builder.Services.AddHttpClient();
 builder.Services.AddHttpContextAccessor();
 
