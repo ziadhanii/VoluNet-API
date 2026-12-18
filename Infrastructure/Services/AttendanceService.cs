@@ -345,8 +345,11 @@ public class AttendanceService(
 
         var rate = attendances.Count == 0 ? 0 : Math.Round((double)confirmed / attendances.Count * 100, 1);
 
+        var volunteer = await context.Volunteers.FirstOrDefaultAsync(v => v.Id == volunteerId);
+
         return Result.Success(new VolunteerAttendanceRecordResponse(
-            volunteerId, attendances.Count, confirmed, rejected, pending, totalHours, rate));
+            volunteerId, attendances.Count, confirmed, rejected, pending, totalHours, rate,
+            volunteer?.IdentityVerifiedAt is not null, volunteer?.IdentityVerifiedAt));
     }
 
     private async Task<Result<Attendance>> LoadForCharityAsync(int attendanceId, string charityId)

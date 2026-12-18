@@ -108,4 +108,18 @@ public class CertificateService(Taw3nyContext context) : ICertificateService
     }
 
     private static string Normalize(string code) => code.Trim().ToUpperInvariant();
+
+    public async Task<Result<List<HoursCertificateResponse>>> GetMineAsync(string? volunteerId, string baseUrl)
+    {
+        if (string.IsNullOrWhiteSpace(volunteerId))
+            return Result.Failure<List<HoursCertificateResponse>>(AuthErrors.Unauthorized);
+
+        var certificates = await context.HoursCertificates
+            .AsNoTracking()
+            .Where(c => c.VolunteerId == volunteerId)
+            .OrderByDescending(c => c.IssuedAt)
+            .ToListAsync();
+
+        return Result.Success(certificates.Select(c => ToResponse(c, baseUrl)).ToList());
+    }
 }

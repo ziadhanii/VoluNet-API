@@ -13,6 +13,17 @@ public class CertificatesController(ICertificateService certificateService) : Ba
         return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
     }
 
+    [HttpGet]
+    [Authorize(Roles = Roles.Volunteer)]
+    [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
+    [ProducesResponseType(typeof(List<HoursCertificateResponse>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetMine()
+    {
+        var result = await certificateService.GetMineAsync(User.GetId(), BaseUrl());
+
+        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
+    }
+
     [HttpGet("{code}")]
     [AllowAnonymous]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]

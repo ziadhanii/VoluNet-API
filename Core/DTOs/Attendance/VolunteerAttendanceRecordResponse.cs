@@ -7,4 +7,6 @@ public record VolunteerAttendanceRecordResponse(
     int RejectedEvents,
     int PendingEvents,
     decimal TotalConfirmedHours,
-    double AttendanceRate);
+    double AttendanceRate,
+    bool IdentityVerified,
+    DateTime? IdentityVerifiedAt);

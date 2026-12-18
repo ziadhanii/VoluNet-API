@@ -313,7 +313,7 @@ public class VolunteerApplicationService(
             record.Value.PendingEvents,
             record.Value.TotalConfirmedHours,
             record.Value.AttendanceRate,
-            volunteer?.IdentityVerifiedAt is not null,
-            volunteer?.IdentityVerifiedAt));
+            record.Value.IdentityVerified,
+            record.Value.IdentityVerifiedAt));
     }
 }
