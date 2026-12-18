@@ -88,6 +88,7 @@ builder.Services.AddScoped<IRewardService, RewardService>();
 builder.Services.AddScoped<IStatisticsService, StatisticsService>();
 builder.Services.AddScoped<IVolunteerHoursService, VolunteerHoursService>();
 builder.Services.AddScoped<IEnumService, EnumService>();
+builder.Services.AddScoped<IChatbotService, ChatbotService>();
 
 
 
