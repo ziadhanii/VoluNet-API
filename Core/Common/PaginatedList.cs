@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 
-namespace API.Abstractions;
+namespace Core.Common;
 
 public class PaginatedList<T>(List<T> items, int pageNumber, int count, int pageSize)
 {
