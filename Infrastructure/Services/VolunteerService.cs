@@ -1,3 +1,4 @@
+using Core.Notifications;
 using Core.Common;
 using Core.DTOs.Volunteer;
 using Core.Errors;
@@ -12,7 +13,7 @@ public class VolunteerService(
     Taw3nyContext context,
     IUnitOfWork unitOfWork,
     IEmailService emailService,
-    INotificationService notificationService,
+    INotificationDispatcher notificationDispatcher,
     TypeAdapterConfig mapperConfig)
     : IVolunteerService
 {
@@ -65,15 +66,12 @@ public class VolunteerService(
         switch (request.Type)
         {
             case NotifyType.Notification:
-                await notificationService.AddNotificationAsync(new Notification
-                {
-                    SenderId = charityId,
-                    ReceiverId = volunteer.Id,
-                    ReceiverName = volunteer.User.FullName,
-                    Title = request.Title,
-                    Message = request.Message,
-                    CreatedAt = DateTime.UtcNow
-                });
+                await notificationDispatcher.DispatchAsync(new NotificationEvent(
+                    volunteer.Id,
+                    request.Title,
+                    request.Message,
+                    SenderId: charityId,
+                    ReceiverName: volunteer.User.FullName));
 
                 return Result.Success();
 

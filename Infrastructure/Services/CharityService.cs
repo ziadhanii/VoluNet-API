@@ -1,3 +1,4 @@
+using Core.Notifications;
 using Core.Common;
 using Core.DTOs.Charity;
 using Core.Errors;
@@ -9,7 +10,7 @@ namespace Infrastructure.Services;
 public class CharityService(
     IUnitOfWork unitOfWork,
     IMapper mapper,
-    INotificationService notificationService)
+    INotificationDispatcher notificationDispatcher)
     : ICharityService
 {
     public async Task<PaginatedList<CharityResponse>> GetCharitiesAsync(PagedRequest specParams)
@@ -60,14 +61,11 @@ public class CharityService(
         await unitOfWork.Repository<VolunteerInCharity>().AddAsync(newMembership);
         await unitOfWork.CompleteAsync();
 
-        await notificationService.AddNotificationAsync(new Notification
-        {
-            SenderId = volunteerId,
-            ReceiverId = charity.Id,
-            Message = $"{volunteerFullName} has joined your charity '{charity.User.FullName}'.",
-            IsRead = false,
-            CreatedAt = DateTime.UtcNow
-        });
+        await notificationDispatcher.DispatchAsync(new NotificationEvent(
+            charity.Id,
+            "انضمام متطوع",
+            $"{volunteerFullName} has joined your charity '{charity.User.FullName}'.",
+            SenderId: volunteerId));
 
         return Result.Success();
     }
@@ -90,14 +88,11 @@ public class CharityService(
         unitOfWork.Repository<VolunteerInCharity>().Delete(membership);
         await unitOfWork.CompleteAsync();
 
-        await notificationService.AddNotificationAsync(new Notification
-        {
-            SenderId = volunteerId,
-            ReceiverId = charity.Id,
-            Message = $"The volunteer {volunteerId} has left the charity: {charity.User.FullName}.",
-            IsRead = false,
-            CreatedAt = DateTime.UtcNow
-        });
+        await notificationDispatcher.DispatchAsync(new NotificationEvent(
+            charity.Id,
+            "مغادرة متطوع",
+            $"The volunteer {volunteerId} has left the charity: {charity.User.FullName}.",
+            SenderId: volunteerId));
 
         return Result.Success();
     }
