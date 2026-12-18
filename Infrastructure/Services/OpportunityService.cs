@@ -28,14 +28,14 @@ public class OpportunityService(
         var count = await unitOfWork.Repository<Opportunity>().GetCountWithSpecAsync(spec);
 
         var data = mapper.Map<List<OpportunityResponse>>(opportunities);
-        return Result.Success(new PaginatedList<OpportunityResponse>(data, specParams.PageIndex, count,
+        return Result.Success(new PaginatedList<OpportunityResponse>(data, specParams.Page, count,
             specParams.PageSize));
     }
 
     public async Task<Result<IReadOnlyList<OpportunityResponse>>> GetAllOpportunitiesAsync(string? userEmail)
     {
-        var defaultSpecParams = new OpportunitySpecParams { PageIndex = 1, PageSize = int.MaxValue };
-        var specResult = await GetOpportunitySpecForCurrentUserAsync(defaultSpecParams, userEmail);
+        var specResult = await GetOpportunitySpecForCurrentUserAsync(new OpportunitySpecParams(), userEmail,
+            applyPagination: false);
         if (specResult.IsFailure)
             return Result.Failure<IReadOnlyList<OpportunityResponse>>(specResult.Error);
 
@@ -58,16 +58,16 @@ public class OpportunityService(
     }
 
     public async Task<Result<PaginatedList<OpportunityResponse>>> GetOpportunitiesByCharityNameAsync(
-        OpportunitiesByCharityNameRequest? request, OpportunitySpecParams specParams, string? volunteerId)
+        OpportunitySpecParams specParams, string? volunteerId)
     {
         if (string.IsNullOrEmpty(volunteerId))
             return Result.Failure<PaginatedList<OpportunityResponse>>(AuthErrors.Unauthorized);
 
-        if (string.IsNullOrWhiteSpace(request?.CharityName))
+        if (string.IsNullOrWhiteSpace(specParams.CharityName))
             return Result.Failure<PaginatedList<OpportunityResponse>>(OpportunityErrors.CharityNameRequired);
 
         var spec = new OpportunityWithCharitySpecifications(specParams, volunteerId: volunteerId,
-            charityName: request.CharityName);
+            charityName: specParams.CharityName);
 
         var opportunities = await unitOfWork.Repository<Opportunity>().GetAllWithSpecAsync(spec);
         if (!opportunities.Any())
@@ -75,7 +75,7 @@ public class OpportunityService(
 
         var count = await unitOfWork.Repository<Opportunity>().GetCountWithSpecAsync(spec);
         var data = mapper.Map<List<OpportunityResponse>>(opportunities);
-        return Result.Success(new PaginatedList<OpportunityResponse>(data, specParams.PageIndex, count,
+        return Result.Success(new PaginatedList<OpportunityResponse>(data, specParams.Page, count,
             specParams.PageSize));
     }
 
@@ -93,7 +93,7 @@ public class OpportunityService(
 
         var count = await unitOfWork.Repository<Opportunity>().GetCountWithSpecAsync(spec);
         var data = mapper.Map<List<OpportunityResponse>>(opportunities);
-        return Result.Success(new PaginatedList<OpportunityResponse>(data, specParams.PageIndex, count,
+        return Result.Success(new PaginatedList<OpportunityResponse>(data, specParams.Page, count,
             specParams.PageSize));
     }
 
@@ -192,7 +192,7 @@ public class OpportunityService(
     }
 
     private async Task<Result<OpportunityWithCharitySpecifications>> GetOpportunitySpecForCurrentUserAsync(
-        OpportunitySpecParams specParams, string? userEmail)
+        OpportunitySpecParams specParams, string? userEmail, bool applyPagination = true)
     {
         if (string.IsNullOrWhiteSpace(userEmail))
             return Result.Failure<OpportunityWithCharitySpecifications>(AuthErrors.Unauthorized);
@@ -204,9 +204,9 @@ public class OpportunityService(
         return user switch
         {
             Charity charity => Result.Success(
-                new OpportunityWithCharitySpecifications(specParams, charityId: charity.Id)),
+                new OpportunityWithCharitySpecifications(specParams, charityId: charity.Id, applyPagination: applyPagination)),
             Volunteer volunteer => Result.Success(
-                new OpportunityWithCharitySpecifications(specParams, volunteerId: volunteer.Id)),
+                new OpportunityWithCharitySpecifications(specParams, volunteerId: volunteer.Id, applyPagination: applyPagination)),
             _ => Result.Failure<OpportunityWithCharitySpecifications>(OpportunityErrors.UnsupportedAccountType)
         };
     }

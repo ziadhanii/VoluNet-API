@@ -17,7 +17,7 @@ public class CharitiesController(ICharityService charityService) : BaseApiContro
     /// <response code="200">Returns a paged list of charity data.</response>
     /// <response code="204">If no charity data is found.</response>
     [HttpGet]
-    public async Task<ActionResult<PaginatedList<CharityResponse>>> GetCharities([FromQuery] SpecParams specParams)
+    public async Task<ActionResult<PaginatedList<CharityResponse>>> GetCharities([FromQuery] PagedRequest specParams)
         => Ok(await charityService.GetCharitiesAsync(specParams));
 
     /// <summary>

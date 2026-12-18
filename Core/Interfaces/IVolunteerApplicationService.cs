@@ -8,10 +8,10 @@ namespace Core.Interfaces;
 public interface IVolunteerApplicationService
 {
     Task<Result<List<VolunteerOpportunityResponse>>> GetCharityApplicationsAsync(
-        VolunteerOpportunityStatus status, string? charityId);
+        VolunteerApplicationFilterRequest request, string? charityId);
 
     Task<Result<PaginatedList<OpportunityApplicationResponse>>> GetVolunteerApplicationsAsync(
-        SpecParams specParams, string? volunteerId);
+        PagedRequest specParams, string? volunteerId);
 
     Task<Result> SubmitApplicationAsync(int opportunityId, string? volunteerId, string? volunteerName);
 

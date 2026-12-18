@@ -4,7 +4,7 @@ using Core.Entities;
 namespace Core.Specifications;
 
 public class VolunteerOpportunitySpec : BaseSpecifications<VolunteerInOpportunity>
-{    public VolunteerOpportunitySpec(SpecParams? specParams = null, string? volunteerId = null,
+{    public VolunteerOpportunitySpec(PagedRequest? specParams = null, string? volunteerId = null,
         string? charityId = null, int? opportunityId = null, VolunteerOpportunityStatus? status = null,
         bool? isApprovedOrRejected = null)
         : base(v =>
@@ -19,7 +19,7 @@ public class VolunteerOpportunitySpec : BaseSpecifications<VolunteerInOpportunit
         Includes.Add(v => v.Opportunity);
         Includes.Add(vo => vo.Volunteer);
         Includes.Add(v => v.Opportunity.VolunteerOpportunities);
-        ApplyPagination((specParams?.PageIndex - 1 ?? 0) * (specParams?.PageSize ?? 10), specParams?.PageSize ?? 10);
+        ApplyPagination((specParams?.Page - 1 ?? 0) * (specParams?.PageSize ?? 10), specParams?.PageSize ?? 10);
     }
 
     // Constructor جديد بدون pagination للـ Charity

@@ -15,8 +15,8 @@ public class VolunteerApplicationsController(IVolunteerApplicationService applic
     [Authorize(Roles = Roles.Charity)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
     public async Task<ActionResult<List<VolunteerOpportunityResponse>>> GetCharityApplications(
-        VolunteerOpportunityStatus status)
-        => HandleResult(await applicationService.GetCharityApplicationsAsync(status, User.GetId()));
+        [FromQuery] VolunteerApplicationFilterRequest request)
+        => HandleResult(await applicationService.GetCharityApplicationsAsync(request, User.GetId()));
 
     /// <summary>
     /// Retrieves all volunteer applications submitted by the current volunteer.
@@ -25,7 +25,7 @@ public class VolunteerApplicationsController(IVolunteerApplicationService applic
     [Authorize(Roles = Roles.Volunteer)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
     public async Task<ActionResult<PaginatedList<OpportunityApplicationResponse>>> GetVolunteerApplications(
-        [FromQuery] SpecParams specParams)
+        [FromQuery] PagedRequest specParams)
         => HandleResult(await applicationService.GetVolunteerApplicationsAsync(specParams, User.GetId()));
 
     /// <summary>

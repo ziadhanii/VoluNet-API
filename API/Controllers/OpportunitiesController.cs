@@ -44,10 +44,8 @@ public class OpportunitiesController(IOpportunityService opportunityService, IEn
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
     [HttpGet("by-charityName")]
     public async Task<ActionResult<PaginatedList<OpportunityResponse>>> GetOpportunitiesByCharityName(
-        [FromQuery] OpportunitiesByCharityNameRequest? charityNameDto,
         [FromQuery] OpportunitySpecParams specParams)
-        => HandleResult(await opportunityService.GetOpportunitiesByCharityNameAsync(
-            charityNameDto, specParams, User.GetId()));
+        => HandleResult(await opportunityService.GetOpportunitiesByCharityNameAsync(specParams, User.GetId()));
 
     /// <summary>
     /// Retrieves a paginated list of opportunities for a specific charity.

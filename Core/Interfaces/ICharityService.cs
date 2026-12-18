@@ -6,7 +6,7 @@ namespace Core.Interfaces;
 
 public interface ICharityService
 {
-    Task<PaginatedList<CharityResponse>> GetCharitiesAsync(SpecParams specParams);
+    Task<PaginatedList<CharityResponse>> GetCharitiesAsync(PagedRequest specParams);
     Task<Result<CharityResponse>> GetCharityAsync(string id);
     Task<Result> JoinAsPermanentMemberAsync(string charityId, string? volunteerId, string? volunteerFullName);
     Task<Result> LeaveCharityAsync(string charityId, string? volunteerId);

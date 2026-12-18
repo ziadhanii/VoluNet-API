@@ -15,10 +15,12 @@ public class VolunteerApplicationService(
     : IVolunteerApplicationService
 {
     public async Task<Result<List<VolunteerOpportunityResponse>>> GetCharityApplicationsAsync(
-        VolunteerOpportunityStatus status, string? charityId)
+        VolunteerApplicationFilterRequest request, string? charityId)
     {
         if (string.IsNullOrEmpty(charityId))
             return Result.Failure<List<VolunteerOpportunityResponse>>(AuthErrors.Unauthorized);
+
+        var status = request.Status ?? VolunteerOpportunityStatus.Pending;
 
         var repo = unitOfWork.Repository<VolunteerInOpportunity>();
         var spec = new VolunteerOpportunitySpec(charityId: charityId, status: status, withoutPagination: true);
@@ -29,7 +31,7 @@ public class VolunteerApplicationService(
     }
 
     public async Task<Result<PaginatedList<OpportunityApplicationResponse>>> GetVolunteerApplicationsAsync(
-        SpecParams specParams, string? volunteerId)
+        PagedRequest specParams, string? volunteerId)
     {
         if (string.IsNullOrEmpty(volunteerId))
             return Result.Failure<PaginatedList<OpportunityApplicationResponse>>(AuthErrors.Unauthorized);
@@ -45,7 +47,7 @@ public class VolunteerApplicationService(
         var totalCount = await unitOfWork.Repository<VolunteerInOpportunity>().GetCountWithSpecAsync(spec);
 
         return Result.Success(new PaginatedList<OpportunityApplicationResponse>(opportunityDetails,
-            specParams.PageIndex, totalCount, specParams.PageSize));
+            specParams.Page, totalCount, specParams.PageSize));
     }
 
     public async Task<Result> SubmitApplicationAsync(int opportunityId, string? volunteerId, string? volunteerName)

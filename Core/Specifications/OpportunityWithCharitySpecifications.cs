@@ -8,12 +8,12 @@ namespace Core.Specifications;
 public class OpportunityWithCharitySpecifications : BaseSpecifications<Opportunity>
 {
     public OpportunityWithCharitySpecifications(OpportunitySpecParams specParams, string? volunteerId = null,
-        string? charityId = null, string? charityName = null)
+        string? charityId = null, string? charityName = null, bool applyPagination = true)
         : base(BuildCriteria(specParams, volunteerId, charityId, charityName))
     {
         Includes.Add(p => p.Charity);
         Includes.Add(p => p.VolunteerOpportunities);
-        ApplySortAndPagination(specParams);
+        ApplySortAndPagination(specParams, applyPagination);
     }
 
     public OpportunityWithCharitySpecifications(int id)
@@ -50,7 +50,7 @@ public class OpportunityWithCharitySpecifications : BaseSpecifications<Opportuni
     /// Finally, applies pagination to the sorted opportunities based on the provided paging parameters.
     /// </summary>
     /*******  a9448036-a9d5-49ae-a3ef-092fb42cccec  *******/
-    private void ApplySortAndPagination(OpportunitySpecParams specParams)
+    private void ApplySortAndPagination(OpportunitySpecParams specParams, bool applyPagination)
     {
         if (specParams.Sort.HasValue)
         {
@@ -86,7 +86,8 @@ public class OpportunityWithCharitySpecifications : BaseSpecifications<Opportuni
             AddOrderByDescending(p => p.CreatedAt);
         }
 
-        ApplyPagination((specParams.PageIndex - 1) * specParams.PageSize, specParams.PageSize);
+        if (applyPagination)
+            ApplyPagination((specParams.Page - 1) * specParams.PageSize, specParams.PageSize);
 
     }
 }

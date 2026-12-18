@@ -12,7 +12,7 @@ public class CharityService(
     INotificationService notificationService)
     : ICharityService
 {
-    public async Task<PaginatedList<CharityResponse>> GetCharitiesAsync(SpecParams specParams)
+    public async Task<PaginatedList<CharityResponse>> GetCharitiesAsync(PagedRequest specParams)
     {
         var spec = new CharitySpecification(specParams);
 
@@ -21,7 +21,7 @@ public class CharityService(
 
         var data = mapper.Map<List<CharityResponse>>(charities);
 
-        return new PaginatedList<CharityResponse>(data, specParams.PageIndex, totalCount, specParams.PageSize);
+        return new PaginatedList<CharityResponse>(data, specParams.Page, totalCount, specParams.PageSize);
     }
 
     public async Task<Result<CharityResponse>> GetCharityAsync(string id)
