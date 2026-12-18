@@ -133,4 +133,16 @@ public class CharitiesController(ICharityService charityService) : BaseApiContro
 
         return charities.Any() ? Ok(charities) : NoContent();
     }
+
+    [HttpPost("volunteers/{volunteerId}/identity-verification")]
+    [Authorize(Roles = Roles.Charity)]
+    [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
+    [ProducesResponseType(typeof(VolunteerIdentityResponse), StatusCodes.Status200OK)]
+    public async Task<IActionResult> VerifyVolunteerIdentity(string volunteerId,
+        VerifyVolunteerIdentityRequest request)
+    {
+        var result = await charityService.VerifyVolunteerIdentityAsync(volunteerId, User.GetId(), request.NationalId);
+
+        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
+    }
 }

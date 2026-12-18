@@ -52,6 +52,9 @@ public class Volunteer : ISoftDeletable, IAuditable
 
     public int TotalPoints { get; set; }
 
+    public DateTime? IdentityVerifiedAt { get; set; }
+    public string? IdentityVerifiedByCharityId { get; set; }
+
     
     public ICollection<VolunteerReward> VolunteerRewards { get; set; } = new List<VolunteerReward>();
     

@@ -183,4 +183,41 @@ public class CharityService(
             charity.VerificationSubmittedAt,
             charity.VerificationDecidedAt,
             charity.VerificationReason);
+
+    public async Task<Result<VolunteerIdentityResponse>> VerifyVolunteerIdentityAsync(string volunteerId,
+        string? charityId, string nationalId)
+    {
+        if (string.IsNullOrWhiteSpace(charityId))
+            return Result.Failure<VolunteerIdentityResponse>(AuthErrors.Unauthorized);
+
+        if (!EgyptianNationalId.TryParse(nationalId, out var parsed) || parsed is null)
+            return Result.Failure<VolunteerIdentityResponse>(IdentityErrors.InvalidNationalId);
+
+        var volunteer = await unitOfWork.Repository<Volunteer>().GetByIdAsync(volunteerId);
+        if (volunteer is null)
+            return Result.Failure<VolunteerIdentityResponse>(IdentityErrors.VolunteerNotFound);
+
+        var membership = await unitOfWork.Repository<VolunteerInCharity>()
+            .GetEntityByIdWithSpecAsync(new MembershipByVolunteerAndCharitySpecification(volunteerId, charityId));
+
+        if (membership is null)
+            return Result.Failure<VolunteerIdentityResponse>(IdentityErrors.NotYourVolunteer);
+
+        if (volunteer.IdentityVerifiedAt is not null)
+            return Result.Failure<VolunteerIdentityResponse>(IdentityErrors.AlreadyVerified);
+
+        volunteer.DateOfBirth = parsed.BirthDate.ToDateTime(TimeOnly.MinValue);
+        volunteer.Gender = parsed.Gender;
+        if (parsed.Governorate is not null)
+            volunteer.Governorate = parsed.Governorate.Value;
+
+        volunteer.IdentityVerifiedAt = DateTime.UtcNow;
+        volunteer.IdentityVerifiedByCharityId = charityId;
+
+        unitOfWork.Repository<Volunteer>().Update(volunteer);
+        await unitOfWork.CompleteAsync();
+
+        return Result.Success(new VolunteerIdentityResponse(volunteer.Id, parsed.BirthDate, parsed.Gender,
+            parsed.Governorate, parsed.IsForeignResident, volunteer.IdentityVerifiedAt.Value));
+    }
 }

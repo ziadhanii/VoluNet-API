@@ -18,4 +18,7 @@ public interface ICharityService
 
     
     Task<Result<CharityVerificationResponse>> GetVerificationAsync(string? charityId);
+
+    Task<Result<VolunteerIdentityResponse>> VerifyVolunteerIdentityAsync(string volunteerId, string? charityId,
+        string nationalId);
 }

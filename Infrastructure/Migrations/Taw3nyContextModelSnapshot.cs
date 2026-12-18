@@ -605,6 +605,12 @@ namespace Infrastructure.Migrations
                     b.Property<int?>("HoursForOpportunities")
                         .HasColumnType("int");
 
+                    b.Property<DateTime?>("IdentityVerifiedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("IdentityVerifiedByCharityId")
+                        .HasColumnType("nvarchar(max)");
+
                     b.PrimitiveCollection<string>("Interests")
                         .HasColumnType("nvarchar(max)");
 

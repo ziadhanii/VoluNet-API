@@ -228,6 +228,13 @@ public class AttendanceService(
         if (record.CheckOutTime is null)
             return Result.Failure<AttendanceDto>(AttendanceErrors.NotScanned);
 
+        var volunteer = await context.Volunteers.FirstOrDefaultAsync(v => v.Id == record.VolunteerId);
+        if (volunteer is null)
+            return Result.Failure<AttendanceDto>(IdentityErrors.VolunteerNotFound);
+
+        if (volunteer.IdentityVerifiedAt is null)
+            return Result.Failure<AttendanceDto>(IdentityErrors.NotVerified);
+
         var creditedHours = hoursCalculator.Calculate(record.CheckInTime, record.CheckOutTime, hours);
         if (creditedHours <= 0)
             return Result.Failure<AttendanceDto>(AttendanceErrors.InvalidHours);
@@ -237,12 +244,8 @@ public class AttendanceService(
         record.ConfirmedAt = DateTime.UtcNow;
         record.RejectionReason = null;
 
-        var volunteer = await context.Volunteers.FirstOrDefaultAsync(v => v.Id == record.VolunteerId);
-        if (volunteer is not null)
-        {
-            volunteer.TotalVolunteerHours += (int)creditedHours;
-            volunteer.HoursForOpportunities = (volunteer.HoursForOpportunities ?? 0) + (int)creditedHours;
-        }
+        volunteer.TotalVolunteerHours += (int)creditedHours;
+        volunteer.HoursForOpportunities = (volunteer.HoursForOpportunities ?? 0) + (int)creditedHours;
 
         await unitOfWork.CompleteAsync();
 
