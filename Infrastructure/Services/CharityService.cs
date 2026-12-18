@@ -200,7 +200,12 @@ public class CharityService(
         var membership = await unitOfWork.Repository<VolunteerInCharity>()
             .GetEntityByIdWithSpecAsync(new MembershipByVolunteerAndCharitySpecification(volunteerId, charityId));
 
-        if (membership is null)
+        var approvedApplications = membership is null
+            ? await unitOfWork.Repository<VolunteerInOpportunity>()
+                .GetCountWithSpecAsync(new ApprovedApplicationForCharitySpecification(volunteerId, charityId))
+            : 1;
+
+        if (approvedApplications == 0)
             return Result.Failure<VolunteerIdentityResponse>(IdentityErrors.NotYourVolunteer);
 
         if (volunteer.IdentityVerifiedAt is not null)
