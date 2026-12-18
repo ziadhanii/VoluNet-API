@@ -11,6 +11,7 @@ public class BaseSpecifications<T> : ISpecifications<T> where T : class
     public int Skip { get; set; }
     public int Take { get; set; }
     public bool IsPagingEnabled { get; set; }
+    public bool IgnoreQueryFilters { get; protected set; }
 
 
     public BaseSpecifications()
