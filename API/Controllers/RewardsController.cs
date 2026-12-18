@@ -16,24 +16,21 @@ public class RewardsController(IRewardService rewardService) : BaseApiController
             : result.ToProblem();
     }
 
-    [HttpGet("available")]
+    [HttpGet]
     [Authorize(Roles = Roles.Volunteer)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
-    public async Task<IActionResult> GetAvailableRewards()
+    public async Task<IActionResult> GetRewards([FromQuery] bool mine = false)
     {
-        var result = await rewardService.GetAvailableRewards(User.GetId()!);
+        if (mine)
+        {
+            var redeemed = await rewardService.GetVolunteerRewards(User.GetId()!);
 
-        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
-    }
+            return redeemed.IsSuccess ? Ok(redeemed.Value) : redeemed.ToProblem();
+        }
 
-    [HttpGet("my-rewards")]
-    [Authorize(Roles = Roles.Volunteer)]
-    [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
-    public async Task<IActionResult> GetMyRewards()
-    {
-        var result = await rewardService.GetVolunteerRewards(User.GetId()!);
+        var available = await rewardService.GetAvailableRewards(User.GetId()!);
 
-        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
+        return available.IsSuccess ? Ok(available.Value) : available.ToProblem();
     }
 
     [HttpPost("redeem/{rewardId:int}")]
