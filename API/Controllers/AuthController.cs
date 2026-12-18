@@ -1,5 +1,5 @@
 using API.Abstractions;
-using API.DTOs.Auth;
+using Core.DTOs.Auth;
 using Core.Abstractions;
 using Core.Abstractions.Errors;
 
@@ -22,7 +22,7 @@ public class AuthController(
     /// <returns>An IActionResult indicating the result of the registration.</returns>
     [HttpPost("register-volunteer")]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
-    public async Task<IActionResult> RegisterVolunteer([FromBody] RegisterVolunteerModel model)
+    public async Task<IActionResult> RegisterVolunteer([FromBody] RegisterVolunteerRequest model)
     {
         if (await volunteerManager.FindByEmailAsync(model.Email) != null)
             return Result.Failure(AuthErrors.EmailAlreadyInUse).ToProblem();
@@ -48,7 +48,7 @@ public class AuthController(
     /// <returns>An IActionResult indicating the result of the registration.</returns>
     [HttpPost("register-charity")]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
-    public async Task<IActionResult> RegisterCharity([FromBody] RegisterCharityModel model)
+    public async Task<IActionResult> RegisterCharity([FromBody] RegisterCharityRequest model)
     {
         if (await charityManager.FindByEmailAsync(model.Email) != null)
             return Result.Failure(AuthErrors.EmailAlreadyInUse).ToProblem();
@@ -73,7 +73,7 @@ public class AuthController(
     /// <param name="model">The login model containing user credentials.</param>
     /// <returns>An IActionResult indicating the result of the login.</returns>
     [HttpPost("login")]
-    public async Task<IActionResult> Login([FromBody] LoginModel model)
+    public async Task<IActionResult> Login([FromBody] LoginRequest model)
     {
         var result = await authService.LoginAsync(model);
 
@@ -122,10 +122,10 @@ public class AuthController(
     /// <summary>
     /// Confirms the OTP and resets the user's password.
     /// </summary>
-    /// <param name="model">The ResetPasswordModel containing email, OTP, and new password information.</param>
+    /// <param name="model">The ResetPasswordRequest containing email, OTP, and new password information.</param>
     /// <returns>An IActionResult indicating the result of the operation.</returns>
     [HttpPost("confirm-reset-password")]
-    public async Task<IActionResult> ConfirmResetPassword([FromBody] ResetPasswordModel model)
+    public async Task<IActionResult> ConfirmResetPassword([FromBody] ResetPasswordRequest model)
     {
         var success = await authService.VerifyOtpAndResetPasswordAsync(model.Email, model.Otp, model.NewPassword);
 
@@ -206,7 +206,7 @@ public class AuthController(
     /// Refreshes the user's token using a provided refresh token.
     /// </summary>
     [HttpPost("refresh-token")]
-    public async Task<IActionResult> RefreshToken([FromBody] RefreshTokenModel model)
+    public async Task<IActionResult> RefreshToken([FromBody] RefreshTokenRequest model)
     {
         var result = await authService.RefreshTokenAsync(model.RefreshToken);
 
@@ -225,7 +225,7 @@ public class AuthController(
     /// <param name="model">The model containing the token to revoke.</param>
     /// <returns>An IActionResult indicating the result of the revocation.</returns>
     [HttpPost("revoke-token")]
-    public async Task<IActionResult> RevokeToken([FromBody] RevokeTokenModel model)
+    public async Task<IActionResult> RevokeToken([FromBody] RevokeTokenRequest model)
     {
         var token = model.Token ?? Request.Cookies["refreshToken"];
 

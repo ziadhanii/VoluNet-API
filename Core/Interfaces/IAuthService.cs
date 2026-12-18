@@ -1,26 +1,26 @@
-﻿using Core.Entities;
+using Core.Entities;
 
 namespace Core.Interfaces;
 
 public interface IAuthService
 {
     // Registration
-    Task<AuthModelToReturn> RegisterVolunteerAsync(RegisterVolunteerModel model);
-    Task<AuthModelToReturn> RegisterCharityAsync(RegisterCharityModel model);
+    Task<AuthResponse> RegisterVolunteerAsync(RegisterVolunteerRequest model);
+    Task<AuthResponse> RegisterCharityAsync(RegisterCharityRequest model);
 
     // Login
-    Task<AuthModelToReturn> LoginAsync(LoginModel model);
-    Task<AuthModelToReturn> LoginWithGoogleAsync(string IdToken);
-    Task<AuthModelToReturn> LoginWithFacebookAsync(string AccessToken);
-    Task<AuthModelToReturn> LoginWithTwitterAsync(string AccessToken, string AccessTokenSecret);
+    Task<AuthResponse> LoginAsync(LoginRequest model);
+    Task<AuthResponse> LoginWithGoogleAsync(string IdToken);
+    Task<AuthResponse> LoginWithFacebookAsync(string AccessToken);
+    Task<AuthResponse> LoginWithTwitterAsync(string AccessToken, string AccessTokenSecret);
     
 
     // Token Management
-    Task<AuthModelToReturn> RefreshTokenAsync(string token);
+    Task<AuthResponse> RefreshTokenAsync(string token);
     Task<bool> RevokeTokenAsync(string token);
 
     // Account Management
-    Task<AuthModelToReturn> GetCurrentUserAsync(string email);
+    Task<AuthResponse> GetCurrentUserAsync(string email);
     Task<List<Volunteer>> GetAllVolunteersAsync();
     Task<IdentityResult> ChangePasswordAsync(string email, string currentPassword, string newPassword);
     Task<bool> DeleteAccount(string email);

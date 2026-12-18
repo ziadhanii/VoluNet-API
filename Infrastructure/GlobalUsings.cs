@@ -14,7 +14,7 @@ global using Core.Entities.Auth;
 global using Core.Repositories.Contracts;
 global using Core.Specifications;
 global using Core.Interfaces;
-global using Core.Models.Auth;
+global using Core.DTOs.Auth;
 global using Core.Configurations;
 
 // Infrastructure Layer

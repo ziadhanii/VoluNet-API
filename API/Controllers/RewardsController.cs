@@ -1,5 +1,5 @@
 using API.Abstractions;
-using API.DTOs.Reward;
+using Core.DTOs.Reward;
 using Core.Abstractions;
 using Core.Abstractions.Errors;
 

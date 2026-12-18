@@ -1,5 +1,5 @@
 using API.Abstractions;
-using API.DTOs.Charity;
+using Core.DTOs.Charity;
 using Core.Abstractions;
 using Core.Abstractions.Errors;
 

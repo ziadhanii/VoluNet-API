@@ -1,8 +1,8 @@
-using API.DTOs.Charity;
-using API.DTOs.Reward;
-using API.DTOs.Volunteer;
+using Core.DTOs.Charity;
+using Core.DTOs.Reward;
+using Core.DTOs.Volunteer;
 using API.Helpers.PictureResolver;
-using Core.DTOs;
+using Core.DTOs.Attendance;
 
 namespace API.Helpers.Mapping;
 

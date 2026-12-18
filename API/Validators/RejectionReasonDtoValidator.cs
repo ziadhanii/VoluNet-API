@@ -1,4 +1,4 @@
-using API.DTOs.VolunteerOpportunity;
+using Core.DTOs.VolunteerOpportunity;
 using FluentValidation;
 
 namespace API.Validators;

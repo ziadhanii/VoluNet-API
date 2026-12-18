@@ -1,6 +1,6 @@
 // Core Entities and Models
 global using Core.Entities.Auth;
-global using Core.Models.Auth;
+global using Core.DTOs.Auth;
 
 // Microsoft.AspNetCore Identity and Database
 global using Microsoft.AspNetCore.Identity;
@@ -12,3 +12,7 @@ global using System.Text.Json.Serialization;
 global using System.ComponentModel.DataAnnotations;
 
 global using Core.Repositories.Contracts;
+global using Core.Constants;
+global using Core.Entities;
+global using Core.Attributes;
+global using Core.Settings;

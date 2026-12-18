@@ -1,5 +1,5 @@
 
-namespace Core.Models.Auth;
+namespace Core.Entities.Auth;
 
 [Owned]
 public class RefreshToken

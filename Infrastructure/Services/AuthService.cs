@@ -16,7 +16,7 @@ public class AuthService(
 {
     private readonly JwtSettings _jwtSettings = jwt.Value;
 
-    public async Task<AuthModelToReturn> RegisterVolunteerAsync(RegisterVolunteerModel model)
+    public async Task<AuthResponse> RegisterVolunteerAsync(RegisterVolunteerRequest model)
     {
         var volunteer = new Volunteer()
         {
@@ -49,7 +49,7 @@ public class AuthService(
         return await GenerateAuthModel(volunteer);
     }
 
-    public async Task<AuthModelToReturn> RegisterCharityAsync(RegisterCharityModel model)
+    public async Task<AuthResponse> RegisterCharityAsync(RegisterCharityRequest model)
     {
         var charity = new Charity()
         {
@@ -68,23 +68,23 @@ public class AuthService(
 
         if (!result.Succeeded)
         {
-            return new AuthModelToReturn { Message = string.Join(", ", result.Errors.Select(e => e.Description)) };
+            return new AuthResponse { Message = string.Join(", ", result.Errors.Select(e => e.Description)) };
         }
 
         await charityManager.AddToRoleAsync(charity, Roles.Charity);
         return await GenerateAuthModel(charity);
     }
 
-    public async Task<AuthModelToReturn> LoginAsync(LoginModel model)
+    public async Task<AuthResponse> LoginAsync(LoginRequest model)
     {
         var user = await accountManager.FindByEmailAsync(model.Email);
         if (user == null || !await accountManager.CheckPasswordAsync(user, model.Password))
-            return new AuthModelToReturn { Message = "Email or Password is incorrect!" };
+            return new AuthResponse { Message = "Email or Password is incorrect!" };
 
         return await GenerateAuthModel(user);
     }
 
-    public async Task<AuthModelToReturn> LoginWithGoogleAsync(string idToken)
+    public async Task<AuthResponse> LoginWithGoogleAsync(string idToken)
     {
         var payload = await GoogleJsonWebSignature.ValidateAsync(idToken);
 
@@ -97,7 +97,7 @@ public class AuthService(
         return await GenerateAuthModel(account);
     }
 
-    public async Task<AuthModelToReturn> LoginWithFacebookAsync(string accessToken)
+    public async Task<AuthResponse> LoginWithFacebookAsync(string accessToken)
     {
         var fbClient = new FacebookClient(accessToken);
         dynamic userInfo = await fbClient.GetTaskAsync("me?fields=id,name,email,picture");
@@ -114,7 +114,7 @@ public class AuthService(
         return await GenerateAuthModel(account);
     }
 
-    public async Task<AuthModelToReturn> LoginWithTwitterAsync(string accessToken, string accessTokenSecret)
+    public async Task<AuthResponse> LoginWithTwitterAsync(string accessToken, string accessTokenSecret)
     {
         try
         {
@@ -148,7 +148,7 @@ public class AuthService(
         }
     }
 
-    public async Task<AuthModelToReturn> GetCurrentUserAsync(string email)
+    public async Task<AuthResponse> GetCurrentUserAsync(string email)
     {
         var user = await accountManager.FindByEmailAsync(email);
         if (user == null) return null;
@@ -309,9 +309,9 @@ public class AuthService(
         }
     }
 
-    public async Task<AuthModelToReturn> RefreshTokenAsync(string token)
+    public async Task<AuthResponse> RefreshTokenAsync(string token)
     {
-        var authModel = new AuthModelToReturn();
+        var authModel = new AuthResponse();
 
         var user = await accountManager.Users.SingleOrDefaultAsync(u => u.RefreshTokens.Any(t => t.Token == token));
 
@@ -411,7 +411,7 @@ public class AuthService(
         };
     }
 
-    private async Task<AuthModelToReturn> GenerateAuthModel(Account account)
+    private async Task<AuthResponse> GenerateAuthModel(Account account)
     {
         account.RefreshTokens = account.RefreshTokens
             .Where(t => t.IsActive)
@@ -427,7 +427,7 @@ public class AuthService(
         account.RefreshTokens.Add(refreshToken);
         await accountManager.UpdateAsync(account);
 
-        return new AuthModelToReturn
+        return new AuthResponse
         {
             IsAuthenticated = true,
             Token = new JwtSecurityTokenHandler().WriteToken(token),

@@ -1,5 +1,5 @@
 using API.Abstractions;
-using API.DTOs.Chatbot;
+using Core.DTOs.Chatbot;
 using Core.Abstractions;
 using Core.Abstractions.Errors;
 using Mscc.GenerativeAI;

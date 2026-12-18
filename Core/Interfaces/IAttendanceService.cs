@@ -1,5 +1,5 @@
 using Core.Abstractions;
-using Core.DTOs;
+using Core.DTOs.Attendance;
 
 namespace Core.Interfaces;
 

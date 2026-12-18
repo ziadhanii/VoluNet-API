@@ -1,6 +1,6 @@
 using Core.Abstractions;
 using Core.Abstractions.Errors;
-using Core.DTOs;
+using Core.DTOs.Attendance;
 using Infrastructure.Data;
 
 namespace Infrastructure.Services;

@@ -59,7 +59,7 @@ public class BuggyController : BaseApiController
     /// <param name="volunteerModel">The volunteer registration data.</param>
     /// <returns>An IActionResult indicating the outcome of the validation.</returns>
     [HttpPost("validation-error")]
-    public IActionResult GetValidationError(RegisterVolunteerModel volunteerModel)
+    public IActionResult GetValidationError(RegisterVolunteerRequest volunteerModel)
     {
         return Ok();
     }

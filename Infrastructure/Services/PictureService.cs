@@ -1,4 +1,4 @@
-using Infrastructure.Settings;
+using Core.Settings;
 
 namespace Infrastructure.Services.Internal_Services;
 

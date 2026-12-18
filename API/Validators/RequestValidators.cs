@@ -1,10 +1,10 @@
-using API.DTOs.Attendance;
-using API.DTOs.Auth;
-using API.DTOs.Chatbot;
-using API.DTOs.Opportunity;
-using API.DTOs.Profile;
-using API.DTOs.Volunteer;
-using API.DTOs.VolunteerOpportunity;
+using Core.DTOs.Attendance;
+using Core.DTOs.Auth;
+using Core.DTOs.Chatbot;
+using Core.DTOs.Opportunity;
+using Core.DTOs.Profile;
+using Core.DTOs.Volunteer;
+using Core.DTOs.VolunteerOpportunity;
 using FluentValidation;
 
 namespace API.Validators;

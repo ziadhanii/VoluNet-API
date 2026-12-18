@@ -1,4 +1,4 @@
-using API.DTOs.Profile;
+using Core.DTOs.Profile;
 using FluentValidation;
 
 namespace API.Validators;

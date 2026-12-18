@@ -1,5 +1,5 @@
 using API.Abstractions;
-using API.DTOs.Attendance;
+using Core.DTOs.Attendance;
 using API.Helpers.Cache;
 using Core.Abstractions;
 using Core.Abstractions.Errors;
