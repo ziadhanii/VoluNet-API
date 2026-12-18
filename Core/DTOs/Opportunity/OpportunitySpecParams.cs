@@ -3,7 +3,7 @@ namespace Core.DTOs.Opportunity;
 
 public class OpportunitySpecParams : PagedRequest
 {
-    public SortOption? Sort { get; set; }
+    public string? Sort { get; set; }
 
     public CategoryTypeEnum? Category { get; set; }
 

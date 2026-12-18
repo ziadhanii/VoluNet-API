@@ -5,12 +5,22 @@ public class OpportunityWithCharitySpecifications : BaseSpecifications<Opportuni
 {
     public OpportunityWithCharitySpecifications(OpportunitySpecParams specParams, string? volunteerId = null,
         string? charityId = null, string? charityName = null, bool applyPagination = true,
-        string? savedByVolunteerId = null)
+        string? savedByVolunteerId = null, Expression<Func<Opportunity, object>>? orderBy = null,
+        bool descending = false)
         : base(BuildCriteria(specParams, volunteerId, charityId, charityName, savedByVolunteerId))
     {
         Includes.Add(p => p.Charity);
         Includes.Add(p => p.VolunteerOpportunities);
-        ApplySortAndPagination(specParams, applyPagination);
+
+        if (orderBy is not null && descending)
+            AddOrderByDescending(orderBy);
+        else if (orderBy is not null)
+            AddOrderBy(orderBy);
+        else
+            AddOrderByDescending(p => p.CreatedAt);
+
+        if (applyPagination)
+            ApplyPagination((specParams.Page - 1) * specParams.PageSize, specParams.PageSize);
     }
 
     public OpportunityWithCharitySpecifications(int id)
@@ -45,52 +55,5 @@ public class OpportunityWithCharitySpecifications : BaseSpecifications<Opportuni
             && (string.IsNullOrEmpty(volunteerId) || p.VolunteerOpportunities.All(vo => vo.VolunteerId != volunteerId))
             && (p.VolunteerOpportunities.Count < p.MaxVolunteers)
             && (savedByVolunteerId == null || p.Saves.Any(s => s.VolunteerId == savedByVolunteerId));
-    }
-    
-    
-    
-    
-    
-    
-    
-    private void ApplySortAndPagination(OpportunitySpecParams specParams, bool applyPagination)
-    {
-        if (specParams.Sort.HasValue)
-        {
-            switch (specParams.Sort)
-            {
-                case SortOption.StartDate:
-                    AddOrderBy(p => p.StartDate);
-                    break;
-
-                case SortOption.EndDate:
-                    AddOrderBy(p => p.EndDate);
-                    break;
-
-                case SortOption.StartDateDesc:
-                    AddOrderByDescending(p => p.StartDate);
-                    break;
-
-                case SortOption.EndDateDesc:
-                    AddOrderByDescending(p => p.EndDate);
-                    break;
-
-                case SortOption.Title:
-                    AddOrderBy(p => p.Title);
-                    break;
-
-                default:
-                    AddOrderByDescending(p => p.CreatedAt);
-                    break;
-            }
-        }
-        else
-        {
-            AddOrderByDescending(p => p.CreatedAt);
-        }
-
-        if (applyPagination)
-            ApplyPagination((specParams.Page - 1) * specParams.PageSize, specParams.PageSize);
-
     }
 }

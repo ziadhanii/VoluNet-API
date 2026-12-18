@@ -194,9 +194,24 @@ public class OpportunityService(
         return Result.Success();
     }
 
+    private static readonly IReadOnlyDictionary<string, Expression<Func<Opportunity, object>>> SortWhitelist =
+        new Dictionary<string, Expression<Func<Opportunity, object>>>
+        {
+            ["startDate"] = o => o.StartDate,
+            ["endDate"] = o => o.EndDate,
+            ["title"] = o => o.Title,
+            ["category"] = o => o.Category,
+            ["location"] = o => o.Location,
+            ["maxVolunteers"] = o => o.MaxVolunteers,
+            ["createdAt"] = o => o.CreatedAt
+        };
+
     private async Task<Result<OpportunityWithCharitySpecifications>> GetOpportunitySpecForCurrentUserAsync(
         OpportunitySpecParams specParams, string? userEmail, bool applyPagination = true)
     {
+        if (!Sorting.TryParse<Opportunity>(specParams.Sort, SortWhitelist, out var orderBy, out var descending))
+            return Result.Failure<OpportunityWithCharitySpecifications>(OpportunityErrors.InvalidSort);
+
         if (string.IsNullOrWhiteSpace(userEmail))
             return Result.Failure<OpportunityWithCharitySpecifications>(AuthErrors.Unauthorized);
 
@@ -208,14 +223,15 @@ public class OpportunityService(
 
         if (roles.Contains(Roles.Charity))
             return Result.Success(new OpportunityWithCharitySpecifications(specParams, charityId: user.Id,
-                applyPagination: applyPagination));
+                applyPagination: applyPagination, orderBy: orderBy, descending: descending));
 
         if (roles.Contains(Roles.Volunteer))
         {
             var savedBy = specParams.SavedByMe ? user.Id : null;
 
             return Result.Success(new OpportunityWithCharitySpecifications(specParams, volunteerId: user.Id,
-                applyPagination: applyPagination, savedByVolunteerId: savedBy));
+                applyPagination: applyPagination, savedByVolunteerId: savedBy, orderBy: orderBy,
+                descending: descending));
         }
 
         return Result.Failure<OpportunityWithCharitySpecifications>(OpportunityErrors.UnsupportedAccountType);
