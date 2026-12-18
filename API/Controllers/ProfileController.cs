@@ -64,4 +64,12 @@ public class ProfileController(IProfileService profileService) : BaseApiControll
 
         return result.IsSuccess ? NoContent() : result.ToProblem();
     }
+
+    [HttpPut("email")]
+    public async Task<IActionResult> ChangeEmail(ChangeEmailRequest request)
+    {
+        var result = await profileService.ChangeEmailAsync(request, User.GetEmail());
+
+        return result.IsSuccess ? NoContent() : result.ToProblem();
+    }
 }

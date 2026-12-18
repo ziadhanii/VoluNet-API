@@ -146,4 +146,35 @@ public class ProfileService(
         var deleted = await authService.DeleteAccount(email);
         return deleted ? Result.Success() : Result.Failure(ProfileErrors.DeleteFailed);
     }
+
+    public async Task<Result> ChangeEmailAsync(ChangeEmailRequest request, string? currentEmail)
+    {
+        if (string.IsNullOrEmpty(currentEmail))
+            return Result.Failure(AuthErrors.Unauthorized);
+
+        var user = await accountManager.FindByEmailAsync(currentEmail);
+        if (user is null)
+            return Result.Failure(AuthErrors.UserNotFound);
+
+        var newEmail = request.NewEmail.Trim();
+
+        if (string.Equals(user.Email, newEmail, StringComparison.OrdinalIgnoreCase))
+            return Result.Failure(EmailErrors.SameEmail);
+
+        if (!await accountManager.CheckPasswordAsync(user, request.Password))
+            return Result.Failure(EmailErrors.WrongPassword);
+
+        var owner = await accountManager.FindByEmailAsync(newEmail);
+        if (owner is not null && owner.Id != user.Id)
+            return Result.Failure(EmailErrors.EmailTaken);
+
+        var result = await accountManager.SetEmailAsync(user, newEmail);
+        if (!result.Succeeded)
+            return Result.Failure(new Error("Account.EmailChangeFailed",
+                string.Join(", ", result.Errors.Select(e => e.Description)), 400));
+
+        await accountManager.SetUserNameAsync(user, newEmail);
+
+        return Result.Success();
+    }
 }

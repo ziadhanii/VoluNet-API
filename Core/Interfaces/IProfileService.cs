@@ -12,4 +12,6 @@ public interface IProfileService
         string? email);
     Task<Result> UpdateProfilePictureAsync(UpdateProfilePictureRequest request, string? email);
     Task<Result> DeleteProfileAsync(string? email);
+
+    Task<Result> ChangeEmailAsync(ChangeEmailRequest request, string? currentEmail);
 }
