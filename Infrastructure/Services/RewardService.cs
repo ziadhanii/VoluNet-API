@@ -1,3 +1,4 @@
+using Core.Notifications;
 using Core.Common;
 using Core.DTOs.Reward;
 using Core.Errors;
@@ -6,7 +7,11 @@ using MapsterMapper;
 
 namespace Infrastructure.Services;
 
-public class RewardService(IUnitOfWork unitOfWork, IImageService imageService, IMapper mapper) : IRewardService
+public class RewardService(
+    IUnitOfWork unitOfWork,
+    IImageService imageService,
+    INotificationDispatcher notificationDispatcher,
+    IMapper mapper) : IRewardService
 {
     public async Task<Result<int>> GetVolunteerPoints(string volunteerId)
     {
@@ -52,6 +57,12 @@ public class RewardService(IUnitOfWork unitOfWork, IImageService imageService, I
         unitOfWork.Repository<Volunteer>().Update(volunteer);
         await unitOfWork.Repository<VolunteerReward>().AddAsync(volunteerReward);
         await unitOfWork.CompleteAsync();
+
+        await notificationDispatcher.DispatchAsync(new NotificationEvent(
+            volunteerId,
+            "استبدال مكافأة",
+            $"تم استبدال المكافأة: {reward.Name}. خُصم {reward.PointsRequired} من نقاطك.",
+            ReceiverName: volunteer.User.FullName));
 
         return Result.Success();
     }

@@ -1,3 +1,4 @@
+using Core.Notifications;
 using Microsoft.Extensions.Logging;
 using Core.Errors;
 using MapsterMapper;
@@ -13,6 +14,7 @@ public class AuthService(
     IOTPService otpService,
     IConfiguration config,
     ILogger<AuthService> logger,
+    INotificationDispatcher notificationDispatcher,
     Taw3nyContext dbContext,
     IUnitOfWork unitOfWork,
     IMapper mapper)
@@ -41,6 +43,12 @@ public class AuthService(
 
         dbContext.Volunteers.Add(new Volunteer { Id = user.Id });
         await unitOfWork.CompleteAsync();
+
+        await notificationDispatcher.DispatchAsync(new NotificationEvent(
+            user.Id,
+            "أهلاً بك في تطوعي",
+            $"أهلاً {user.FullName}، تم إنشاء حسابك بنجاح. ابدأ بالتقديم على الفرص القريبة منك.",
+            ReceiverName: user.FullName));
 
         return Result.Success(await GenerateAuthModel(user));
     }
@@ -73,6 +81,12 @@ public class AuthService(
             RegistrationNumber = model.RegistrationNumber
         });
         await unitOfWork.CompleteAsync();
+
+        await notificationDispatcher.DispatchAsync(new NotificationEvent(
+            user.Id,
+            "أهلاً بك في تطوعي",
+            $"أهلاً {user.FullName}، تم إنشاء حساب الجمعية. انشر أول فرصة تطوع لتبدأ.",
+            ReceiverName: user.FullName));
 
         return Result.Success(await GenerateAuthModel(user));
     }

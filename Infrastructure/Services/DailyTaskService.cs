@@ -1,3 +1,4 @@
+using Core.Notifications;
 using System.Linq.Expressions;
 using Core.Common;
 using Core.DTOs.DailyTask;
@@ -13,7 +14,8 @@ public class DailyTaskService(
     IMapper mapper,
     UserManager<AppUser> userManager,
     Taw3nyContext dbContext,
-    IImageService imageService)
+    IImageService imageService,
+    INotificationDispatcher notificationDispatcher)
     : IDailyTaskService
 {
     public async Task<IEnumerable<DailyTaskResponse>> GetDailyTasksAsync(string? volunteerEmail)
@@ -145,6 +147,13 @@ public class DailyTaskService(
         volunteer.HoursForDailyTasks = (volunteer.HoursForDailyTasks ?? 0) + task.Hours;
 
         await unitOfWork.CompleteAsync();
+
+        await notificationDispatcher.DispatchAsync(new NotificationEvent(
+            volunteer.Id,
+            "إتمام مهمة",
+            $"تم تسجيل إتمام المهمة: {task.Title}. أضيفت {task.Hours} ساعة إلى رصيدك.",
+            ReceiverName: volunteer.User.FullName));
+
         return Result.Success();
     }
 

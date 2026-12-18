@@ -1,3 +1,4 @@
+using Core.Notifications;
 using Core.Common;
 using Core.Errors;
 using Core.DTOs.Attendance;
@@ -10,7 +11,8 @@ public class AttendanceService(
     Taw3nyContext context,
     IUnitOfWork unitOfWork,
     IMapper mapper,
-    IAttendanceQrService qrService)
+    IAttendanceQrService qrService,
+    INotificationDispatcher notificationDispatcher)
     : IAttendanceService
 {
     public async Task<Result<AttendanceDto>> CheckInAsync(string volunteerId, string charityId, string? notes = null)
@@ -40,6 +42,13 @@ public class AttendanceService(
 
         attendance.Volunteer = volunteer;
         attendance.Charity = charity;
+
+        await notificationDispatcher.DispatchAsync(new NotificationEvent(
+            charityId,
+            "حضور متطوع",
+            $"{volunteer.User?.FullName} سجّل حضوره الآن.",
+            SenderId: volunteerId,
+            SenderName: volunteer.User?.FullName));
 
         return Result.Success(mapper.Map<AttendanceDto>(attendance));
     }
