@@ -152,25 +152,21 @@ public class VolunteerApplicationService(
         return Result.Success();
     }
 
-    public async Task<Result> CancelApplicationAsync(int opportunityId, string? volunteerId, string? volunteerName)
+    public async Task<Result> CancelApplicationAsync(int applicationId, string? volunteerId, string? volunteerName)
     {
-        if (opportunityId <= 0)
+        if (applicationId <= 0)
             return Result.Failure(VolunteerApplicationErrors.InvalidOpportunityId);
 
         if (string.IsNullOrEmpty(volunteerId))
             return Result.Failure(AuthErrors.Unauthorized);
 
         var application = await unitOfWork.Repository<VolunteerInOpportunity>()
-            .GetEntityByIdWithSpecAsync(
-                new VolunteerApplicationByVolunteerAndOpportunitySpecification(volunteerId, opportunityId));
+            .GetEntityByIdWithSpecAsync(new VolunteerApplicationByIdSpecification(applicationId, volunteerId));
 
         if (application == null)
             return Result.Failure(VolunteerApplicationErrors.NotFound);
 
-        var opportunity = await unitOfWork.Repository<Opportunity>().GetByIdAsync(opportunityId);
-
-        if (opportunity == null)
-            return Result.Failure(OpportunityErrors.NotFound);
+        var opportunity = application.Opportunity;
 
         if (application.Status != VolunteerOpportunityStatus.Pending)
             return Result.Failure(VolunteerApplicationErrors.CannotCancelNonPending);

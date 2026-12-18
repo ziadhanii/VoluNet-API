@@ -3,6 +3,7 @@ using Core.Enums;
 using Core.Enums;
 namespace API.Controllers;
 
+[Route("applications")]
 public class VolunteerApplicationsController(IVolunteerApplicationService applicationService)
     : BaseApiController
 {
@@ -23,7 +24,7 @@ public class VolunteerApplicationsController(IVolunteerApplicationService applic
     
     
     
-    [HttpGet("my-applications")]
+    [HttpGet("mine")]
     [Authorize(Roles = Roles.Volunteer)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
     public async Task<IActionResult> GetVolunteerApplications(
@@ -37,7 +38,7 @@ public class VolunteerApplicationsController(IVolunteerApplicationService applic
     
     
     
-    [HttpPost("apply/{opportunityId:int}")]
+    [HttpPost("{opportunityId:int}")]
     [Authorize(Roles = Roles.Volunteer)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
     public async Task<IActionResult> SubmitApplication(int opportunityId)
@@ -51,7 +52,7 @@ public class VolunteerApplicationsController(IVolunteerApplicationService applic
     
     
     
-    [HttpPut("accept/{id:int}")]
+    [HttpPost("{id:int}/approval")]
     [Authorize(Roles = Roles.Charity)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
     public async Task<IActionResult> ApproveApplication(int id)
@@ -64,7 +65,7 @@ public class VolunteerApplicationsController(IVolunteerApplicationService applic
     
     
     
-    [HttpPut("reject/{id:int}")]
+    [HttpPost("{id:int}/rejection")]
     [Authorize(Roles = Roles.Charity)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
     public async Task<IActionResult> RejectApplication(int id)
@@ -77,7 +78,7 @@ public class VolunteerApplicationsController(IVolunteerApplicationService applic
     
     
     
-    [HttpPut("rejection-reason/{id:int}")]
+    [HttpPut("{id:int}/rejection")]
     [Authorize(Roles = Roles.Charity)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
     public async Task<IActionResult> SetRejectionReason(int id, [FromBody] RejectionReasonRequest rejectionReason)
@@ -90,18 +91,18 @@ public class VolunteerApplicationsController(IVolunteerApplicationService applic
     
     
     
-    [HttpDelete("cancel/{opportunityId:int}")]
+    [HttpDelete("{id:int}")]
     [Authorize(Roles = Roles.Volunteer)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
-    public async Task<IActionResult> CancelApplication(int opportunityId)
+    public async Task<IActionResult> CancelApplication(int id)
     {
         var result = await applicationService.CancelApplicationAsync(
-            opportunityId, User.GetId(), User.FindFirstValue("FullName"));
+            id, User.GetId(), User.FindFirstValue("FullName"));
 
         return result.IsSuccess ? NoContent() : result.ToProblem();
     }
 
-    [HttpPut("rate/{id:int}")]
+    [HttpPost("{id:int}/rating")]
     [Authorize(Roles = Roles.Charity)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
     public async Task<IActionResult> RateVolunteer(int id, [FromBody] RateVolunteerRequest request)

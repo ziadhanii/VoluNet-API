@@ -19,7 +19,7 @@ public interface IVolunteerApplicationService
 
     Task<Result> SetRejectionReasonAsync(int id, RejectionReasonRequest request);
 
-    Task<Result> CancelApplicationAsync(int opportunityId, string? volunteerId, string? volunteerName);
+    Task<Result> CancelApplicationAsync(int applicationId, string? volunteerId, string? volunteerName);
 
     Task<Result> RateVolunteerAsync(int id, RateVolunteerRequest request);
 }
