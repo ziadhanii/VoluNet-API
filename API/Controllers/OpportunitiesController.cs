@@ -13,7 +13,8 @@ public class OpportunitiesController(
     IMapper mapper,
     IUnitOfWork unitOfWork,
     IPictureService pictureService,
-    UserManager<Account> accountManager)
+    UserManager<Account> accountManager,
+    IEnumService enumService)
     : BaseApiController
 {
     /// <summary>
@@ -147,10 +148,7 @@ public class OpportunitiesController(
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
     public IActionResult GetCategory()
     {
-        var categories = Enum.GetValues(typeof(CategoryTypeEnum))
-            .Cast<CategoryTypeEnum>()
-            .Select(ct => new { Id = (int)ct, Name = ct.ToString() })
-            .ToList();
+        var categories = enumService.GetCategories();
 
         if (categories.Count == 0)
             return Result.Failure(OpportunityErrors.NoCategoryFound).ToProblem();
