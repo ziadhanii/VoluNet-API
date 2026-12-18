@@ -1,0 +1,16 @@
+using Core.Specifications;
+using Core.Common;
+using Core.DTOs.Charity;
+
+namespace Core.Interfaces;
+
+public interface ICharityService
+{
+    Task<PaginatedList<CharityResponse>> GetCharitiesAsync(SpecParams specParams);
+    Task<Result<CharityResponse>> GetCharityAsync(string id);
+    Task<Result> JoinAsPermanentMemberAsync(string charityId, string? volunteerId, string? volunteerFullName);
+    Task<Result> LeaveCharityAsync(string charityId, string? volunteerId);
+    Task<Result<List<CharityResponse>>> GetMyPermanentCharitiesAsync(string? volunteerId);
+    Task<SystemStatisticsResponse> GetStatisticsAsync();
+    Task<List<CharityVolunteerCountResponse>> GetCharitiesWithVolunteerCountAsync();
+}

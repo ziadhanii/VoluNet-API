@@ -90,6 +90,7 @@ builder.Services.AddScoped<IVolunteerHoursService, VolunteerHoursService>();
 builder.Services.AddScoped<IEnumService, EnumService>();
 builder.Services.AddScoped<IChatbotService, ChatbotService>();
 builder.Services.AddScoped<IDailyTaskService, DailyTaskService>();
+builder.Services.AddScoped<ICharityService, CharityService>();
 
 
 
