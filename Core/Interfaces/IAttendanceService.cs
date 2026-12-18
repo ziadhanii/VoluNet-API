@@ -5,6 +5,8 @@ namespace Core.Interfaces;
 
 public interface IAttendanceService
 {
+    Task<Result<byte[]>> ExportOpportunityReportAsync(int opportunityId, string? charityId);
+
     Task<Result<AttendanceDto>> CheckInAsync(string volunteerId, string charityId, string? notes = null);
     Task<Result<AttendanceDto>> CheckOutAsync(string volunteerId, string charityId, string? notes = null);
     Task<Result<(IEnumerable<AttendanceDto> Attendances, int TotalCount)>> GetVolunteerAttendanceAsync(

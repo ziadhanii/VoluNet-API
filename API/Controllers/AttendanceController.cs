@@ -144,6 +144,19 @@ public class AttendanceController(IAttendanceService attendanceService, IQRCodeS
         return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
     }
 
+    [HttpGet("reports")]
+    [Authorize(Roles = Roles.Charity)]
+    [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<IActionResult> ExportReport([FromQuery] int opportunityId)
+    {
+        var result = await attendanceService.ExportOpportunityReportAsync(opportunityId, User.GetId());
+
+        return result.IsSuccess
+            ? File(result.Value, "text/csv", $"attendance-{opportunityId}.csv")
+            : result.ToProblem();
+    }
+
     [HttpGet("pending/{opportunityId:int}")]
     [Authorize(Roles = Roles.Charity)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]

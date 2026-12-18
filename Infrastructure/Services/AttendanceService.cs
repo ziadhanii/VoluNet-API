@@ -1,3 +1,4 @@
+using System.Text;
 using Core.DTOs.Attendance;
 
 using Core.DTOs.Attendance;
@@ -13,6 +14,55 @@ public class AttendanceService(
     IImageService imageService)
     : IAttendanceService
 {
+    public async Task<Result<byte[]>> ExportOpportunityReportAsync(int opportunityId, string? charityId)
+    {
+        if (string.IsNullOrEmpty(charityId))
+            return Result.Failure<byte[]>(AuthErrors.Unauthorized);
+
+        var opportunity = await context.Opportunities
+            .FirstOrDefaultAsync(o => o.Id == opportunityId);
+
+        if (opportunity is null)
+            return Result.Failure<byte[]>(OpportunityErrors.NotFound);
+
+        if (opportunity.CharityId != charityId)
+            return Result.Failure<byte[]>(AttendanceErrors.NotYourEvent);
+
+        var records = await context.Attendances
+            .AsNoTracking()
+            .Where(a => a.OpportunityId == opportunityId)
+            .Include(a => a.Volunteer)
+            .OrderBy(a => a.CheckInTime)
+            .ToListAsync();
+
+        var builder = new StringBuilder();
+        builder.AppendLine("Volunteer,Email,Checked in,Checked out,Status,Confirmed hours,Confirmed at");
+
+        foreach (var record in records)
+        {
+            builder.AppendLine(string.Join(',',
+                Escape(record.Volunteer.User.FullName),
+                Escape(record.Volunteer.User.Email),
+                record.CheckInTime.ToString("yyyy-MM-dd HH:mm"),
+                record.CheckOutTime?.ToString("yyyy-MM-dd HH:mm") ?? string.Empty,
+                record.VerificationStatus.ToString(),
+                record.ConfirmedHours?.ToString("0.##") ?? string.Empty,
+                record.ConfirmedAt?.ToString("yyyy-MM-dd HH:mm") ?? string.Empty));
+        }
+
+        return Result.Success(Encoding.UTF8.GetBytes(builder.ToString()));
+    }
+
+    private static string Escape(string? value)
+    {
+        if (string.IsNullOrEmpty(value))
+            return string.Empty;
+
+        return value.Contains(',') || value.Contains('"') || value.Contains('\n')
+            ? $"\"{value.Replace("\"", "\"\"")}\""
+            : value;
+    }
+
     public async Task<Result<AttendanceDto>> CheckInAsync(string volunteerId, string charityId, string? notes = null)
     {
         var volunteer = await context.Volunteers.FindAsync(volunteerId);
