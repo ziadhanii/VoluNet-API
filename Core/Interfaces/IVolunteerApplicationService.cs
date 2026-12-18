@@ -13,13 +13,15 @@ public interface IVolunteerApplicationService
 
     Task<Result> SubmitApplicationAsync(int opportunityId, string? volunteerId, string? volunteerName);
 
-    Task<Result> ApproveApplicationAsync(int id);
+    Task<Result> ApproveApplicationAsync(int id, string? charityId);
 
-    Task<Result> RejectApplicationAsync(int id);
+    Task<Result> RejectApplicationAsync(int id, string? charityId);
 
     Task<Result> SetRejectionReasonAsync(int id, RejectionReasonRequest request);
 
     Task<Result> CancelApplicationAsync(int applicationId, string? volunteerId, string? volunteerName);
 
     Task<Result> RateVolunteerAsync(int id, RateVolunteerRequest request);
+
+    Task<Result<ApplicationVolunteerRecordResponse>> GetApplicationVolunteerRecordAsync(int id, string? charityId);
 }

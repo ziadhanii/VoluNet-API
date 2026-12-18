@@ -52,12 +52,23 @@ public class VolunteerApplicationsController(IVolunteerApplicationService applic
     
     
     
+    [HttpGet("{id:int}/volunteer-record")]
+    [Authorize(Roles = Roles.Charity)]
+    [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
+    [ProducesResponseType(typeof(ApplicationVolunteerRecordResponse), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetApplicationVolunteerRecord(int id)
+    {
+        var result = await applicationService.GetApplicationVolunteerRecordAsync(id, User.GetId());
+
+        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
+    }
+
     [HttpPost("{id:int}/approval")]
     [Authorize(Roles = Roles.Charity)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
     public async Task<IActionResult> ApproveApplication(int id)
     {
-        var result = await applicationService.ApproveApplicationAsync(id);
+        var result = await applicationService.ApproveApplicationAsync(id, User.GetId());
 
         return result.IsSuccess ? NoContent() : result.ToProblem();
     }
@@ -70,7 +81,7 @@ public class VolunteerApplicationsController(IVolunteerApplicationService applic
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
     public async Task<IActionResult> RejectApplication(int id)
     {
-        var result = await applicationService.RejectApplicationAsync(id);
+        var result = await applicationService.RejectApplicationAsync(id, User.GetId());
 
         return result.IsSuccess ? NoContent() : result.ToProblem();
     }

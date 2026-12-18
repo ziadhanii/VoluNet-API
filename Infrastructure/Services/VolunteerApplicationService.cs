@@ -6,7 +6,8 @@ namespace Infrastructure.Services;
 public class VolunteerApplicationService(
     IUnitOfWork unitOfWork,
     IMapper mapper,
-    INotificationDispatcher notificationDispatcher)
+    INotificationDispatcher notificationDispatcher,
+    IAttendanceService attendanceService)
     : IVolunteerApplicationService
 {
     public async Task<Result<List<VolunteerOpportunityResponse>>> GetCharityApplicationsAsync(
@@ -104,17 +105,19 @@ public class VolunteerApplicationService(
         return Result.Success();
     }
 
-    public Task<Result> ApproveApplicationAsync(int id)
+    public Task<Result> ApproveApplicationAsync(int id, string? charityId)
         => UpdateApplicationStatusAsync(
             id,
+            charityId,
             VolunteerOpportunityStatus.Approved,
             VolunteerApplicationErrors.AlreadyApproved,
             "قبول طلب تطوع",
             "تم قبول طلبك للتطوع في الفرصة: ");
 
-    public Task<Result> RejectApplicationAsync(int id)
+    public Task<Result> RejectApplicationAsync(int id, string? charityId)
         => UpdateApplicationStatusAsync(
             id,
+            charityId,
             VolunteerOpportunityStatus.Rejected,
             VolunteerApplicationErrors.AlreadyRejected,
             "رفض طلب تطوع",
@@ -237,6 +240,7 @@ public class VolunteerApplicationService(
 
     private async Task<Result> UpdateApplicationStatusAsync(
         int id,
+        string? charityId,
         VolunteerOpportunityStatus targetStatus,
         Error duplicateStatusError,
         string notificationTitle,
@@ -248,6 +252,12 @@ public class VolunteerApplicationService(
 
         if (volunteerApplication == null)
             return Result.Failure(VolunteerApplicationErrors.NotFound);
+
+        if (string.IsNullOrEmpty(charityId))
+            return Result.Failure(AuthErrors.Unauthorized);
+
+        if (volunteerApplication.Opportunity.CharityId != charityId)
+            return Result.Failure(VolunteerApplicationErrors.NotYourApplication);
 
         if (volunteerApplication.Status == targetStatus)
             return Result.Failure(duplicateStatusError);
@@ -270,5 +280,40 @@ public class VolunteerApplicationService(
             SenderName: charityName));
 
         return Result.Success();
+    }
+
+    public async Task<Result<ApplicationVolunteerRecordResponse>> GetApplicationVolunteerRecordAsync(int id,
+        string? charityId)
+    {
+        if (string.IsNullOrEmpty(charityId))
+            return Result.Failure<ApplicationVolunteerRecordResponse>(AuthErrors.Unauthorized);
+
+        var spec = new VolunteerOpportunitySpec(id);
+        var application = await unitOfWork.Repository<VolunteerInOpportunity>().GetEntityByIdWithSpecAsync(spec);
+
+        if (application is null)
+            return Result.Failure<ApplicationVolunteerRecordResponse>(VolunteerApplicationErrors.NotFound);
+
+        if (application.Opportunity.CharityId != charityId)
+            return Result.Failure<ApplicationVolunteerRecordResponse>(VolunteerApplicationErrors.NotYourApplication);
+
+        var record = await attendanceService.GetVolunteerRecordAsync(application.VolunteerId);
+        if (record.IsFailure)
+            return Result.Failure<ApplicationVolunteerRecordResponse>(record.Error);
+
+        var volunteer = await unitOfWork.Repository<Volunteer>().GetByIdAsync(application.VolunteerId);
+
+        return Result.Success(new ApplicationVolunteerRecordResponse(
+            application.Id,
+            application.VolunteerId,
+            volunteer?.User.FullName ?? string.Empty,
+            record.Value.ScannedEvents,
+            record.Value.ConfirmedEvents,
+            record.Value.RejectedEvents,
+            record.Value.PendingEvents,
+            record.Value.TotalConfirmedHours,
+            record.Value.AttendanceRate,
+            volunteer?.IdentityVerifiedAt is not null,
+            volunteer?.IdentityVerifiedAt));
     }
 }
