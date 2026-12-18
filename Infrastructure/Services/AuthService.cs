@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Core.Errors;
 using MapsterMapper;
 using Facebook;
@@ -11,6 +12,7 @@ public class AuthService(
     IEmailService emailService,
     IOTPService otpService,
     IConfiguration config,
+    ILogger<AuthService> logger,
     Taw3nyContext dbContext,
     IUnitOfWork unitOfWork,
     IMapper mapper)
@@ -31,7 +33,8 @@ public class AuthService(
         var result = await accountManager.CreateAsync(user, model.Password);
         if (!result.Succeeded)
         {
-            throw new Exception(string.Join(", ", result.Errors.Select(e => e.Description)));
+            return Result.Failure<AuthResponse>(new Error("Auth.RegistrationFailed",
+                string.Join(", ", result.Errors.Select(e => e.Description)), 400));
         }
 
         await accountManager.AddToRoleAsync(user, Roles.Volunteer);
@@ -83,20 +86,18 @@ public class AuthService(
         return Result.Success(await GenerateAuthModel(user));
     }
 
-    public async Task<AuthResponse> LoginWithGoogleAsync(string idToken)
+    public async Task<Result<AuthResponse>> LoginWithGoogleAsync(string idToken)
     {
         var payload = await GoogleJsonWebSignature.ValidateAsync(idToken);
 
         if (payload == null)
-            throw new Exception("Invalid Google ID Token");
+            return Result.Failure<AuthResponse>(AuthErrors.InvalidExternalToken);
 
-
-        var profileImageUrl = payload.Picture;
-        var account = await FindOrCreateAccountAsync(payload.Email, payload.Name, profileImageUrl);
-        return await GenerateAuthModel(account);
+        var account = await FindOrCreateAccountAsync(payload.Email, payload.Name, payload.Picture);
+        return Result.Success(await GenerateAuthModel(account));
     }
 
-    public async Task<AuthResponse> LoginWithFacebookAsync(string accessToken)
+    public async Task<Result<AuthResponse>> LoginWithFacebookAsync(string accessToken)
     {
         var fbClient = new FacebookClient(accessToken);
         dynamic userInfo = await fbClient.GetTaskAsync("me?fields=id,name,email,picture");
@@ -104,16 +105,14 @@ public class AuthService(
         var profileImageUrl = userInfo.picture?.data?.url;
 
         if (string.IsNullOrEmpty(email))
-        {
-            throw new ArgumentNullException(nameof(email), "Email cannot be null or empty.");
-        }
+            return Result.Failure<AuthResponse>(AuthErrors.ExternalEmailMissing);
 
         var account = await FindOrCreateAccountAsync(email, userInfo.name, profileImageUrl);
 
-        return await GenerateAuthModel(account);
+        return Result.Success(await GenerateAuthModel(account));
     }
 
-    public async Task<AuthResponse> LoginWithTwitterAsync(string accessToken, string accessTokenSecret)
+    public async Task<Result<AuthResponse>> LoginWithTwitterAsync(string accessToken, string accessTokenSecret)
     {
         try
         {
@@ -126,24 +125,22 @@ public class AuthService(
             var twitterUser = await userClient.Users.GetAuthenticatedUserAsync();
 
             if (twitterUser == null)
-                throw new Exception("Unable to authenticate user with the provided Twitter Access Token");
-
+                return Result.Failure<AuthResponse>(AuthErrors.InvalidExternalToken);
 
             var email = twitterUser.Email;
             var profileImageUrl = twitterUser.ProfileImageUrl;
 
             if (string.IsNullOrEmpty(email))
-                throw new Exception("Twitter account does not provide an email address.");
-
+                return Result.Failure<AuthResponse>(AuthErrors.ExternalEmailMissing);
 
             var account = await FindOrCreateAccountAsync(email, twitterUser.Name, profileImageUrl);
 
-            return await GenerateAuthModel(account);
+            return Result.Success(await GenerateAuthModel(account));
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Error in LoginWithTwitterAsync: {ex.Message}");
-            throw new Exception("An error occurred during the Twitter login process. Please try again later");
+            logger.LogError(ex, "Twitter sign-in failed.");
+            return Result.Failure<AuthResponse>(AuthErrors.ExternalLoginFailed);
         }
     }
 
