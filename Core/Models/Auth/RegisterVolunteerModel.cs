@@ -12,7 +12,6 @@ namespace Core.Models.Auth
         /// The username of the volunteer. This field is required.
         /// </summary>
         [Required]
-        [SwaggerSchema("The username of the volunteer.")]
         public string DisplayName { get; set; }
 
         /// <summary>
@@ -20,7 +19,6 @@ namespace Core.Models.Auth
         /// </summary>
         [Required]
         [EmailAddress(ErrorMessage = "Invalid email address.")]
-        [SwaggerSchema("The email address of the volunteer.")]
         public string Email { get; set; }
 
         /// <summary>
@@ -28,7 +26,6 @@ namespace Core.Models.Auth
         /// </summary>
         [Required]
         [RegularExpression(@"^.{6,}$", ErrorMessage = "Password must be at least 6 characters long.")]
-        [SwaggerSchema("The password for the volunteer account, must be at least 6 characters long.")]
         public string Password { get; set; }
 
         /// <summary>
@@ -36,21 +33,18 @@ namespace Core.Models.Auth
         /// </summary>
         [Required]
         [Compare("Password", ErrorMessage = "Passwords do not match.")]
-        [SwaggerSchema("Confirmation of the password.")]
         public string ConfirmPassword { get; set; }
 
         /// <summary>
         /// The phone number of the volunteer. This field is required.
         /// </summary>
         [Required]
-        [SwaggerSchema("The phone number of the volunteer.")]
         public string PhoneNumber { get; set; }
 
         /// <summary>
         /// Indicates whether the volunteer has accepted the terms and conditions. This field is required.
         /// </summary>
         [Required(ErrorMessage = "Acceptance of terms is required.")]
-        [SwaggerSchema("Indicates whether the volunteer has accepted the terms and conditions.")]
         public bool HasAcceptedTerms { get; set; } = false;
         
         

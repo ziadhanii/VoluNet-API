@@ -11,6 +11,4 @@ global using Microsoft.AspNetCore.Http;
 global using System.Text.Json.Serialization;
 global using System.ComponentModel.DataAnnotations;
 
-// Swagger Annotations
-global using Swashbuckle.AspNetCore.Annotations;
 global using Core.Repositories.Contracts;
