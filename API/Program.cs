@@ -100,7 +100,8 @@ builder.Services.Configure<OtpSettings>(builder.Configuration.GetSection("OTPSet
 
 builder.Services.AddMemoryCache();
 
-var redisConnection = builder.Configuration["Redis:Configuration"];
+var redisConnection = builder.Configuration["RedisSettings:ConnectionString"]
+                        ?? builder.Configuration["Redis:Configuration"];
 if (string.IsNullOrWhiteSpace(redisConnection))
 {
     builder.Services.AddSingleton<IOtpStore, InMemoryOtpStore>();
