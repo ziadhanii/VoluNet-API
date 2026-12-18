@@ -1,7 +1,3 @@
-using Core.Common;
-using Core.DTOs.Opportunity;
-using Core.DTOs.Opportunity;
-using Core.Specifications;
 
 namespace Core.Interfaces;
 

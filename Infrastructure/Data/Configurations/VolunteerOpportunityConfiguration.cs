@@ -1,4 +1,3 @@
-using Core.Enums;
 
 namespace Infrastructure.Data.Configurations;
 

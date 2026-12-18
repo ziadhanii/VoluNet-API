@@ -1,6 +1,6 @@
 using Core.DTOs.Notification;
-using Core.Entities;
 
+using Core.DTOs.Notification;
 namespace Core.Interfaces;
 
 public interface INotificationService

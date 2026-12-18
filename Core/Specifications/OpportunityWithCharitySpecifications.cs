@@ -1,7 +1,3 @@
-using Core.DTOs.Opportunity;
-using System.Linq.Expressions;
-using Core.Entities;
-using Core.Enums;
 
 namespace Core.Specifications;
 

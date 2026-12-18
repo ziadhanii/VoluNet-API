@@ -1,7 +1,6 @@
 using System.Text;
-using Core.Caching;
-using Microsoft.AspNetCore.Mvc.Filters;
 
+using System.Text;
 namespace API.Caching;
 
 [AttributeUsage(AttributeTargets.Method)]

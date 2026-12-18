@@ -1,5 +1,3 @@
-using Core.DTOs.Chatbot;
-using FluentValidation;
 
 namespace API.Validators;
 

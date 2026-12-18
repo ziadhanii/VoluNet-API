@@ -1,5 +1,3 @@
-using API.Abstractions;
-using Core.DTOs.Profile;
 
 namespace API.Controllers;
 

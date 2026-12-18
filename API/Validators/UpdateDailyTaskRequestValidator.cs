@@ -1,5 +1,3 @@
-using Core.DTOs.DailyTask;
-using FluentValidation;
 
 namespace API.Validators;
 

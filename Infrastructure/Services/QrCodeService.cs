@@ -1,9 +1,12 @@
-using Core.Errors;
 using QRCoder;
 using iTextSharp.text;
 using iTextSharp.text.pdf;
 using System.IO;
 
+using QRCoder;
+using System.IO;
+using iTextSharp.text;
+using iTextSharp.text.pdf;
 namespace Infrastructure.Services;
 
 public class QrCodeService(Taw3nyContext context) : IQRCodeService

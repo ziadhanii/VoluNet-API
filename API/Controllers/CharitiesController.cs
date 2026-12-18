@@ -1,6 +1,3 @@
-using Core.Common;
-using API.Abstractions;
-using Core.DTOs.Charity;
 
 namespace API.Controllers;
 

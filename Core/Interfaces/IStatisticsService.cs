@@ -1,6 +1,6 @@
-using Core.Common;
 using Core.DTOs.Statistics;
 
+using Core.DTOs.Statistics;
 namespace Core.Interfaces;
 
 public interface IStatisticsService

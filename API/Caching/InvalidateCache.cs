@@ -1,5 +1,3 @@
-using Core.Caching;
-using Microsoft.AspNetCore.Mvc.Filters;
 
 namespace API.Caching;
 

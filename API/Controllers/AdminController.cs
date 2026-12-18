@@ -1,8 +1,6 @@
-using Core.DTOs.Charity;
-using API.Abstractions;
 using Core.DTOs.Admin;
-using Core.Interfaces;
 
+using Core.DTOs.Admin;
 namespace API.Controllers;
 
 public class AdminController(IAdminService adminService) : BaseApiController

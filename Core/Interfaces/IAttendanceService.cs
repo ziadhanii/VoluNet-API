@@ -1,6 +1,6 @@
-using Core.Common;
 using Core.DTOs.Attendance;
 
+using Core.DTOs.Attendance;
 namespace Core.Interfaces;
 
 public interface IAttendanceService

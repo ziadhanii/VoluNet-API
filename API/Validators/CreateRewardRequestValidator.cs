@@ -1,5 +1,3 @@
-using Core.DTOs.Reward;
-using FluentValidation;
 
 namespace API.Validators;
 

@@ -1,8 +1,6 @@
-using Core.Common;
-using Core.Errors;
-using Core.Interfaces;
 using Mscc.GenerativeAI;
 
+using Mscc.GenerativeAI;
 namespace Infrastructure.Services;
 
 public class ChatbotService : IChatbotService

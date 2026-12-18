@@ -1,6 +1,6 @@
-using Core.Common;
 using Core.DTOs.Auth;
 
+using Core.DTOs.Auth;
 namespace Core.Interfaces;
 
 public interface IAuthService

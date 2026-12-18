@@ -1,12 +1,6 @@
-using Core.Notifications;
-using System.Linq.Expressions;
-using Core.Common;
 using Core.DTOs.DailyTask;
-using Core.Errors;
-using Core.Interfaces;
-using MapsterMapper;
-using Microsoft.AspNetCore.Identity;
 
+using Core.DTOs.DailyTask;
 namespace Infrastructure.Services;
 
 public class DailyTaskService(

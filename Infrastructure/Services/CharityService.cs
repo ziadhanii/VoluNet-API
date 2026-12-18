@@ -1,11 +1,6 @@
-using Core.Enums;
-using Core.Notifications;
-using Core.Common;
 using Core.DTOs.Charity;
-using Core.Errors;
-using Core.Interfaces;
-using MapsterMapper;
 
+using Core.DTOs.Charity;
 namespace Infrastructure.Services;
 
 public class CharityService(

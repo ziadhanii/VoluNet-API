@@ -1,7 +1,6 @@
-using Core.Common;
 using Microsoft.EntityFrameworkCore.Diagnostics;
-using Microsoft.Extensions.Logging;
 
+using Microsoft.EntityFrameworkCore.Diagnostics;
 namespace Infrastructure.Data;
 
 public class AuditingSaveChangesInterceptor(

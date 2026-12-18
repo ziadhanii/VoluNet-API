@@ -14,3 +14,18 @@ global using Core.Constants;
 global using Core.DTOs.Volunteer;
 global using Core.DTOs.Pagination;
 
+global using Core.DTOs.Opportunity;
+global using Core.Specifications;
+global using System.Linq.Expressions;
+global using Core.DTOs.Admin;
+global using Core.DTOs.Attendance;
+global using Core.DTOs.Charity;
+global using Core.DTOs.DailyTask;
+global using Core.DTOs.Enums;
+global using Core.DTOs.Notification;
+global using Core.DTOs.Profile;
+global using Core.DTOs.Reward;
+global using Core.DTOs.Statistics;
+global using Core.DTOs.VolunteerOpportunity;
+global using Core.Notifications;
+global using System.ComponentModel.DataAnnotations.Schema;

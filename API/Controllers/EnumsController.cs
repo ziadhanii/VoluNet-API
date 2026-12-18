@@ -1,5 +1,6 @@
 using Core.DTOs.Enums;
 
+using Core.DTOs.Enums;
 namespace API.Controllers;
 
 public class EnumsController(IEnumService enumService) : BaseApiController

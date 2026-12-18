@@ -1,10 +1,6 @@
-using Core.Common;
 using Core.DTOs.Profile;
-using Core.Errors;
-using Core.Interfaces;
-using MapsterMapper;
-using Microsoft.AspNetCore.Identity;
 
+using Core.DTOs.Profile;
 namespace Infrastructure.Services;
 
 public class ProfileService(

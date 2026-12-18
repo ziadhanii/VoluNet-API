@@ -1,10 +1,6 @@
-using API.Abstractions;
-using Core.DTOs.Attendance;
 using API.Caching;
-using Core.Caching;
-using Core.Common;
-using Core.Errors;
 
+using API.Caching;
 namespace API.Controllers;
 
 public class AttendanceController(IAttendanceService attendanceService, IQRCodeService qrCodeService)

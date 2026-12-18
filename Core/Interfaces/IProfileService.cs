@@ -1,6 +1,6 @@
-using Core.Common;
 using Core.DTOs.Profile;
 
+using Core.DTOs.Profile;
 namespace Core.Interfaces;
 
 public interface IProfileService

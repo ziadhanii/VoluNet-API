@@ -1,6 +1,6 @@
-using Core.Common;
 using Core.DTOs.Reward;
 
+using Core.DTOs.Reward;
 namespace Core.Interfaces;
 
 public interface IRewardService

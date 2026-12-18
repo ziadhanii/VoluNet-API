@@ -1,7 +1,6 @@
-using Core.Specifications;
-using Core.Common;
 using Core.DTOs.Charity;
 
+using Core.DTOs.Charity;
 namespace Core.Interfaces;
 
 public interface ICharityService

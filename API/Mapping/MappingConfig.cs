@@ -1,9 +1,3 @@
-using Core.DTOs.Charity;
-using Core.DTOs.Reward;
-using Core.DTOs.Volunteer;
-using Core.DTOs.Attendance;
-using Core.DTOs.Auth;
-using Core.DTOs.Notification;
 
 namespace API.Mapping;
 

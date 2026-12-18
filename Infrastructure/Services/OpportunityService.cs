@@ -1,13 +1,5 @@
-using Core.Enums;
-using Core.Common;
-using Core.DTOs.Opportunity;
-using Core.Errors;
-using Core.Interfaces;
-using Core.DTOs.Opportunity;
-using Core.Specifications;
-using MapsterMapper;
-using Microsoft.AspNetCore.Identity;
 
+using Core.DTOs.Opportunity;
 namespace Infrastructure.Services;
 
 public class OpportunityService(

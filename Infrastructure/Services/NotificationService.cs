@@ -1,8 +1,6 @@
-using Microsoft.Extensions.Logging;
 using Core.DTOs.Notification;
-using Core.Interfaces;
-using MapsterMapper;
 
+using Core.DTOs.Notification;
 namespace Infrastructure.Services;
 
 public class NotificationService(

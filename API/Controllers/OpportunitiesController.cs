@@ -1,8 +1,3 @@
-using API.Abstractions;
-using Core.DTOs.Opportunity;
-using Core.Errors;
-using Core.DTOs.Opportunity;
-using Core.Specifications;
 
 namespace API.Controllers;
 

@@ -1,4 +1,3 @@
-using Core.DTOs.Pagination;
 
 namespace Core.DTOs.Attendance;
 

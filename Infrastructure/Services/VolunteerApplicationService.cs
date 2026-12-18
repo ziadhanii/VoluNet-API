@@ -1,12 +1,6 @@
-using Core.Notifications;
-using Core.Common;
 using Core.DTOs.VolunteerOpportunity;
-using Core.Enums;
-using Core.Errors;
-using Core.Interfaces;
-using Core.Specifications;
-using MapsterMapper;
 
+using Core.DTOs.VolunteerOpportunity;
 namespace Infrastructure.Services;
 
 public class VolunteerApplicationService(

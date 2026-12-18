@@ -1,10 +1,6 @@
-using Core.Notifications;
-using Core.Common;
-using Core.Errors;
 using Core.DTOs.Attendance;
-using Infrastructure.Data;
-using MapsterMapper;
 
+using Core.DTOs.Attendance;
 namespace Infrastructure.Services;
 
 public class AttendanceService(

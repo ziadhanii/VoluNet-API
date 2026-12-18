@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 
+using Microsoft.EntityFrameworkCore;
 namespace Core.Common;
 
 public class PaginatedList<T>(List<T> items, int pageNumber, int count, int pageSize)

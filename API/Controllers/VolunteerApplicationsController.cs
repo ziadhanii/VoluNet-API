@@ -1,8 +1,6 @@
-using API.Abstractions;
-using Core.DTOs.VolunteerOpportunity;
 using Core.Enums;
-using Core.Specifications;
 
+using Core.Enums;
 namespace API.Controllers;
 
 public class VolunteerApplicationsController(IVolunteerApplicationService applicationService)

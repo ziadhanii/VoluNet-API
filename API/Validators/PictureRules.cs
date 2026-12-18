@@ -1,6 +1,6 @@
 using Core.Settings;
-using FluentValidation;
 
+using Core.Settings;
 namespace API.Validators;
 
 public static class PictureRules

@@ -1,9 +1,10 @@
 using API.Identity;
 using API.Filters;
-using Microsoft.AspNetCore.SignalR;
-using FluentValidation;
 using Scalar.AspNetCore;
 
+using API.Filters;
+using API.Identity;
+using Scalar.AspNetCore;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddSignalR(options =>

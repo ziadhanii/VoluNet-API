@@ -1,5 +1,3 @@
-using Core.DTOs.Volunteer;
-using FluentValidation;
 
 namespace API.Validators;
 

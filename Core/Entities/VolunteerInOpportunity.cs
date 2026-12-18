@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations.Schema;
-using Core.Enums;
 
+using System.ComponentModel.DataAnnotations.Schema;
 namespace Core.Entities;
 
 public class VolunteerInOpportunity : BaseEntity

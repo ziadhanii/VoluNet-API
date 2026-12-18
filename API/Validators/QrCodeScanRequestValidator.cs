@@ -1,5 +1,3 @@
-using Core.DTOs.Attendance;
-using FluentValidation;
 
 namespace API.Validators;
 

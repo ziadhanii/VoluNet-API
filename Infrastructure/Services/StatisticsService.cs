@@ -1,9 +1,6 @@
-using Core.Common;
 using Core.DTOs.Statistics;
-using Core.Errors;
-using Core.Interfaces;
-using Infrastructure.Data;
 
+using Core.DTOs.Statistics;
 namespace Infrastructure.Services;
 
 public class StatisticsService(Taw3nyContext context) : IStatisticsService

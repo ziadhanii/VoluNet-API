@@ -1,6 +1,8 @@
 using Infrastructure.Data;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 
+using Infrastructure.Data;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
 namespace API.Health;
 
 public class DatabaseHealthCheck(Taw3nyContext context) : IHealthCheck

@@ -1,5 +1,3 @@
-using Core.Interfaces;
-using Microsoft.AspNetCore.SignalR;
 
 namespace API.Hubs;
 

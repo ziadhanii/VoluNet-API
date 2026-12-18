@@ -1,4 +1,3 @@
-using Core.Entities;
 
 namespace Core.Entities.Auth;
 

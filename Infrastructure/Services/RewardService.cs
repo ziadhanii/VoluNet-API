@@ -1,10 +1,6 @@
-using Core.Notifications;
-using Core.Common;
 using Core.DTOs.Reward;
-using Core.Errors;
-using Core.Interfaces;
-using MapsterMapper;
 
+using Core.DTOs.Reward;
 namespace Infrastructure.Services;
 
 public class RewardService(

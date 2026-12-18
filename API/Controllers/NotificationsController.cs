@@ -1,7 +1,3 @@
-using API.Abstractions;
-using Core.Common;
-using Core.Errors;
-using Core.DTOs.Notification;
 
 namespace API.Controllers;
 

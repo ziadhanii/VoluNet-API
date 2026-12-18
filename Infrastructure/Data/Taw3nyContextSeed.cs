@@ -1,6 +1,6 @@
 using Bogus;
-using Core.Enums;
 
+using Bogus;
 namespace Infrastructure.Data;
 
 public static class Taw3nyContextSeed

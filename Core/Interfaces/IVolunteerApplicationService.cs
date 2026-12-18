@@ -1,8 +1,6 @@
-using Core.Common;
 using Core.DTOs.VolunteerOpportunity;
-using Core.Enums;
-using Core.Specifications;
 
+using Core.DTOs.VolunteerOpportunity;
 namespace Core.Interfaces;
 
 public interface IVolunteerApplicationService

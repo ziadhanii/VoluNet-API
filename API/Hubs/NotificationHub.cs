@@ -1,8 +1,8 @@
 using Core.Entities;
-using Core.Interfaces;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.SignalR;
 
+using Core.Entities;
+using Microsoft.AspNetCore.Authorization;
 namespace API.Hubs;
 
 [Authorize]

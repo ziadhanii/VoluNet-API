@@ -1,9 +1,6 @@
-using Core.Notifications;
-using Microsoft.Extensions.Logging;
-using Core.Errors;
-using MapsterMapper;
 using Facebook;
 
+using Facebook;
 namespace Infrastructure.Services;
 
 public class AuthService(
