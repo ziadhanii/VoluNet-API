@@ -357,10 +357,10 @@ public class NotificationService(
         return readNotifications;
     }
 
-    public async Task<bool> MarkNotificationAsReadAsync(int notificationId)
+    public async Task<bool> MarkNotificationAsReadAsync(int notificationId, string userId)
     {
         var notification = await unitOfWork.Repository<Notification>().GetByIdAsync(notificationId);
-        if (notification == null || string.IsNullOrEmpty(notification.ReceiverId))
+        if (notification == null || notification.ReceiverId != userId)
             return false;
 
         notification.IsRead = true;

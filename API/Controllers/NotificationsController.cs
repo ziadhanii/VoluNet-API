@@ -79,7 +79,11 @@ public class NotificationsController(INotificationService notificationService) :
     [HttpPut("mark-read/{id:int}")]
     public async Task<IActionResult> MarkNotificationAsRead(int id)
     {
-        var isMarked = await notificationService.MarkNotificationAsReadAsync(id);
+        var userId = User.GetId();
+        if (string.IsNullOrEmpty(userId))
+            return Result.Failure(AuthErrors.Unauthorized).ToProblem();
+
+        var isMarked = await notificationService.MarkNotificationAsReadAsync(id, userId);
         return isMarked
             ? HandleResult(Result.Success())
             : Result.Failure(NotificationErrors.NotFound).ToProblem();
