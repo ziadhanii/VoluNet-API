@@ -1,4 +1,4 @@
-namespace Core.Entities.Auth;
+namespace Core.Common;
 
 public class BaseEntity : ISoftDeletable
 {

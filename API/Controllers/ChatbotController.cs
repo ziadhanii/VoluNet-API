@@ -1,6 +1,6 @@
 using API.Abstractions;
 using Core.DTOs.Chatbot;
-using Core.Abstractions;
+using Core.Common;
 using Core.Abstractions.Errors;
 using Mscc.GenerativeAI;
 

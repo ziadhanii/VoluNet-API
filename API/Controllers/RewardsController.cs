@@ -1,6 +1,6 @@
 using API.Abstractions;
 using Core.DTOs.Reward;
-using Core.Abstractions;
+using Core.Common;
 using Core.Abstractions.Errors;
 
 namespace API.Controllers;

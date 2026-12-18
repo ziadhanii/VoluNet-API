@@ -1,4 +1,4 @@
-namespace Core.Abstractions;
+namespace Core.Common;
 
 public record Error(
     string Code,

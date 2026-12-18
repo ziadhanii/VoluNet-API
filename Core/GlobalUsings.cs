@@ -16,3 +16,4 @@ global using Core.Constants;
 global using Core.Entities;
 global using Core.Attributes;
 global using Core.Settings;
+global using Core.Common;

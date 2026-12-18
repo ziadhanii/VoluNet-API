@@ -1,4 +1,4 @@
-using Core.Abstractions;
+using Core.Common;
 using Core.Abstractions.Errors;
 using Core.DTOs.Attendance;
 using Infrastructure.Data;

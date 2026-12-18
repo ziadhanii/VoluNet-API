@@ -1,4 +1,4 @@
-namespace Core.Entities;
+namespace Core.Common;
 
 public interface ISoftDeletable
 {

@@ -1,6 +1,6 @@
 using System.Linq.Expressions;
 using API.Abstractions;
-using Core.Abstractions;
+using Core.Common;
 using Core.Abstractions.Errors;
 using Core.Specifications;
 

@@ -1,4 +1,4 @@
-using Core.Abstractions;
+using Core.Common;
 using Core.Abstractions.Errors;
 
 namespace Infrastructure.Services;

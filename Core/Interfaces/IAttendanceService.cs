@@ -1,4 +1,4 @@
-using Core.Abstractions;
+using Core.Common;
 using Core.DTOs.Attendance;
 
 namespace Core.Interfaces;
