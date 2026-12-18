@@ -7,6 +7,10 @@ public class OpportunityConfiguration : IEntityTypeConfiguration<Opportunity>
     {
         builder.ToTable("Opportunities");
 
+        builder.HasIndex(o => o.CharityId);
+        builder.HasIndex(o => new { o.Category, o.StartDate });
+        builder.HasIndex(o => o.EndDate);
+
         builder.HasKey(vo => vo.Id);
         builder.Property(vo => vo.Title).IsRequired().HasMaxLength(100);
         builder.Property(vo => vo.Description).IsRequired().HasMaxLength(500);

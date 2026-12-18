@@ -6,6 +6,8 @@ public class NotificationConfiguration : IEntityTypeConfiguration<Notification>
     {
         builder.ToTable("Notifications");
 
+        builder.HasIndex(n => new { n.ReceiverId, n.IsRead });
+
         builder.Property(n => n.Message).IsRequired();
         builder.Property(n => n.SenderName).HasMaxLength(100);
         builder.Property(n => n.ReceiverName).HasMaxLength(100);

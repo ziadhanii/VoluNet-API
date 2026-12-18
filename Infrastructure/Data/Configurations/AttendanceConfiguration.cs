@@ -6,6 +6,10 @@ public class AttendanceConfiguration : IEntityTypeConfiguration<Attendance>
     {
         builder.ToTable("Attendances");
 
+        builder.HasIndex(a => a.VolunteerId);
+        builder.HasIndex(a => a.CharityId);
+        builder.HasIndex(a => new { a.OpportunityId, a.VerificationStatus });
+
         builder.HasOne(a => a.Volunteer)
             .WithMany()
             .HasForeignKey(a => a.VolunteerId)

@@ -84,7 +84,9 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("CharityId");
 
-                    b.HasIndex("OpportunityId");
+                    b.HasIndex("VolunteerId");
+
+                    b.HasIndex("OpportunityId", "VerificationStatus");
 
                     b.HasIndex("VolunteerId", "CharityId");
 
@@ -496,6 +498,8 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("ReceiverId");
 
+                    b.HasIndex("ReceiverId", "IsRead");
+
                     b.ToTable("Notifications", (string)null);
                 });
 
@@ -556,7 +560,7 @@ namespace Infrastructure.Migrations
 
                     b.Property<string>("Category")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("CharityId")
                         .IsRequired()
@@ -617,6 +621,10 @@ namespace Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CharityId");
+
+                    b.HasIndex("EndDate");
+
+                    b.HasIndex("Category", "StartDate");
 
                     b.ToTable("Opportunities", (string)null);
                 });
