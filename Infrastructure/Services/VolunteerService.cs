@@ -81,7 +81,7 @@ public class VolunteerService(
                 return Result.Success();
 
             default:
-                return Result.Failure(VolunteerErrors.InvalidNotificationType);
+                return Result.Failure(NotificationErrors.InvalidType);
         }
     }
 

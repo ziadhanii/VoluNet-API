@@ -10,5 +10,4 @@ public static class AuthErrors
     public static readonly Error PasswordChangeFailed = new("Auth.PasswordChangeFailed", "We couldn't change your password. Please check your current password and try again.", 400);
     public static readonly Error UserNotFound = new("Auth.UserNotFound", "We couldn't find a user with that email. Please check and try again.", 404);
     public static readonly Error InvalidOtp = new("Auth.InvalidOtp", "The OTP is invalid or has expired.", 400);
-    public static readonly Error InvalidEmail = new("Auth.InvalidEmail", "Please provide an email address.", 400);
 }

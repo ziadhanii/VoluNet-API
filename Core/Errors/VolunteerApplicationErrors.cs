@@ -13,7 +13,6 @@ public static class VolunteerApplicationErrors
     public static readonly Error EmptyRejectionReason = new("VolunteerApplication.EmptyRejectionReason", "Rejection reason cannot be empty.", 400);
     public static readonly Error OnlyRejectedCanUpdateReason = new("VolunteerApplication.OnlyRejectedCanUpdateReason", "You can only update rejection reason for rejected opportunities.", 400);
     public static readonly Error CannotCancelNonPending = new("VolunteerApplication.CannotCancelNonPending", "You cannot cancel this application as it is not in a pending state.", 400);
-    public static readonly Error InvalidRating = new("VolunteerApplication.InvalidRating", "Rating must be between 1 and 5.", 400);
     public static readonly Error OnlyApprovedCanBeRated = new("VolunteerApplication.OnlyApprovedCanBeRated", "Only approved applications can be rated.", 400);
     public static readonly Error MissingRelatedData = new("VolunteerApplication.MissingRelatedData", "Volunteer or Opportunity data could not be retrieved.", 400);
 }
