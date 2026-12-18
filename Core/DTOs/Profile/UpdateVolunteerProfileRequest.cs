@@ -9,7 +9,6 @@ public class UpdateVolunteerProfileRequest
     public string? Address { get; set; }
     public string? Description { get; set; }
 
-    [AllowedExtensions(FileSettings.AllowedExtensions)]
     public IFormFile? PictureImage { get; set; }
 
     public DateTime? DateOfBirth { get; set; }

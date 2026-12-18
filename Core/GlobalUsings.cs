@@ -14,7 +14,6 @@ global using System.ComponentModel.DataAnnotations;
 global using Core.Interfaces;
 global using Core.Enums;
 global using Core.Entities;
-global using Core.Attributes;
 global using Core.Settings;
 global using Core.Common;
 global using Core.Constants;

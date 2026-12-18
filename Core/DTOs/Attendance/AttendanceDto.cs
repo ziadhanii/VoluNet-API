@@ -6,17 +6,14 @@ public class AttendanceDto
 {
     public int Id { get; set; }
     
-    [Required]
     public DateTime CheckInTime { get; set; }
     
     public DateTime? CheckOutTime { get; set; }
     
-    [Required]
     public string VolunteerId { get; set; }
     
     public string VolunteerName { get; set; }
     
-    [Required]
     public string CharityId { get; set; }
     
     public string CharityName { get; set; }
