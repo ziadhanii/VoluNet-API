@@ -29,8 +29,8 @@ public class AttendanceQrService(IConfiguration configuration) : IAttendanceQrSe
 
         var currentWindow = CurrentWindow();
 
-        // The current window and the one before it, so a code scanned just as it
-        // rotates still works, and anything older does not.
+        
+        
         if (window != currentWindow && window != currentWindow - 1)
             return false;
 

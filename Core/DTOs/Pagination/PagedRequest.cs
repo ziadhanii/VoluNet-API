@@ -1,9 +1,5 @@
 namespace Core.DTOs.Pagination;
 
-/// <summary>
-/// Base for every request that pages. One contract, so a caller learns paging
-/// once and every list endpoint accepts the same page/pageSize pair.
-/// </summary>
 public abstract class PagedRequest
 {
     private const int MaxPageSize = 50;

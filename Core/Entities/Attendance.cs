@@ -13,14 +13,14 @@ public class Attendance : BaseEntity
 
     public string? Notes { get; set; }
 
-    /// <summary>The opportunity the volunteer attended, when the scan came from an event code.</summary>
+    
     public int? OpportunityId { get; set; }
 
     public Opportunity? Opportunity { get; set; }
 
     public AttendanceVerificationStatus VerificationStatus { get; set; } = AttendanceVerificationStatus.Pending;
 
-    /// <summary>The hours the charity confirmed. Null until it confirms.</summary>
+    
     public decimal? ConfirmedHours { get; set; }
 
     public DateTime? ConfirmedAt { get; set; }

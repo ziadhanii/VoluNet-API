@@ -23,24 +23,23 @@ public class Taw3nyContext : IdentityDbContext<AppUser>
     {
     }
 
-
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
 
-        // Applied after the Identity base model so the entity configurations win
-        // over the default table names and schema Identity sets up.
+        
+        
         builder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
 
         ApplySoftDeleteQueryFilters(builder);
     }
 
-    /// <summary>
-    /// Every root entity that implements <see cref="ISoftDeletable"/> gets a global
-    /// filter, so deleted rows are never read. This is a convention over the whole
-    /// model rather than configuration of one entity, which is why it is not an
-    /// IEntityTypeConfiguration.
-    /// </summary>
+    
+    
+    
+    
+    
+    
     private static void ApplySoftDeleteQueryFilters(ModelBuilder builder)
     {
         foreach (var entityType in builder.Model.GetEntityTypes())

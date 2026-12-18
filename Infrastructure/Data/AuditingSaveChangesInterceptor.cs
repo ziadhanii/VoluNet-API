@@ -4,11 +4,6 @@ using Microsoft.Extensions.Logging;
 
 namespace Infrastructure.Data;
 
-/// <summary>
-/// Stamps every auditable row on the way to the database and writes the same event
-/// to the log. One place, so the audit columns cannot be forgotten and the trail
-/// and the log always agree.
-/// </summary>
 public class AuditingSaveChangesInterceptor(
     ICurrentUser currentUser,
     ILogger<AuditingSaveChangesInterceptor> logger) : SaveChangesInterceptor

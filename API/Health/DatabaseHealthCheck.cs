@@ -3,10 +3,6 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 
 namespace API.Health;
 
-/// <summary>
-/// Says whether the database can be reached, which is the one dependency the API
-/// cannot work without. Written by hand so it needs no extra package.
-/// </summary>
 public class DatabaseHealthCheck(Taw3nyContext context) : IHealthCheck
 {
     public async Task<HealthCheckResult> CheckHealthAsync(

@@ -5,10 +5,10 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace Infrastructure.Migrations
 {
-    /// <inheritdoc />
+    
     public partial class CharityVerification : Migration
     {
-        /// <inheritdoc />
+        
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.AddColumn<DateTime>(
@@ -42,16 +42,16 @@ namespace Infrastructure.Migrations
                 type: "datetime2",
                 nullable: true);
 
-            // Charities that are already publishing were treated as legitimate
-            // before this rule existed, so they start approved instead of being
-            // locked out of their own opportunities.
+            
+            
+            
             migrationBuilder.Sql(@"UPDATE [Charities]
 SET [VerificationStatus] = 2
 WHERE [VerificationStatus] = 0
   AND EXISTS (SELECT 1 FROM [Opportunities] o WHERE o.[CharityId] = [Charities].[Id]);");
         }
 
-        /// <inheritdoc />
+        
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropColumn(

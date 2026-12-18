@@ -25,7 +25,6 @@ builder.Services.AddDbContext<Taw3nyContext>((serviceProvider, options) => optio
     .UseSqlServer(connectionString)
     .AddInterceptors(serviceProvider.GetRequiredService<AuditingSaveChangesInterceptor>()));
 
-// Identity Configuration
 builder.Services.AddIdentity<AppUser, IdentityRole>(options =>
     {
         options.Password.RequiredUniqueChars = 0;
@@ -40,7 +39,6 @@ builder.Services.AddIdentity<AppUser, IdentityRole>(options =>
     .AddEntityFrameworkStores<Taw3nyContext>()
     .AddDefaultTokenProviders();
 
-// JWT Authentication
 builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection("JWT"));
 builder.Services.AddAuthentication(options =>
     {
@@ -67,8 +65,8 @@ builder.Services.AddAuthentication(options =>
         {
             OnMessageReceived = context =>
             {
-                // Browsers cannot set an Authorization header on a WebSocket handshake,
-                // so SignalR passes the token in the query string instead.
+                
+                
                 var accessToken = context.Request.Query["access_token"];
 
                 if (!string.IsNullOrEmpty(accessToken) &&
@@ -97,7 +95,6 @@ builder.Services.AddMemoryCache();
 builder.Services.AddSingleton<IOTPService, OtpService>();
 builder.Services.AddSingleton<ICacheService, CacheService>();
 
-
 builder.Services.AddScoped<IImageService, ImageService>();
 builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
@@ -122,9 +119,6 @@ builder.Services.AddScoped<IVolunteerService, VolunteerService>();
 builder.Services.AddScoped<IProfileService, ProfileService>();
 builder.Services.AddScoped<IVolunteerApplicationService, VolunteerApplicationService>();
 
-
-
-
 var typeAdapterConfig = TypeAdapterConfig.GlobalSettings;
 MappingConfig.Configure(typeAdapterConfig);
 builder.Services.AddSingleton(typeAdapterConfig);
@@ -140,7 +134,6 @@ builder.Services.AddCors(options =>
     });
 });
 
-// Controllers and Swagger Configuration
 builder.Services.AddValidatorsFromAssembly(typeof(Program).Assembly);
 
 builder.Services.AddControllers(options =>
@@ -153,7 +146,6 @@ builder.Services.AddControllers(options =>
 });
 builder.Services.AddGeminiClient(config => { config.ApiKey = "AIzaSyDNO3-xhg4L4jTjM5r9gDFUFmJxZ71kl-4"; });
 builder.Services.AddEndpointsApiExplorer();
-
 
 builder.Services.AddSwaggerGen(c =>
 {
@@ -195,10 +187,6 @@ builder.Services.AddSwaggerGen(c =>
         }
     });
 
-
-    var xmlFile = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
-    var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
-    c.IncludeXmlComments(xmlPath);
     c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
         Name = "Authorization",
@@ -225,7 +213,6 @@ builder.Services.AddSwaggerGen(c =>
     c.EnableAnnotations();
 });
 
-// API Behavior Configuration for Invalid Model State
 builder.Services.Configure<ApiBehaviorOptions>(options =>
 {
     options.InvalidModelStateResponseFactory = actionContext =>
@@ -248,10 +235,8 @@ var app = builder.Build();
 
 app.MapHub<NotificationHub>("/hubs/notification").RequireAuthorization();
 
-// Liveness and readiness in one place: the process is up and the database answers.
 app.MapHealthChecks("/health");
 
-// Database Migration and Seeding
 using var scope = app.Services.CreateScope();
 var services = scope.ServiceProvider;
 var dbContext = services.GetRequiredService<Taw3nyContext>();
@@ -274,7 +259,6 @@ catch (Exception e)
     throw;
 }
 
-// Middleware Configuration
 app.UseMiddleware<ExceptionMiddleware>();
 
 app.UseSwagger();
@@ -296,7 +280,6 @@ app.MapScalarApiReference(options =>
         .AddDocument("volunteer", "Volunteer API V1")
         .AddDocument("admin", "Admin API V1");
 });
-
 
 app.UseStatusCodePagesWithReExecute("/errors/{0}");
 app.UseHttpsRedirection();

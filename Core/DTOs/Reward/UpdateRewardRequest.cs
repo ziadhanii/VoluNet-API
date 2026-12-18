@@ -1,8 +1,5 @@
 namespace Core.DTOs.Reward;
 
-/// <summary>
-/// Data Transfer Object for updating an existing reward
-/// </summary>
 public record UpdateRewardRequest
 {
     public int Id { get; set; }

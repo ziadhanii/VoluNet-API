@@ -1,8 +1,5 @@
 namespace Core.Specifications;
 
-/// <summary>
-/// Every charity, suspended ones included, with its opportunities counted.
-/// </summary>
 public class AllCharitiesForAdminSpecification : BaseSpecifications<Charity>
 {
     public AllCharitiesForAdminSpecification() : base(c => true)

@@ -4,26 +4,26 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace Infrastructure.Migrations
 {
-    /// <summary>
-    /// Images used to be stored as a bare file name and turned into a URL when a
-    /// response was mapped. The full path is now stored, so this rewrites the rows
-    /// that already exist. The prefix is the baseUrl in appsettings.json today
-    /// (https://wezaa.runasp.net) plus the images folder; a deployment with a
-    /// different baseUrl runs the same five UPDATE statements with its own value.
-    /// Values that already look absolute are left alone, so the script can run
-    /// twice without doubling the prefix.
-    /// </summary>
+    
+    
+    
+    
+    
+    
+    
+    
+    
     public partial class StoreFullImagePaths : Migration
     {
         private const string Prefix = "https://wezaa.runasp.net/assets/images/profiles/";
 
-        /// <inheritdoc />
+        
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             PrefixRelativeValues(migrationBuilder);
         }
 
-        /// <inheritdoc />
+        
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             StripPrefix(migrationBuilder);

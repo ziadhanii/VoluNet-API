@@ -72,8 +72,8 @@ public class AdminService(
         if (!roles.Contains(role))
             return Result.Failure(AuthErrors.UserNotFound);
 
-        // Deleting through the identity layer is a soft delete in this application:
-        // the row stays, the flag goes up, and the global filter hides the account.
+        
+        
         var deleted = await userManager.DeleteAsync(user);
         if (!deleted.Succeeded)
             return Result.Failure(new Error("Admin.SuspendFailed", "The account could not be suspended.", 500));

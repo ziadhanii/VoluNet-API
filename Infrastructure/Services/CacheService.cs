@@ -7,8 +7,8 @@ namespace Infrastructure.Services;
 
 public class CacheService(IMemoryCache memoryCache, ILogger<CacheService> logger) : ICacheService
 {
-    // IMemoryCache cannot enumerate its keys, so the keys that were written are
-    // tracked here. That is what makes removing a whole resource exact.
+    
+    
     private static readonly ConcurrentDictionary<string, byte> Keys = new();
 
     private static readonly JsonSerializerOptions SerializerOptions =

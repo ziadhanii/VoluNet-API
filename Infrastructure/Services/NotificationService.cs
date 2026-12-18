@@ -56,7 +56,7 @@ public class NotificationService(
             ? notification.SenderPictureUrl
             : "https://via.placeholder.com/60";
 
-        // يمكنك تخصيص الألوان والأيقونات حسب نوع النوتيفيكيشن
+        
         var (primaryColor, icon) = GetNotificationStyle(notification.Title);
 
         return $@"
@@ -305,13 +305,13 @@ public class NotificationService(
         if (string.IsNullOrEmpty(notification.ReceiverId))
             return notification;
 
-        //
-        // if (isConnected)
-        // {
-        //     await hubContext.Clients.User(notification.ReceiverId)
-        //         .SendAsync("ReceiveNotification", notification);
-        //     notification.IsRead = true;
-        // }
+        
+        
+        
+        
+        
+        
+        
 
         await unitOfWork.Repository<Notification>().AddAsync(notification);
         await unitOfWork.CompleteAsync();
@@ -325,7 +325,7 @@ public class NotificationService(
             }
             catch
             {
-                // Real-time delivery failure should not fail notification creation
+                
             }
         }
 
@@ -333,7 +333,6 @@ public class NotificationService(
 
         return notification;
     }
-
 
     public async Task<List<NotificationResponse>> GetUserNotificationsAsync(string userId)
     {

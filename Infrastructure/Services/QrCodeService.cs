@@ -4,7 +4,6 @@ using iTextSharp.text;
 using iTextSharp.text.pdf;
 using System.IO;
 
-
 namespace Infrastructure.Services;
 
 public class QrCodeService(Taw3nyContext context) : IQRCodeService
@@ -30,20 +29,20 @@ public class QrCodeService(Taw3nyContext context) : IQRCodeService
         if (charity == null)
             return Result.Failure<byte[]>(QrCodeErrors.CharityNotFound);
 
-        // Generate QR code
+        
         var qrCodeData = $"{charityId}|{DateTime.UtcNow.Ticks}";
         using var qrGenerator = new QRCodeGenerator();
         using var qrCodeDataObj = qrGenerator.CreateQrCode(qrCodeData, QRCodeGenerator.ECCLevel.Q);
         using var qrCode = new BitmapByteQRCode(qrCodeDataObj);
         var qrCodeImage = qrCode.GetGraphic(20);
 
-        // Create PDF document
+        
         using var memoryStream = new MemoryStream();
         var document = new Document(PageSize.A4, 50, 50, 50, 50);
         var writer = PdfWriter.GetInstance(document, memoryStream);
         document.Open();
 
-        // Add charity information
+        
         var titleFont = FontFactory.GetFont(FontFactory.HELVETICA_BOLD, 18, BaseColor.BLACK);
         var subTitleFont = FontFactory.GetFont(FontFactory.HELVETICA, 14, BaseColor.DARK_GRAY);
 
@@ -53,16 +52,16 @@ public class QrCodeService(Taw3nyContext context) : IQRCodeService
         document.Add(Chunk.NEWLINE);
         document.Add(Chunk.NEWLINE);
 
-        // Add QR code image
+        
         var imageStream = new MemoryStream(qrCodeImage);
         var image = Image.GetInstance(imageStream);
 
-        // Center and size the image
+        
         image.ScaleToFit(300f, 300f);
         image.Alignment = Element.ALIGN_CENTER;
         document.Add(image);
 
-        // Add instructions
+        
         document.Add(Chunk.NEWLINE);
         document.Add(Chunk.NEWLINE);
         var instructionFont = FontFactory.GetFont(FontFactory.HELVETICA, 12, BaseColor.BLACK);
@@ -88,16 +87,16 @@ public class QrCodeService(Taw3nyContext context) : IQRCodeService
             var timestamp = long.Parse(parts[1]);
             var qrCodeTime = new DateTime(timestamp, DateTimeKind.Utc);
 
-            // Check if QR code is not expired (e.g., 5 minutes)
+            
             if (DateTime.UtcNow.Subtract(qrCodeTime).TotalMinutes > 5)
                 return false;
 
-            // Check if charity exists
+            
             var charity = await context.Charities.FindAsync(charityId);
             if (charity == null)
                 return false;
 
-            // Check if volunteer exists
+            
             var volunteer = await context.Volunteers.FindAsync(volunteerId);
             return volunteer != null;
         }

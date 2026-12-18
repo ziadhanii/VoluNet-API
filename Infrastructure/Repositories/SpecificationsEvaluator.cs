@@ -17,7 +17,6 @@ internal static class SpecificationsEvaluator<T> where T : class
         else if (spec.OrderByDescending is not null)
             query = query.OrderByDescending(spec.OrderByDescending);
 
-
         if (spec.IsPagingEnabled)
             query = query.Skip(spec.Skip).Take(spec.Take);
 

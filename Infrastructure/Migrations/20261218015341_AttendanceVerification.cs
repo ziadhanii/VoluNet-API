@@ -5,10 +5,10 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace Infrastructure.Migrations
 {
-    /// <inheritdoc />
+    
     public partial class AttendanceVerification : Migration
     {
-        /// <inheritdoc />
+        
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.AddColumn<DateTime>(
@@ -54,12 +54,12 @@ namespace Infrastructure.Migrations
                 principalTable: "Opportunities",
                 principalColumn: "Id");
 
-            // Attendance recorded before this change was accepted as it stood, so
-            // the existing rows start as confirmed rather than pending.
+            
+            
             migrationBuilder.Sql("UPDATE [Attendances] SET [VerificationStatus] = 1 WHERE [VerificationStatus] = 0;");
         }
 
-        /// <inheritdoc />
+        
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropForeignKey(

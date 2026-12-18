@@ -14,9 +14,9 @@ public interface ISpecifications<T>
     public int Take { set; get; }
     public bool IsPagingEnabled { set; get; }
 
-    /// <summary>
-    /// Set only by a query that has a reason to see soft-deleted rows, such as the
-    /// admin lists. Everything else keeps the global filter.
-    /// </summary>
+    
+    
+    
+    
     bool IgnoreQueryFilters { get; }
 }

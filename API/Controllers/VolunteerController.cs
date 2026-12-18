@@ -7,9 +7,9 @@ namespace API.Controllers;
 [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
 public class VolunteerController(IVolunteerService volunteerService) : BaseApiController
 {
-    /// <summary>
-    /// Retrieves a list of volunteers participating in opportunities created by the charity.
-    /// </summary>
+    
+    
+    
     [HttpGet("opportunities")]
     public async Task<IActionResult> GetVolunteersInOpportunitiesByCharity()
     {
@@ -18,9 +18,9 @@ public class VolunteerController(IVolunteerService volunteerService) : BaseApiCo
         return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
     }
 
-    /// <summary>
-    /// Retrieves a list of volunteers directly associated with the charity.
-    /// </summary>
+    
+    
+    
     [HttpGet("charities")]
     public async Task<IActionResult> GetVolunteersInCharityByCharity()
     {
@@ -29,9 +29,9 @@ public class VolunteerController(IVolunteerService volunteerService) : BaseApiCo
         return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
     }
 
-    /// <summary>
-    /// Sends a notification or an email to a volunteer.
-    /// </summary>
+    
+    
+    
     [HttpPost("notify")]
     public async Task<IActionResult> SendNotificationOrEmail([FromForm] SendNotificationRequest request)
     {
@@ -40,9 +40,9 @@ public class VolunteerController(IVolunteerService volunteerService) : BaseApiCo
         return result.IsSuccess ? NoContent() : result.ToProblem();
     }
 
-    /// <summary>
-    /// Retrieves detailed information about a specific volunteer by ID.
-    /// </summary>
+    
+    
+    
     [HttpGet("{volunteerId}")]
     public async Task<IActionResult> GetVolunteerById(string volunteerId)
     {

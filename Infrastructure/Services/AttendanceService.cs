@@ -142,7 +142,6 @@ public class AttendanceService(
         return (attendances.Select(attendance => mapper.Map<AttendanceDto>(attendance)), totalCount);
     }
 
-
     public async Task<Result<EventQrResponse>> CreateEventQrAsync(int opportunityId, string? charityId)
     {
         if (string.IsNullOrEmpty(charityId))
@@ -340,8 +339,8 @@ public class AttendanceService(
         if (string.IsNullOrEmpty(charityId))
             return Result.Failure<VolunteerAttendanceRecordResponse>(AuthErrors.Unauthorized);
 
-        // A charity may look at a volunteer who has some connection with it: an
-        // application, a membership or an attendance.
+        
+        
         var isConnected = await context.VolunteersInOpportunities
                               .AnyAsync(a => a.VolunteerId == volunteerId &&
                                              context.Opportunities.Any(o => o.Id == a.OpportunityId &&

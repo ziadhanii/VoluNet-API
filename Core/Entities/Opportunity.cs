@@ -17,7 +17,6 @@ public class Opportunity : BaseEntity
 
     public CategoryTypeEnum Category { get; set; }
 
-
     public int MaxVolunteers { get; set; }
 
     public int TotalVolunteerCount => VolunteerOpportunities.Count;

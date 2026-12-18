@@ -5,9 +5,6 @@ using Core.Interfaces;
 
 namespace API.Controllers;
 
-/// <summary>
-/// The platform's own controls. Every action here requires the Admin role.
-/// </summary>
 public class AdminController(IAdminService adminService) : BaseApiController
 {
     [HttpGet("charities")]

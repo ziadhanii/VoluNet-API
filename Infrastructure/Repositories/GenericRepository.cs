@@ -41,7 +41,6 @@ public class GenericRepository<T> : IGenericRepository<T> where T : class
         return await _context.Set<T>().CountAsync();
     }
 
-
     public async Task AddAsync(T entity) => await _context.AddAsync(entity);
 
     public void Update(T entity) => _context.Update(entity);

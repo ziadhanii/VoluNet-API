@@ -6,16 +6,12 @@ using Core.Specifications;
 
 namespace API.Controllers;
 
-/// <summary>
-/// Controller for managing volunteer opportunities.
-/// Provides CRUD operations for creating, updating, deleting, and retrieving opportunities.
-/// </summary>
 public class OpportunitiesController(IOpportunityService opportunityService, IEnumService enumService)
     : BaseApiController
 {
-    /// <summary>
-    /// Retrieves a paginated list of volunteer opportunities based on the user's account type and the provided filter parameters.
-    /// </summary>
+    
+    
+    
     [HttpGet]
     [Authorize(Roles = $"{Roles.Volunteer},{Roles.Charity}")]
     public async Task<IActionResult> GetOpportunities(
@@ -26,9 +22,9 @@ public class OpportunitiesController(IOpportunityService opportunityService, IEn
         return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
     }
 
-    /// <summary>
-    /// Retrieves a complete list of volunteer opportunities based on the user's account type without pagination.
-    /// </summary>
+    
+    
+    
     [HttpGet("all")]
     [Authorize(Roles = $"{Roles.Volunteer},{Roles.Charity}")]
     public async Task<IActionResult> GetAllOpportunities()
@@ -38,9 +34,9 @@ public class OpportunitiesController(IOpportunityService opportunityService, IEn
         return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
     }
 
-    /// <summary>
-    /// Retrieves a specific volunteer opportunity by its ID.
-    /// </summary>
+    
+    
+    
     [HttpGet("{id:int}")]
     public async Task<IActionResult> GetOpportunity(int id)
     {
@@ -49,9 +45,9 @@ public class OpportunitiesController(IOpportunityService opportunityService, IEn
         return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
     }
 
-    /// <summary>
-    /// Retrieves a paginated list of opportunities filtered by charity name.
-    /// </summary>
+    
+    
+    
     [Authorize(Roles = Roles.Volunteer)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
     [HttpGet("by-charityName")]
@@ -63,9 +59,9 @@ public class OpportunitiesController(IOpportunityService opportunityService, IEn
         return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
     }
 
-    /// <summary>
-    /// Retrieves a paginated list of opportunities for a specific charity.
-    /// </summary>
+    
+    
+    
     [Authorize(Roles = Roles.Volunteer)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
     [HttpGet("{charityId}")]
@@ -78,25 +74,25 @@ public class OpportunitiesController(IOpportunityService opportunityService, IEn
         return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
     }
 
-    /// <summary>
-    /// Retrieves all charity names.
-    /// </summary>
+    
+    
+    
     [Authorize(Roles = Roles.Volunteer)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
     [HttpGet("charities-names")]
     public async Task<IActionResult> GetCharitiesNames()
         => Ok(await opportunityService.GetCharityNamesAsync());
 
-    /// <summary>
-    /// Retrieves all available category types.
-    /// </summary>
+    
+    
+    
     [HttpGet("category")]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
     public IActionResult GetCategory() => Ok(enumService.GetCategories());
 
-    /// <summary>
-    /// Creates a new volunteer opportunity for a charity.
-    /// </summary>
+    
+    
+    
     [HttpPost]
     [Authorize(Roles = Roles.Charity)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
@@ -111,9 +107,9 @@ public class OpportunitiesController(IOpportunityService opportunityService, IEn
         return CreatedAtAction(nameof(GetOpportunity), new { id = result.Value!.Id }, result.Value);
     }
 
-    /// <summary>
-    /// Updates an existing volunteer opportunity.
-    /// </summary>
+    
+    
+    
     [HttpPut("{id:int}")]
     [Authorize(Roles = Roles.Charity)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
@@ -125,9 +121,9 @@ public class OpportunitiesController(IOpportunityService opportunityService, IEn
         return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
     }
 
-    /// <summary>
-    /// Deletes an existing volunteer opportunity.
-    /// </summary>
+    
+    
+    
     [HttpDelete("{id:int}")]
     [Authorize(Roles = Roles.Charity)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]

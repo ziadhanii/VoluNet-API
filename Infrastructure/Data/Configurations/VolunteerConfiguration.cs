@@ -14,8 +14,8 @@ public class VolunteerConfiguration : IEntityTypeConfiguration<Volunteer>
             .HasForeignKey<Volunteer>(v => v.Id)
             .OnDelete(DeleteBehavior.Cascade);
 
-        // A volunteer or charity is read together with its user row almost every
-        // time, because the name, picture and contact details live there.
+        
+        
         builder.Navigation(v => v.User).AutoInclude();
     }
 }

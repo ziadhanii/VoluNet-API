@@ -1,8 +1,5 @@
 namespace Core.DTOs.Attendance;
 
-/// <summary>
-/// What a volunteer actually did, from verified attendance only.
-/// </summary>
 public record VolunteerAttendanceRecordResponse(
     string VolunteerId,
     int ScannedEvents,

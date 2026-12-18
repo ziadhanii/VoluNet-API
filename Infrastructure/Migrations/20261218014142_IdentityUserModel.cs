@@ -5,10 +5,10 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace Infrastructure.Migrations
 {
-    /// <inheritdoc />
+    
     public partial class IdentityUserModel : Migration
     {
-        /// <inheritdoc />
+        
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropForeignKey(
@@ -32,9 +32,6 @@ namespace Infrastructure.Migrations
                 name: "FK_Volunteers_Accounts_Id",
                 table: "Volunteers");
 
-
-
-
             migrationBuilder.DropIndex(
                 name: "IX_Attendances_VolunteerId",
                 table: "Attendances");
@@ -46,7 +43,6 @@ namespace Infrastructure.Migrations
             migrationBuilder.DropPrimaryKey(
                 name: "PK_Reward",
                 table: "Reward");
-
 
             migrationBuilder.RenameTable(
                 name: "VolunteerReward",
@@ -430,10 +426,10 @@ namespace Infrastructure.Migrations
                 principalColumn: "Id",
                 onDelete: ReferentialAction.Cascade);
 
-            // The account columns move onto the user row. Every account row has a
-            // user row with the same key (the two used to be one record), so the
-            // copy joins on that key and no account loses its name, picture or
-            // contact details.
+            
+            
+            
+            
             migrationBuilder.Sql(@"
 UPDATE u
 SET u.FullName = a.FullName,
@@ -449,11 +445,11 @@ INNER JOIN [security].[Accounts] AS a ON a.Id = u.Id;");
                 schema: "security");
         }
 
-        /// <inheritdoc />
+        
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            // The account table comes back with the values the user rows are still
-            // holding, so the reverse of this migration keeps the data too.
+            
+            
             migrationBuilder.Sql(@"
 IF OBJECT_ID(N'[security].[Accounts]', N'U') IS NULL
 BEGIN
@@ -640,7 +636,6 @@ END");
                 table: "VolunteerReward",
                 newName: "IX_VolunteerReward_RewardId");
 
-
             migrationBuilder.AlterColumn<string>(
                 name: "UserName",
                 schema: "security",
@@ -773,28 +768,10 @@ END");
                 table: "Reward",
                 column: "Id");
 
-
-
-
-
-
-
-
-
             migrationBuilder.CreateIndex(
                 name: "IX_Attendances_VolunteerId",
                 table: "Attendances",
                 column: "VolunteerId");
-
-
-
-
-
-
-
-
-
-
 
             migrationBuilder.AddForeignKey(
                 name: "FK_Charities_Accounts_Id",

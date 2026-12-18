@@ -5,10 +5,10 @@ namespace API.Validators;
 
 public static class PictureRules
 {
-    /// <summary>
-    /// Rejects a picture whose extension is not in <see cref="FileSettings.AllowedExtensions"/>.
-    /// A missing file passes; mark the property NotNull when the picture is required.
-    /// </summary>
+    
+    
+    
+    
     public static IRuleBuilderOptions<T, IFormFile?> AllowedPictureExtension<T>(
         this IRuleBuilder<T, IFormFile?> rule)
         => rule.Must(file => file is null || IsAllowed(file.FileName))

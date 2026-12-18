@@ -13,16 +13,14 @@ public class BaseSpecifications<T> : ISpecifications<T> where T : class
     public bool IsPagingEnabled { get; set; }
     public bool IgnoreQueryFilters { get; protected set; }
 
-
     public BaseSpecifications()
     {
-        // Criteria = null;
+        
     }
-
 
     protected BaseSpecifications(Expression<Func<T, bool>>? criteriaExpression)
     {
-        Criteria = criteriaExpression; // P => P.Id == 10 ; 
+        Criteria = criteriaExpression; 
     }
 
     protected void AddOrderBy(Expression<Func<T, object>> orderByExpression)

@@ -10,9 +10,9 @@ public class VolunteerOpportunityConfiguration : IEntityTypeConfiguration<Volunt
 
         builder.HasKey(vo => vo.Id);
 
-        // A volunteer can apply to an opportunity once. The filter leaves deleted
-        // applications out of the uniqueness check, so cancelling an application
-        // and applying again is possible, and the row is still kept.
+        
+        
+        
         builder.HasIndex(vo => new { vo.VolunteerId, vo.OpportunityId })
             .IsUnique()
             .HasFilter("[IsDeleted] = 0");

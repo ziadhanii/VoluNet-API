@@ -1,8 +1,5 @@
 namespace Core.DTOs.Reward;
 
-/// <summary>
-/// Data Transfer Object for Reward entity
-/// </summary>
 public class RewardResponse
 {
     public int Id { get; set; }

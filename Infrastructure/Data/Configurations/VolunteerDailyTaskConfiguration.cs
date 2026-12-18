@@ -10,13 +10,13 @@ public class VolunteerDailyTaskConfiguration : IEntityTypeConfiguration<Voluntee
     {
         builder.HasKey(vdt => vdt.Id);
 
-        // تكوين العلاقة مع المتطوع
+        
         builder.HasOne(vdt => vdt.Volunteer)
             .WithMany(v => v.VolunteerDailyTasks)
             .HasForeignKey(vdt => vdt.VolunteerId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        // تكوين العلاقة مع المهمة اليومية
+        
         builder.HasOne(vdt => vdt.DailyTask)
             .WithMany(dt => dt.VolunteerDailyTasks)
             .HasForeignKey(vdt => vdt.DailyTaskId)

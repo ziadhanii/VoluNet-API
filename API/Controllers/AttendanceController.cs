@@ -88,10 +88,10 @@ public class AttendanceController(IAttendanceService attendanceService, IQRCodeS
         }
     }
 
-    /// <summary>
-    /// The rotating code the charity shows at the event. It is valid for one
-    /// minute, so a screenshot shared later does not work.
-    /// </summary>
+    
+    
+    
+    
     [HttpGet("event-qr/{opportunityId:int}")]
     [Authorize(Roles = Roles.Charity)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
@@ -102,10 +102,10 @@ public class AttendanceController(IAttendanceService attendanceService, IQRCodeS
         return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
     }
 
-    /// <summary>
-    /// The volunteer scans the event code on arrival and again on departure.
-    /// Either scan leaves the attendance pending until the charity confirms it.
-    /// </summary>
+    
+    
+    
+    
     [HttpPost("event-scan")]
     [Authorize(Roles = Roles.Volunteer)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
@@ -116,10 +116,10 @@ public class AttendanceController(IAttendanceService attendanceService, IQRCodeS
         return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
     }
 
-    /// <summary>
-    /// The charity confirms that the volunteer attended and sets the hours. This is
-    /// what makes the attendance count.
-    /// </summary>
+    
+    
+    
+    
     [HttpPost("{attendanceId:int}/confirm")]
     [Authorize(Roles = Roles.Charity)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
@@ -130,10 +130,10 @@ public class AttendanceController(IAttendanceService attendanceService, IQRCodeS
         return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
     }
 
-    /// <summary>
-    /// The charity says the volunteer did not attend, or the hours cannot be
-    /// accepted.
-    /// </summary>
+    
+    
+    
+    
     [HttpPost("{attendanceId:int}/reject")]
     [Authorize(Roles = Roles.Charity)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
@@ -144,9 +144,9 @@ public class AttendanceController(IAttendanceService attendanceService, IQRCodeS
         return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
     }
 
-    /// <summary>
-    /// Attendance at one event that is still waiting for this charity to confirm it.
-    /// </summary>
+    
+    
+    
     [HttpGet("pending/{opportunityId:int}")]
     [Authorize(Roles = Roles.Charity)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
@@ -157,10 +157,10 @@ public class AttendanceController(IAttendanceService attendanceService, IQRCodeS
         return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
     }
 
-    /// <summary>
-    /// A volunteer's verified record, read by a charity that has a connection with
-    /// them, so an application can be approved on more than a name.
-    /// </summary>
+    
+    
+    
+    
     [HttpGet("record/{volunteerId}")]
     [Authorize(Roles = Roles.Charity)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
@@ -171,10 +171,10 @@ public class AttendanceController(IAttendanceService attendanceService, IQRCodeS
         return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
     }
 
-    /// <summary>
-    /// The volunteer's verified record: events scanned, events confirmed, hours and
-    /// attendance rate.
-    /// </summary>
+    
+    
+    
+    
     [HttpGet("record")]
     [Authorize(Roles = Roles.Volunteer)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]

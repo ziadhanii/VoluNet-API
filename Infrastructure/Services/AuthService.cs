@@ -4,7 +4,6 @@ using Core.Errors;
 using MapsterMapper;
 using Facebook;
 
-
 namespace Infrastructure.Services;
 
 public class AuthService(
@@ -227,8 +226,8 @@ public class AuthService(
         var user = await accountManager.FindByEmailAsync(email);
         if (user == null) return false;
 
-        // What has to be cleaned up depends on the role the user holds, not on
-        // which class the account used to be.
+        
+        
         var roles = await accountManager.GetRolesAsync(user);
         if (roles.Contains(Roles.Volunteer))
         {
@@ -256,37 +255,37 @@ public class AuthService(
         using var transaction = await dbContext.Database.BeginTransactionAsync();
         try
         {
-            // Delete volunteer's notifications
+            
             var notifications = dbContext.Notifications
                 .Where(n => n.ReceiverId == volunteerId);
             dbContext.Notifications.RemoveRange(notifications);
             
 
-            // Delete volunteer's daily tasks
+            
             var volunteerDailyTasks = dbContext.VolunteerDailyTasks
                 .Where(vdt => vdt.VolunteerId == volunteerId);
             dbContext.VolunteerDailyTasks.RemoveRange(volunteerDailyTasks);
 
-            // Delete volunteer's rewards
+            
             var volunteerRewards = dbContext.Set<VolunteerReward>()
                 .Where(vr => vr.VolunteerId == volunteerId);
             dbContext.Set<VolunteerReward>()
-                .RemoveRange(volunteerRewards); // Delete volunteer's posts, comments, likes and reports
+                .RemoveRange(volunteerRewards); 
             
-            // Delete volunteer from charities
+            
             var volunteerInCharities = dbContext.VolunteerInCharities
                 .Where(vic => vic.VolunteerId == volunteerId);
             dbContext.VolunteerInCharities.RemoveRange(volunteerInCharities);
 
-            // Delete volunteer's applications for opportunities
+            
             var volunteersInOpportunities = dbContext.VolunteersInOpportunities
                 .Where(vio => vio.VolunteerId == volunteerId);
-            dbContext.VolunteersInOpportunities.RemoveRange(volunteersInOpportunities); // Delete attendance records
+            dbContext.VolunteersInOpportunities.RemoveRange(volunteersInOpportunities); 
             var attendances = dbContext.Attendances
                 .Where(a => a.VolunteerId == volunteerId);
             dbContext.Attendances.RemoveRange(attendances);
 
-            // Save changes before committing transaction
+            
             await unitOfWork.CompleteAsync();
             await transaction.CommitAsync();
         }
@@ -303,38 +302,37 @@ public class AuthService(
         try
         {
 
-
-            // Delete notifications sent by this charity
+            
             var notifications = dbContext.Notifications
                 .Where(n => n.SenderId == charityId);
             dbContext.Notifications.RemoveRange(notifications);
 
-            // Get all opportunities offered by this charity
+            
             var opportunities = dbContext.Opportunities
                 .Where(o => o.CharityId == charityId).ToList();
 
             foreach (var opportunity in opportunities)
             {
-                // Delete volunteer applications for this opportunity
+                
                 var volunteersInOpportunities = dbContext.VolunteersInOpportunities
                     .Where(vio => vio.OpportunityId == opportunity.Id);
                 dbContext.VolunteersInOpportunities.RemoveRange(volunteersInOpportunities);
             }
 
-            // Delete all opportunities offered by this charity
+            
             dbContext.Opportunities.RemoveRange(opportunities);
 
-            // Delete volunteers associated with this charity
+            
             var volunteerInCharities = dbContext.VolunteerInCharities
                 .Where(vic => vic.CharityId == charityId);
             dbContext.VolunteerInCharities.RemoveRange(volunteerInCharities);
 
-            // Delete attendance records associated with this charity
+            
             var attendances = dbContext.Attendances
                 .Where(a => a.CharityId == charityId);
             dbContext.Attendances.RemoveRange(attendances);
 
-            // Save changes before committing transaction
+            
             await unitOfWork.CompleteAsync();
             await transaction.CommitAsync();
         }
@@ -470,11 +468,11 @@ public class AuthService(
         };
     }
 
-    /// <summary>
-    /// Checks the whole user table, deleted rows included: a deleted account still
-    /// owns its email address, and letting it be registered again would leave two
-    /// rows that the sign-in path cannot tell apart.
-    /// </summary>
+    
+    
+    
+    
+    
     private async Task<bool> EmailIsTakenAsync(string email)
         => await dbContext.Users.IgnoreQueryFilters().AnyAsync(u => u.Email == email);
 

@@ -47,13 +47,13 @@ public class OpportunityWithCharitySpecifications : BaseSpecifications<Opportuni
             && (string.IsNullOrEmpty(volunteerId) || p.VolunteerOpportunities.All(vo => vo.VolunteerId != volunteerId))
             && (p.VolunteerOpportunities.Count < p.MaxVolunteers);
     }
-    /// <summary>
-    /// Applies sorting and pagination to the opportunities based on the specified sorting option and pagination parameters.
-    /// If a specific sorting option is provided, the opportunities are sorted accordingly.
-    /// If no sorting option is specified, the opportunities are sorted by the creation date in descending order.
-    /// Finally, applies pagination to the sorted opportunities based on the provided paging parameters.
-    /// </summary>
-    /*******  a9448036-a9d5-49ae-a3ef-092fb42cccec  *******/
+    
+    
+    
+    
+    
+    
+    
     private void ApplySortAndPagination(OpportunitySpecParams specParams, bool applyPagination)
     {
         if (specParams.Sort.HasValue)

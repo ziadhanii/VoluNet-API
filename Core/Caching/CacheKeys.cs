@@ -1,10 +1,5 @@
 namespace Core.Caching;
 
-/// <summary>
-/// The only place a cache key is built. Every key starts with its resource, so
-/// removing that prefix removes exactly the entries that belong to it and nothing
-/// else.
-/// </summary>
 public static class CacheKeys
 {
     private const string Root = "volunet";

@@ -46,15 +46,3 @@ global using Core.Constants;
 global using Core.DTOs.Volunteer;
 global using Core.DTOs.Pagination;
 
-// System Libraries
-
-
-// Microsoft Libraries
-
-// Core and Application\
-
-// API Layer (DTOs, Helpers, Errors)
-
-// Infrastructure Layer
-
-// Mapster

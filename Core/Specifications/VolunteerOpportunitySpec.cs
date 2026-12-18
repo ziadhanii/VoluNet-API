@@ -22,7 +22,7 @@ public class VolunteerOpportunitySpec : BaseSpecifications<VolunteerInOpportunit
         ApplyPagination((specParams?.Page - 1 ?? 0) * (specParams?.PageSize ?? 10), specParams?.PageSize ?? 10);
     }
 
-    // Constructor جديد بدون pagination للـ Charity
+    
     public VolunteerOpportunitySpec(string charityId, VolunteerOpportunityStatus? status = null, 
         bool? isApprovedOrRejected = null, bool withoutPagination = true)
         : base(v =>
@@ -34,7 +34,7 @@ public class VolunteerOpportunitySpec : BaseSpecifications<VolunteerInOpportunit
         Includes.Add(v => v.Opportunity);
         Includes.Add(vo => vo.Volunteer);
         Includes.Add(v => v.Opportunity.VolunteerOpportunities);
-        // لا نطبق pagination هنا
+        
     }
 
     public VolunteerOpportunitySpec(int id) : base(v => v.Id == id)

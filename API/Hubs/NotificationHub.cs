@@ -29,7 +29,7 @@ public class NotificationHub(INotificationService notificationService) : Hub
             try
             {
                 await Clients.User(userId).SendAsync("ReceiveNotification", notification);
-                // Only mark as read after successful delivery
+                
                 await notificationService.MarkNotificationAsReadAsync(notification.Id, userId);
             }
             catch (Exception ex)

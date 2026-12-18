@@ -1,4 +1,4 @@
-// filepath: d:\Projects\.Net\Taw3ny\API\DTOs\Auth\VerifyOtpRequest.cs
+
 using System.ComponentModel.DataAnnotations;
 
 namespace Core.DTOs.Auth;

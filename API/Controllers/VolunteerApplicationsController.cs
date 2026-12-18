@@ -8,9 +8,9 @@ namespace API.Controllers;
 public class VolunteerApplicationsController(IVolunteerApplicationService applicationService)
     : BaseApiController
 {
-    /// <summary>
-    /// Retrieves volunteer applications for a charity organization.
-    /// </summary>
+    
+    
+    
     [HttpGet]
     [Authorize(Roles = Roles.Charity)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
@@ -22,9 +22,9 @@ public class VolunteerApplicationsController(IVolunteerApplicationService applic
         return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
     }
 
-    /// <summary>
-    /// Retrieves all volunteer applications submitted by the current volunteer.
-    /// </summary>
+    
+    
+    
     [HttpGet("my-applications")]
     [Authorize(Roles = Roles.Volunteer)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
@@ -36,9 +36,9 @@ public class VolunteerApplicationsController(IVolunteerApplicationService applic
         return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
     }
 
-    /// <summary>
-    /// Allows a volunteer to apply for a specific opportunity.
-    /// </summary>
+    
+    
+    
     [HttpPost("apply/{opportunityId:int}")]
     [Authorize(Roles = Roles.Volunteer)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
@@ -50,9 +50,9 @@ public class VolunteerApplicationsController(IVolunteerApplicationService applic
         return result.IsSuccess ? NoContent() : result.ToProblem();
     }
 
-    /// <summary>
-    /// Accepts a volunteer's application for a specific opportunity.
-    /// </summary>
+    
+    
+    
     [HttpPut("accept/{id:int}")]
     [Authorize(Roles = Roles.Charity)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
@@ -63,9 +63,9 @@ public class VolunteerApplicationsController(IVolunteerApplicationService applic
         return result.IsSuccess ? NoContent() : result.ToProblem();
     }
 
-    /// <summary>
-    /// Rejects a volunteer's application for a specific opportunity.
-    /// </summary>
+    
+    
+    
     [HttpPut("reject/{id:int}")]
     [Authorize(Roles = Roles.Charity)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
@@ -76,9 +76,9 @@ public class VolunteerApplicationsController(IVolunteerApplicationService applic
         return result.IsSuccess ? NoContent() : result.ToProblem();
     }
 
-    /// <summary>
-    /// Updates the rejection reason for a volunteer application.
-    /// </summary>
+    
+    
+    
     [HttpPut("rejection-reason/{id:int}")]
     [Authorize(Roles = Roles.Charity)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
@@ -89,9 +89,9 @@ public class VolunteerApplicationsController(IVolunteerApplicationService applic
         return result.IsSuccess ? NoContent() : result.ToProblem();
     }
 
-    /// <summary>
-    /// Cancels a volunteer's application for a specific opportunity.
-    /// </summary>
+    
+    
+    
     [HttpDelete("cancel/{opportunityId:int}")]
     [Authorize(Roles = Roles.Volunteer)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]

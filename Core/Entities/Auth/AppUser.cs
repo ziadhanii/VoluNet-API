@@ -2,11 +2,6 @@ using Core.Entities;
 
 namespace Core.Entities.Auth;
 
-/// <summary>
-/// The only identity type in the application. A volunteer or a charity is a
-/// separate entity that shares this user's key one to one, so what someone can
-/// do is decided by their role, not by which class their account happens to be.
-/// </summary>
 public class AppUser : IdentityUser, ISoftDeletable, IAuditable
 {
     public string FullName { get; set; } = string.Empty;

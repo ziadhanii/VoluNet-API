@@ -14,8 +14,3 @@ global using Core.Constants;
 global using Core.DTOs.Volunteer;
 global using Core.DTOs.Pagination;
 
-// Core Entities and Models
-
-// Microsoft.AspNetCore Identity and Database
-
-// Utilities and Miscellaneous

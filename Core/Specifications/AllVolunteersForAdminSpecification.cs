@@ -1,8 +1,5 @@
 namespace Core.Specifications;
 
-/// <summary>
-/// Every volunteer, suspended ones included, with its applications counted.
-/// </summary>
 public class AllVolunteersForAdminSpecification : BaseSpecifications<Volunteer>
 {
     public AllVolunteersForAdminSpecification() : base(v => true)

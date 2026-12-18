@@ -35,17 +35,3 @@ global using Core.Constants;
 global using Core.DTOs.Volunteer;
 global using Core.DTOs.Pagination;
 
-// System Libraries
-
-
-// Core Layer
-
-// Infrastructure Layer
-
-// Microsoft Libraries
-
-// API Layer
-
-// External Libraries
-
-// External APIs

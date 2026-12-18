@@ -4,11 +4,6 @@ using Microsoft.AspNetCore.Mvc.Filters;
 
 namespace API.Caching;
 
-/// <summary>
-/// Caches a successful response under a key built from the resource, the route and
-/// the query string. The key carries no date stamp: freshness is the lifetime's
-/// job, and a change removes the resource instead of waiting for the clock.
-/// </summary>
 [AttributeUsage(AttributeTargets.Method)]
 public class CacheAttribute(CacheResource resource, int timeToLiveSeconds) : Attribute, IAsyncActionFilter
 {

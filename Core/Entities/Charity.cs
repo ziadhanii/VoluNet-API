@@ -4,10 +4,10 @@ namespace Core.Entities;
 
 public class Charity : ISoftDeletable, IAuditable
 {
-    /// <summary>
-    /// The charity's own key, shared with the user's key and used as the foreign
-    /// key to it, so existing ids and references stay valid.
-    /// </summary>
+    
+    
+    
+    
     public string Id { get; set; } = string.Empty;
 
     public AppUser User { get; set; } = null!;
@@ -25,10 +25,10 @@ public class Charity : ISoftDeletable, IAuditable
     public string? InstagramLink { get; set; }
     public string? RegistrationNumber { get; set; }
 
-    /// <summary>
-    /// The charity's proof that it exists, and the platform's decision on it. A
-    /// charity cannot publish an opportunity until this is Approved.
-    /// </summary>
+    
+    
+    
+    
     public CharityVerificationStatus VerificationStatus { get; set; } = CharityVerificationStatus.Unsubmitted;
 
     public string? VerificationDocumentUrl { get; set; }
