@@ -1,4 +1,4 @@
-using Core.Constants;
+using Core.Enums;
 
 namespace Core.Specifications.OpportunitySpecifications;
 

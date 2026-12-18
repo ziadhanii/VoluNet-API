@@ -1,5 +1,5 @@
 using System.ComponentModel.DataAnnotations.Schema;
-using Core.Constants;
+using Core.Enums;
 
 namespace Core.Entities;
 

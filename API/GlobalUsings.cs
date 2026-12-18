@@ -42,7 +42,7 @@ global using Mapster;
 global using MapsterMapper;
 global using Core.DTOs.Profile;
 global using API.Constants;
-global using Core.Constants;
+global using Core.Enums;
 global using Core.Specifications;
 global using Core.DTOs.VolunteerOpportunity;
 global using Core.DTOs.DailyTask;

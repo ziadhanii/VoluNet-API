@@ -45,3 +45,4 @@ global using Microsoft.Extensions.Configuration;
 global using Tweetinvi;
 global using Tweetinvi.Models;
 global using Core.Common;
+global using Core.Enums;

@@ -12,7 +12,7 @@ global using System.Text.Json.Serialization;
 global using System.ComponentModel.DataAnnotations;
 
 global using Core.Repositories.Contracts;
-global using Core.Constants;
+global using Core.Enums;
 global using Core.Entities;
 global using Core.Attributes;
 global using Core.Settings;

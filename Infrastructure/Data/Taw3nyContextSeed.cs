@@ -1,5 +1,5 @@
 using Bogus;
-using Core.Constants;
+using Core.Enums;
 
 namespace Infrastructure.Data;
 
