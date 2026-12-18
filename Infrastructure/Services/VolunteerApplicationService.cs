@@ -67,7 +67,8 @@ public class VolunteerApplicationService(
             return Result.Failure(AuthErrors.Unauthorized);
 
         var existingApplication = await unitOfWork.Repository<VolunteerInOpportunity>()
-            .GetFirstOrDefaultAsync(a => a.OpportunityId == opportunityId && a.VolunteerId == volunteerId);
+            .GetEntityByIdWithSpecAsync(
+                new VolunteerApplicationByVolunteerAndOpportunitySpecification(volunteerId, opportunityId));
 
         if (existingApplication != null)
             return Result.Failure(VolunteerApplicationErrors.AlreadyApplied);
@@ -166,13 +167,13 @@ public class VolunteerApplicationService(
             return Result.Failure(AuthErrors.Unauthorized);
 
         var application = await unitOfWork.Repository<VolunteerInOpportunity>()
-            .GetFirstOrDefaultAsync(a => a.OpportunityId == opportunityId && a.VolunteerId == volunteerId);
+            .GetEntityByIdWithSpecAsync(
+                new VolunteerApplicationByVolunteerAndOpportunitySpecification(volunteerId, opportunityId));
 
         if (application == null)
             return Result.Failure(VolunteerApplicationErrors.NotFound);
 
-        var opportunity = await unitOfWork.Repository<Opportunity>()
-            .GetFirstOrDefaultAsync(o => o.Id == opportunityId);
+        var opportunity = await unitOfWork.Repository<Opportunity>().GetByIdAsync(opportunityId);
 
         if (opportunity == null)
             return Result.Failure(OpportunityErrors.NotFound);

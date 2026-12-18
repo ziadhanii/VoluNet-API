@@ -12,7 +12,6 @@ public interface IGenericRepository<T> where T : class
     Task<T?> GetEntityByIdWithSpecAsync(ISpecifications<T> spec);
     Task<int> GetCountWithSpecAsync(ISpecifications<T> spec);
     Task<int> GetCountAsync();
-    Task<T> GetFirstOrDefaultAsync(Expression<Func<T, bool>> predicate);
 
     Task AddAsync(T entity);
     void Update(T entity);

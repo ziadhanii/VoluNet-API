@@ -46,7 +46,8 @@ public class CharityService(
             return Result.Failure(CharityErrors.NotFound);
 
         var existingMembership = await unitOfWork.Repository<VolunteerInCharity>()
-            .GetFirstOrDefaultAsync(vc => vc.VolunteerId == volunteerId && vc.CharityId == charityId);
+            .GetEntityByIdWithSpecAsync(
+                new MembershipByVolunteerAndCharitySpecification(volunteerId, charityId));
 
         if (existingMembership != null)
             return Result.Failure(CharityErrors.AlreadyMember);
@@ -80,7 +81,8 @@ public class CharityService(
             return Result.Failure(CharityErrors.NotFound);
 
         var membership = await unitOfWork.Repository<VolunteerInCharity>()
-            .GetFirstOrDefaultAsync(vc => vc.VolunteerId == volunteerId && vc.CharityId == charityId);
+            .GetEntityByIdWithSpecAsync(
+                new MembershipByVolunteerAndCharitySpecification(volunteerId, charityId));
 
         if (membership is null)
             return Result.Failure(CharityErrors.NotMember);

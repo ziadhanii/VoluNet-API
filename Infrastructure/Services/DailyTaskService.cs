@@ -112,11 +112,9 @@ public class DailyTaskService(
 
         var (volunteer, task) = lookupResult.Value;
 
-        Expression<Func<VolunteerDailyTask, bool>> predicate =
-            vdt => vdt.VolunteerId == volunteer.Id && vdt.DailyTaskId == id;
-
         var existingRecord = await unitOfWork.Repository<VolunteerDailyTask>()
-            .GetFirstOrDefaultAsync(predicate);
+            .GetEntityByIdWithSpecAsync(
+                new VolunteerDailyTaskByVolunteerAndTaskSpecification(volunteer.Id, id));
 
         if (existingRecord != null && existingRecord.IsCompleted)
             return Result.Failure(DailyTaskErrors.AlreadyCompleted);
@@ -165,11 +163,9 @@ public class DailyTaskService(
 
         var (volunteer, task) = lookupResult.Value;
 
-        Expression<Func<VolunteerDailyTask, bool>> predicate =
-            vdt => vdt.VolunteerId == volunteer.Id && vdt.DailyTaskId == id;
-
         var volunteerTask = await unitOfWork.Repository<VolunteerDailyTask>()
-            .GetFirstOrDefaultAsync(predicate);
+            .GetEntityByIdWithSpecAsync(
+                new VolunteerDailyTaskByVolunteerAndTaskSpecification(volunteer.Id, id));
 
         if (volunteerTask == null || !volunteerTask.IsCompleted)
             return Result.Failure(DailyTaskErrors.NotCompleted);
