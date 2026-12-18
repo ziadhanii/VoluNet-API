@@ -17,6 +17,8 @@ public class ChatbotController(IChatbotService chatbotService) : BaseApiControll
     {
         var result = await chatbotService.GenerateResponseAsync(request.Message);
 
-        return result.IsSuccess ? Ok(result) : result.ToProblem();
+        return result.IsSuccess
+            ? Ok(new MessageResponse(result.Value!))
+            : result.ToProblem();
     }
 }

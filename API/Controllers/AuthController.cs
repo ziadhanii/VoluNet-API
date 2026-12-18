@@ -137,7 +137,7 @@ public class AuthController(IAuthService authService) : BaseApiController
     }
 
     private IActionResult AsResultEnvelope(Result result)
-        => result.IsSuccess ? Ok(result) : result.ToProblem();
+        => result.IsSuccess ? NoContent() : result.ToProblem();
 
     private IActionResult WithRefreshTokenCookie(Result<AuthResponse> result)
     {

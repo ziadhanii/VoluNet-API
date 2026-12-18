@@ -66,14 +66,14 @@ public class AttendanceController(IAttendanceService attendanceService, IQRCodeS
         {
             var result = await attendanceService.CheckInAsync(volunteerId, charityId, request.Notes);
             return result.IsSuccess
-                ? Ok(new { Message = "Checked in successfully", Attendance = result.Value })
+                ? Ok(new QrCodeScanResponse("Checked in successfully", result.Value!))
                 : result.ToProblem();
         }
         else
         {
             var result = await attendanceService.CheckOutAsync(volunteerId, charityId, request.Notes);
             return result.IsSuccess
-                ? Ok(new { Message = "Checked out successfully", Attendance = result.Value })
+                ? Ok(new QrCodeScanResponse("Checked out successfully", result.Value!))
                 : result.ToProblem();
         }
     }
@@ -91,7 +91,7 @@ public class AttendanceController(IAttendanceService attendanceService, IQRCodeS
             volunteerId, request.StartDate, request.EndDate, request.Page, request.PageSize);
 
         return result.IsSuccess
-            ? Ok(new { result.Value.Attendances, result.Value.TotalCount })
+            ? Ok(new PagedResponse<AttendanceDto>(result.Value.Attendances, result.Value.TotalCount))
             : result.ToProblem();
     }
 
@@ -108,7 +108,7 @@ public class AttendanceController(IAttendanceService attendanceService, IQRCodeS
             charityId, request.StartDate, request.EndDate, request.Page, request.PageSize);
 
         return result.IsSuccess
-            ? Ok(new { result.Value.Attendances, result.Value.TotalCount })
+            ? Ok(new PagedResponse<AttendanceDto>(result.Value.Attendances, result.Value.TotalCount))
             : result.ToProblem();
     }
 }

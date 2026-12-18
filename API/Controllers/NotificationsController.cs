@@ -1,6 +1,7 @@
 using API.Abstractions;
 using Core.Common;
 using Core.Errors;
+using Core.DTOs.Notification;
 
 namespace API.Controllers;
 
@@ -157,9 +158,9 @@ public class NotificationsController(INotificationService notificationService) :
     }
 
     [HttpGet("signalR-Configuration")]
-    public async Task<IActionResult> GetSignalRConfiguration()
+    public IActionResult GetSignalRConfiguration()
     {
-        var notificationExample = new
+        var notificationExample = new Notification
         {
             Title = "New Message",
             Message = "You have received a new message.",
@@ -168,43 +169,31 @@ public class NotificationsController(INotificationService notificationService) :
             CreatedAt = DateTime.UtcNow
         };
 
-        return Ok(new
+        return Ok(new SignalRConfigurationResponse
         {
             HubName = "NotificationHub",
             HubUrl = $"{Request.Scheme}://{Request.Host}/hubs/notification",
             ClientMethod = "ReceiveNotification",
             ClientMethodParameters = new Notification(),
             Description = "This method is invoked on the client side when a notification is received via SignalR.",
-
-            // Example method call from client-side
-            ExampleClientMethodCall = "await connection.invoke('ReceiveNotification', notification);",
-
-            // Parameters that the client method expects
+            ExampleClientMethodCall = "connection.on('ReceiveNotification', notification => { });",
             ExampleClientMethodParameters = new[] { "notification" },
             ExampleClientMethodParametersTypes = new[] { "Notification" },
             ExampleClientMethodParametersDescription = new[]
             {
                 "The notification object containing the details of the notification."
             },
-
-            // Example Notification Object
-            ExampleClientMethodParametersExample = new[] { notificationExample },
-
-            // Description of the notification example
+            ExampleClientMethodParametersExample = new object[] { notificationExample },
             ExampleClientMethodParametersExampleDescription = new[]
             {
                 "This is an example notification object that will be received by the client."
             },
-
-            // JSON representation of the example notification
             ExampleClientMethodParametersExampleJson = new[]
             {
                 "{ \"title\": \"New Message\", \"message\": \"You have received a new message.\", " +
                 "\"senderName\": \"John Doe\", \"senderPictureUrl\": \"https://example.com/johndoe.jpg\", " +
                 "\"createdAt\": \"2023-10-01T12:00:00Z\" }"
             },
-
-            // Description of the JSON representation
             ExampleClientMethodParametersExampleJsonDescription = new[]
             {
                 "A JSON representation of the notification object to be received by the client."
