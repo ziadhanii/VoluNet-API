@@ -14,6 +14,9 @@ builder.Services.AddSignalR(options =>
 });
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ??
                        throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
+builder.Services.AddHealthChecks()
+    .AddCheck<API.Health.DatabaseHealthCheck>("database");
+
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, CurrentUser>();
 builder.Services.AddScoped<AuditingSaveChangesInterceptor>();
@@ -81,6 +84,9 @@ builder.Services.AddAuthentication(options =>
 builder.Services.AddSingleton<IUserIdProvider, UidUserIdProvider>();
 
 builder.Services.AddHttpClient();
+builder.Services.AddHealthChecks()
+    .AddCheck<API.Health.DatabaseHealthCheck>("database");
+
 builder.Services.AddHttpContextAccessor();
 
 builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("EmailSettings"));
@@ -240,6 +246,9 @@ builder.Services.Configure<ApiBehaviorOptions>(options =>
 var app = builder.Build();
 
 app.MapHub<NotificationHub>("/hubs/notification").RequireAuthorization();
+
+// Liveness and readiness in one place: the process is up and the database answers.
+app.MapHealthChecks("/health");
 
 // Database Migration and Seeding
 using var scope = app.Services.CreateScope();
