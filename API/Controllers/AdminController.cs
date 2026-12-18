@@ -13,14 +13,22 @@ public class AdminController(IAdminService adminService) : BaseApiController
     [HttpGet("charities")]
     [Authorize(Roles = Roles.Admin)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Admin)]
-    public async Task<ActionResult<List<AdminAccountResponse>>> GetCharities()
-        => HandleResult(await adminService.GetCharitiesAsync());
+    public async Task<IActionResult> GetCharities()
+    {
+        var result = await adminService.GetCharitiesAsync();
+
+        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
+    }
 
     [HttpGet("volunteers")]
     [Authorize(Roles = Roles.Admin)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Admin)]
-    public async Task<ActionResult<List<AdminAccountResponse>>> GetVolunteers()
-        => HandleResult(await adminService.GetVolunteersAsync());
+    public async Task<IActionResult> GetVolunteers()
+    {
+        var result = await adminService.GetVolunteersAsync();
+
+        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
+    }
 
     [HttpPost("charities/{charityId}/suspend")]
     [Authorize(Roles = Roles.Admin)]

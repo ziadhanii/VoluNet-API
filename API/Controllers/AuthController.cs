@@ -80,8 +80,12 @@ public class AuthController(IAuthService authService) : BaseApiController
     /// <returns>An ActionResult containing the current user data.</returns>
     [Authorize]
     [HttpGet("current-user")]
-    public async Task<ActionResult<AuthResponse>> GetCurrentUser()
-        => HandleResult(await authService.GetCurrentUserAsync(User.GetEmail()));
+    public async Task<IActionResult> GetCurrentUser()
+    {
+        var result = await authService.GetCurrentUserAsync(User.GetEmail());
+
+        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
+    }
 
     /// <summary>
     /// Retrieves a secret message for the authenticated user.
@@ -107,7 +111,7 @@ public class AuthController(IAuthService authService) : BaseApiController
         var refreshToken = Request.Cookies["refreshToken"];
 
         return string.IsNullOrEmpty(refreshToken)
-            ? HandleResult(Result.Failure(AuthErrors.InvalidToken))
+            ? Result.Failure(AuthErrors.InvalidToken).ToProblem()
             : WithRefreshTokenCookie(await authService.RefreshTokenAsync(refreshToken));
     }
 
@@ -129,7 +133,7 @@ public class AuthController(IAuthService authService) : BaseApiController
         var token = model.Token ?? Request.Cookies["refreshToken"];
 
         if (string.IsNullOrEmpty(token))
-            return HandleResult(Result.Failure(AuthErrors.InvalidToken));
+            return Result.Failure(AuthErrors.InvalidToken).ToProblem();
 
         return await authService.RevokeTokenAsync(token)
             ? AsResultEnvelope(Result.Success())

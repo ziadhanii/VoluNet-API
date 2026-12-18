@@ -10,7 +10,7 @@ public class RewardsController(IRewardService rewardService) : BaseApiController
     [HttpGet("points")]
     [Authorize(Roles = Roles.Volunteer)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
-    public async Task<ActionResult<PointsResponse>> GetMyPoints()
+    public async Task<IActionResult> GetMyPoints()
     {
         var result = await rewardService.GetVolunteerPoints(User.GetId()!);
 
@@ -22,41 +22,62 @@ public class RewardsController(IRewardService rewardService) : BaseApiController
     [HttpGet("available")]
     [Authorize(Roles = Roles.Volunteer)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
-    public async Task<ActionResult<IEnumerable<RewardResponse>>> GetAvailableRewards()
-        => HandleResult(await rewardService.GetAvailableRewards(User.GetId()!));
+    public async Task<IActionResult> GetAvailableRewards()
+    {
+        var result = await rewardService.GetAvailableRewards(User.GetId()!);
+
+        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
+    }
 
     [HttpGet("my-rewards")]
     [Authorize(Roles = Roles.Volunteer)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
-    public async Task<ActionResult<IEnumerable<VolunteerRewardResponse>>> GetMyRewards()
-        => HandleResult(await rewardService.GetVolunteerRewards(User.GetId()!));
+    public async Task<IActionResult> GetMyRewards()
+    {
+        var result = await rewardService.GetVolunteerRewards(User.GetId()!);
+
+        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
+    }
 
     [HttpPost("redeem/{rewardId:int}")]
     [Authorize(Roles = Roles.Volunteer)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
-    public async Task<ActionResult> RedeemReward(int rewardId)
-        => HandleResult(await rewardService.RedeemReward(User.GetId()!, rewardId));
+    public async Task<IActionResult> RedeemReward(int rewardId)
+    {
+        var result = await rewardService.RedeemReward(User.GetId()!, rewardId);
+
+        return result.IsSuccess ? NoContent() : result.ToProblem();
+    }
 
     [HttpPost]
     [Authorize(Roles = Roles.Admin)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Admin)]
-    public async Task<ActionResult> CreateReward([FromForm] CreateRewardRequest createRewardDto)
-        => HandleResult(await rewardService.CreateReward(createRewardDto));
+    public async Task<IActionResult> CreateReward([FromForm] CreateRewardRequest createRewardDto)
+    {
+        var result = await rewardService.CreateReward(createRewardDto);
+
+        return result.IsSuccess ? NoContent() : result.ToProblem();
+    }
 
     [HttpPut("{id:int}")]
     [Authorize(Roles = Roles.Admin)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Admin)]
-    public async Task<ActionResult> UpdateReward(int id, [FromForm] UpdateRewardRequest updateRewardDto)
+    public async Task<IActionResult> UpdateReward(int id, [FromForm] UpdateRewardRequest updateRewardDto)
     {
         if (id != updateRewardDto.Id)
-            return HandleResult(Result.Failure(RewardErrors.IdMismatch));
+            return Result.Failure(RewardErrors.IdMismatch).ToProblem();
 
-        return HandleResult(await rewardService.UpdateReward(updateRewardDto));
+        var result = await rewardService.UpdateReward(updateRewardDto);
+        return result.IsSuccess ? NoContent() : result.ToProblem();
     }
 
     [HttpDelete("{id:int}")]
     [Authorize(Roles = Roles.Admin)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Admin)]
-    public async Task<ActionResult> DeleteReward(int id)
-        => HandleResult(await rewardService.DeleteReward(id));
+    public async Task<IActionResult> DeleteReward(int id)
+    {
+        var result = await rewardService.DeleteReward(id);
+
+        return result.IsSuccess ? NoContent() : result.ToProblem();
+    }
 }

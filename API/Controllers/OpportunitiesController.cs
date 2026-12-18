@@ -18,24 +18,36 @@ public class OpportunitiesController(IOpportunityService opportunityService, IEn
     /// </summary>
     [HttpGet]
     [Authorize(Roles = $"{Roles.Volunteer},{Roles.Charity}")]
-    public async Task<ActionResult<PaginatedList<OpportunityResponse>>> GetOpportunities(
+    public async Task<IActionResult> GetOpportunities(
         [FromQuery] OpportunitySpecParams specParams)
-        => HandleResult(await opportunityService.GetOpportunitiesAsync(specParams, User.GetEmail()));
+    {
+        var result = await opportunityService.GetOpportunitiesAsync(specParams, User.GetEmail());
+
+        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
+    }
 
     /// <summary>
     /// Retrieves a complete list of volunteer opportunities based on the user's account type without pagination.
     /// </summary>
     [HttpGet("all")]
     [Authorize(Roles = $"{Roles.Volunteer},{Roles.Charity}")]
-    public async Task<ActionResult<IReadOnlyList<OpportunityResponse>>> GetAllOpportunities()
-        => HandleResult(await opportunityService.GetAllOpportunitiesAsync(User.GetEmail()));
+    public async Task<IActionResult> GetAllOpportunities()
+    {
+        var result = await opportunityService.GetAllOpportunitiesAsync(User.GetEmail());
+
+        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
+    }
 
     /// <summary>
     /// Retrieves a specific volunteer opportunity by its ID.
     /// </summary>
     [HttpGet("{id:int}")]
-    public async Task<ActionResult<OpportunityResponse>> GetOpportunity(int id)
-        => HandleResult(await opportunityService.GetOpportunityAsync(id));
+    public async Task<IActionResult> GetOpportunity(int id)
+    {
+        var result = await opportunityService.GetOpportunityAsync(id);
+
+        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
+    }
 
     /// <summary>
     /// Retrieves a paginated list of opportunities filtered by charity name.
@@ -43,9 +55,13 @@ public class OpportunitiesController(IOpportunityService opportunityService, IEn
     [Authorize(Roles = Roles.Volunteer)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
     [HttpGet("by-charityName")]
-    public async Task<ActionResult<PaginatedList<OpportunityResponse>>> GetOpportunitiesByCharityName(
+    public async Task<IActionResult> GetOpportunitiesByCharityName(
         [FromQuery] OpportunitySpecParams specParams)
-        => HandleResult(await opportunityService.GetOpportunitiesByCharityNameAsync(specParams, User.GetId()));
+    {
+        var result = await opportunityService.GetOpportunitiesByCharityNameAsync(specParams, User.GetId());
+
+        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
+    }
 
     /// <summary>
     /// Retrieves a paginated list of opportunities for a specific charity.
@@ -53,10 +69,14 @@ public class OpportunitiesController(IOpportunityService opportunityService, IEn
     [Authorize(Roles = Roles.Volunteer)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
     [HttpGet("{charityId}")]
-    public async Task<ActionResult<PaginatedList<OpportunityResponse>>> GetOpportunitiesByCharityId(string charityId,
+    public async Task<IActionResult> GetOpportunitiesByCharityId(string charityId,
         [FromQuery] OpportunitySpecParams specParams)
-        => HandleResult(await opportunityService.GetOpportunitiesByCharityIdAsync(
-            charityId, specParams, User.GetId()));
+    {
+        var result = await opportunityService.GetOpportunitiesByCharityIdAsync(
+            charityId, specParams, User.GetId());
+
+        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
+    }
 
     /// <summary>
     /// Retrieves all charity names.
@@ -64,7 +84,7 @@ public class OpportunitiesController(IOpportunityService opportunityService, IEn
     [Authorize(Roles = Roles.Volunteer)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
     [HttpGet("charities-names")]
-    public async Task<ActionResult<IReadOnlyList<string>>> GetCharitiesNames()
+    public async Task<IActionResult> GetCharitiesNames()
         => Ok(await opportunityService.GetCharityNamesAsync());
 
     /// <summary>
@@ -80,7 +100,7 @@ public class OpportunitiesController(IOpportunityService opportunityService, IEn
     [HttpPost]
     [Authorize(Roles = Roles.Charity)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
-    public async Task<ActionResult<OpportunityResponse>> CreateOpportunity(
+    public async Task<IActionResult> CreateOpportunity(
         [FromForm] CreateOpportunityRequest createOpportunityDto)
     {
         var result = await opportunityService.CreateOpportunityAsync(createOpportunityDto, User.GetId());
@@ -97,9 +117,13 @@ public class OpportunitiesController(IOpportunityService opportunityService, IEn
     [HttpPut("{id:int}")]
     [Authorize(Roles = Roles.Charity)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
-    public async Task<ActionResult<OpportunityResponse>> UpdateOpportunity(int id,
+    public async Task<IActionResult> UpdateOpportunity(int id,
         [FromForm] UpdateOpportunityRequest updateOpportunityDto)
-        => HandleResult(await opportunityService.UpdateOpportunityAsync(id, updateOpportunityDto, User.GetId()));
+    {
+        var result = await opportunityService.UpdateOpportunityAsync(id, updateOpportunityDto, User.GetId());
+
+        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
+    }
 
     /// <summary>
     /// Deletes an existing volunteer opportunity.
@@ -107,7 +131,7 @@ public class OpportunitiesController(IOpportunityService opportunityService, IEn
     [HttpDelete("{id:int}")]
     [Authorize(Roles = Roles.Charity)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
-    public async Task<ActionResult> DeleteOpportunity(int id)
+    public async Task<IActionResult> DeleteOpportunity(int id)
     {
         var result = await opportunityService.DeleteOpportunityAsync(id, User.GetId());
 

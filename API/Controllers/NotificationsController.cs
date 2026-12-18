@@ -50,7 +50,7 @@ public class NotificationsController(INotificationService notificationService) :
             IsRead = false,
             CreatedAt = DateTime.UtcNow
         });
-        return HandleResult(Result.Success());
+        return Ok();
     }
 
 
@@ -86,7 +86,7 @@ public class NotificationsController(INotificationService notificationService) :
 
         var isMarked = await notificationService.MarkNotificationAsReadAsync(id, userId);
         return isMarked
-            ? HandleResult(Result.Success())
+            ? Ok()
             : Result.Failure(NotificationErrors.NotFound).ToProblem();
     }
 
@@ -102,7 +102,7 @@ public class NotificationsController(INotificationService notificationService) :
             return Result.Failure(AuthErrors.Unauthorized).ToProblem();
 
         await notificationService.MarkAllNotificationsAsReadAsync(userId);
-        return HandleResult(Result.Success());
+        return Ok();
     }
 
     /// <summary>
@@ -119,7 +119,7 @@ public class NotificationsController(INotificationService notificationService) :
 
         var isDeleted = await notificationService.DeleteNotificationAsync(id, userId);
         return isDeleted
-            ? HandleResult(Result.Success())
+            ? Ok()
             : Result.Failure(NotificationErrors.NotFound).ToProblem();
     }
 
@@ -136,7 +136,7 @@ public class NotificationsController(INotificationService notificationService) :
 
         var isDeleted = await notificationService.DeleteReadNotificationsAsync(userId);
         return isDeleted
-            ? HandleResult(Result.Success())
+            ? Ok()
             : Result.Failure(NotificationErrors.NoneReadFound).ToProblem();
     }
 
@@ -153,7 +153,7 @@ public class NotificationsController(INotificationService notificationService) :
 
         var isDeleted = await notificationService.DeleteAllNotificationsAsync(userId);
         return isDeleted
-            ? HandleResult(Result.Success())
+            ? Ok()
             : Result.Failure(NotificationErrors.NoneFound).ToProblem();
     }
 

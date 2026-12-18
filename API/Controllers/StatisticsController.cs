@@ -12,8 +12,12 @@ public class StatisticsController(IStatisticsService statisticsService) : BaseAp
     /// </summary>
     /// <returns>The total volunteer hours wrapped in a <see cref="TotalVolunteerHoursResponse"/>.</returns>
     [HttpGet("total-volunteer-hours")]
-    public async Task<ActionResult<TotalVolunteerHoursResponse>> GetTotalVolunteerHours()
-        => HandleResult(await statisticsService.GetTotalVolunteerHoursAsync());
+    public async Task<IActionResult> GetTotalVolunteerHours()
+    {
+        var result = await statisticsService.GetTotalVolunteerHoursAsync();
+
+        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
+    }
 
     /// <summary>
     /// Gets the percentage of hours completed in each category.
@@ -21,8 +25,12 @@ public class StatisticsController(IStatisticsService statisticsService) : BaseAp
     /// </summary>
     /// <returns>A list of category hours with percentage of completion.</returns>
     [HttpGet("category-hours-percentages")]
-    public async Task<ActionResult<IEnumerable<CategoryPercentageResponse>>> GetCategoryHoursPercentages()
-        => HandleResult(await statisticsService.GetCategoryHoursPercentagesAsync());
+    public async Task<IActionResult> GetCategoryHoursPercentages()
+    {
+        var result = await statisticsService.GetCategoryHoursPercentagesAsync();
+
+        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
+    }
 
     /// <summary>
     /// Gets the completion percentage of volunteer opportunities per category.
@@ -30,8 +38,12 @@ public class StatisticsController(IStatisticsService statisticsService) : BaseAp
     /// </summary>
     /// <returns>A list of <see cref="CategoryPercentageResponse"/> containing category-wise completion percentages.</returns>
     [HttpGet("category-volunteer-completion-percentages")]
-    public async Task<ActionResult<IEnumerable<CategoryPercentageResponse>>> GetCategoryVolunteerCompletionPercentages()
-        => HandleResult(await statisticsService.GetCategoryVolunteerCompletionPercentagesAsync());
+    public async Task<IActionResult> GetCategoryVolunteerCompletionPercentages()
+    {
+        var result = await statisticsService.GetCategoryVolunteerCompletionPercentagesAsync();
+
+        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
+    }
 
     /// <summary>
     /// Gets the total volunteer hours contributed per year.
@@ -39,6 +51,10 @@ public class StatisticsController(IStatisticsService statisticsService) : BaseAp
     /// </summary>
     /// <returns>A list of <see cref="VolunteerHoursPerYearResponse"/> containing volunteer hours for each year.</returns>
     [HttpGet("volunteer-hours-per-year")]
-    public async Task<ActionResult<IEnumerable<VolunteerHoursPerYearResponse>>> GetVolunteerHoursPerYear()
-        => HandleResult(await statisticsService.GetVolunteerHoursPerYearAsync());
+    public async Task<IActionResult> GetVolunteerHoursPerYear()
+    {
+        var result = await statisticsService.GetVolunteerHoursPerYearAsync();
+
+        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
+    }
 }

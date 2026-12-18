@@ -16,8 +16,12 @@ public class VolunteerHoursController(IVolunteerHoursService volunteerHoursServi
     /// <param name="topCount">The number of top volunteers to retrieve (default is 10).</param>
     /// <returns>A list of top volunteers with their details.</returns>
     [HttpGet("honor-board")]
-    public async Task<ActionResult<List<VolunteerHoursResponse>>> GetHonorBoard(int topCount = 10)
-        => HandleResult(await volunteerHoursService.GetHonorBoardAsync(topCount));
+    public async Task<IActionResult> GetHonorBoard(int topCount = 10)
+    {
+        var result = await volunteerHoursService.GetHonorBoardAsync(topCount);
+
+        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
+    }
 
     /// <summary>
     /// Retrieves the volunteer hours for a specific user by their ID.
@@ -25,8 +29,12 @@ public class VolunteerHoursController(IVolunteerHoursService volunteerHoursServi
     /// <param name="userId">The ID of the volunteer.</param>
     /// <returns>Details of the specified volunteer's hours.</returns>
     [HttpGet("{userId}")]
-    public async Task<ActionResult<VolunteerHoursResponse>> GetVolunteerHoursByUserId(string userId)
-        => HandleResult(await volunteerHoursService.GetVolunteerHoursByUserIdAsync(userId));
+    public async Task<IActionResult> GetVolunteerHoursByUserId(string userId)
+    {
+        var result = await volunteerHoursService.GetVolunteerHoursByUserIdAsync(userId);
+
+        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
+    }
 
     /// <summary>
     /// Retrieves the authenticated volunteer's own hours.
@@ -34,6 +42,10 @@ public class VolunteerHoursController(IVolunteerHoursService volunteerHoursServi
     /// <returns>Details of the authenticated volunteer's hours.</returns>
     [HttpGet("my-hours")]
     [Authorize(Roles = Roles.Volunteer)]
-    public async Task<ActionResult<VolunteerHoursResponse>> GetMyVolunteerHours()
-        => HandleResult(await volunteerHoursService.GetMyVolunteerHoursAsync(User.GetId()));
+    public async Task<IActionResult> GetMyVolunteerHours()
+    {
+        var result = await volunteerHoursService.GetMyVolunteerHoursAsync(User.GetId());
+
+        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
+    }
 }

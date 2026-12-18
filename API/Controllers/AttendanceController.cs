@@ -95,8 +95,12 @@ public class AttendanceController(IAttendanceService attendanceService, IQRCodeS
     [HttpGet("event-qr/{opportunityId:int}")]
     [Authorize(Roles = Roles.Charity)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
-    public async Task<ActionResult<EventQrResponse>> GetEventQr(int opportunityId)
-        => HandleResult(await attendanceService.CreateEventQrAsync(opportunityId, User.GetId()));
+    public async Task<IActionResult> GetEventQr(int opportunityId)
+    {
+        var result = await attendanceService.CreateEventQrAsync(opportunityId, User.GetId());
+
+        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
+    }
 
     /// <summary>
     /// The volunteer scans the event code on arrival and again on departure.
@@ -105,8 +109,12 @@ public class AttendanceController(IAttendanceService attendanceService, IQRCodeS
     [HttpPost("event-scan")]
     [Authorize(Roles = Roles.Volunteer)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
-    public async Task<ActionResult<AttendanceDto>> ScanEvent([FromBody] QrCodeScanRequest request)
-        => HandleResult(await attendanceService.ScanEventAsync(request.QRCodeData, User.GetId(), request.Notes));
+    public async Task<IActionResult> ScanEvent([FromBody] QrCodeScanRequest request)
+    {
+        var result = await attendanceService.ScanEventAsync(request.QRCodeData, User.GetId(), request.Notes);
+
+        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
+    }
 
     /// <summary>
     /// The charity confirms that the volunteer attended and sets the hours. This is
@@ -115,8 +123,12 @@ public class AttendanceController(IAttendanceService attendanceService, IQRCodeS
     [HttpPost("{attendanceId:int}/confirm")]
     [Authorize(Roles = Roles.Charity)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
-    public async Task<ActionResult<AttendanceDto>> ConfirmAttendance(int attendanceId, [FromBody] ConfirmAttendanceRequest request)
-        => HandleResult(await attendanceService.ConfirmAttendanceAsync(attendanceId, request.Hours, User.GetId()));
+    public async Task<IActionResult> ConfirmAttendance(int attendanceId, [FromBody] ConfirmAttendanceRequest request)
+    {
+        var result = await attendanceService.ConfirmAttendanceAsync(attendanceId, request.Hours, User.GetId());
+
+        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
+    }
 
     /// <summary>
     /// The charity says the volunteer did not attend, or the hours cannot be
@@ -125,8 +137,12 @@ public class AttendanceController(IAttendanceService attendanceService, IQRCodeS
     [HttpPost("{attendanceId:int}/reject")]
     [Authorize(Roles = Roles.Charity)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
-    public async Task<ActionResult<AttendanceDto>> RejectAttendance(int attendanceId, [FromBody] RejectAttendanceRequest request)
-        => HandleResult(await attendanceService.RejectAttendanceAsync(attendanceId, request.Reason, User.GetId()));
+    public async Task<IActionResult> RejectAttendance(int attendanceId, [FromBody] RejectAttendanceRequest request)
+    {
+        var result = await attendanceService.RejectAttendanceAsync(attendanceId, request.Reason, User.GetId());
+
+        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
+    }
 
     /// <summary>
     /// Attendance at one event that is still waiting for this charity to confirm it.
@@ -134,8 +150,12 @@ public class AttendanceController(IAttendanceService attendanceService, IQRCodeS
     [HttpGet("pending/{opportunityId:int}")]
     [Authorize(Roles = Roles.Charity)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
-    public async Task<ActionResult<List<AttendanceDto>>> GetPendingAttendance(int opportunityId)
-        => HandleResult(await attendanceService.GetPendingAttendanceAsync(opportunityId, User.GetId()));
+    public async Task<IActionResult> GetPendingAttendance(int opportunityId)
+    {
+        var result = await attendanceService.GetPendingAttendanceAsync(opportunityId, User.GetId());
+
+        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
+    }
 
     /// <summary>
     /// A volunteer's verified record, read by a charity that has a connection with
@@ -144,8 +164,12 @@ public class AttendanceController(IAttendanceService attendanceService, IQRCodeS
     [HttpGet("record/{volunteerId}")]
     [Authorize(Roles = Roles.Charity)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
-    public async Task<ActionResult<VolunteerAttendanceRecordResponse>> GetVolunteerRecordForCharity(string volunteerId)
-        => HandleResult(await attendanceService.GetVolunteerRecordForCharityAsync(volunteerId, User.GetId()));
+    public async Task<IActionResult> GetVolunteerRecordForCharity(string volunteerId)
+    {
+        var result = await attendanceService.GetVolunteerRecordForCharityAsync(volunteerId, User.GetId());
+
+        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
+    }
 
     /// <summary>
     /// The volunteer's verified record: events scanned, events confirmed, hours and
@@ -154,8 +178,12 @@ public class AttendanceController(IAttendanceService attendanceService, IQRCodeS
     [HttpGet("record")]
     [Authorize(Roles = Roles.Volunteer)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
-    public async Task<ActionResult<VolunteerAttendanceRecordResponse>> GetVolunteerRecord()
-        => HandleResult(await attendanceService.GetVolunteerRecordAsync(User.GetId()!));
+    public async Task<IActionResult> GetVolunteerRecord()
+    {
+        var result = await attendanceService.GetVolunteerRecordAsync(User.GetId()!);
+
+        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
+    }
 
     [HttpGet("volunteer")]
     [Authorize(Roles = Roles.Volunteer)]

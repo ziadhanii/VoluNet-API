@@ -11,31 +11,51 @@ public class VolunteerController(IVolunteerService volunteerService) : BaseApiCo
     /// Retrieves a list of volunteers participating in opportunities created by the charity.
     /// </summary>
     [HttpGet("opportunities")]
-    public async Task<ActionResult<List<VolunteerResponse>>> GetVolunteersInOpportunitiesByCharity()
-        => HandleResult(await volunteerService.GetVolunteersInOpportunitiesByCharityAsync(User.GetId()));
+    public async Task<IActionResult> GetVolunteersInOpportunitiesByCharity()
+    {
+        var result = await volunteerService.GetVolunteersInOpportunitiesByCharityAsync(User.GetId());
+
+        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
+    }
 
     /// <summary>
     /// Retrieves a list of volunteers directly associated with the charity.
     /// </summary>
     [HttpGet("charities")]
-    public async Task<ActionResult<List<VolunteerResponse>>> GetVolunteersInCharityByCharity()
-        => HandleResult(await volunteerService.GetVolunteersInCharityByCharityAsync(User.GetId()));
+    public async Task<IActionResult> GetVolunteersInCharityByCharity()
+    {
+        var result = await volunteerService.GetVolunteersInCharityByCharityAsync(User.GetId());
+
+        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
+    }
 
     /// <summary>
     /// Sends a notification or an email to a volunteer.
     /// </summary>
     [HttpPost("notify")]
     public async Task<IActionResult> SendNotificationOrEmail([FromForm] SendNotificationRequest request)
-        => HandleResult(await volunteerService.SendNotificationOrEmailAsync(request, User.GetId()));
+    {
+        var result = await volunteerService.SendNotificationOrEmailAsync(request, User.GetId());
+
+        return result.IsSuccess ? NoContent() : result.ToProblem();
+    }
 
     /// <summary>
     /// Retrieves detailed information about a specific volunteer by ID.
     /// </summary>
     [HttpGet("{volunteerId}")]
-    public async Task<ActionResult<VolunteerResponse>> GetVolunteerById(string volunteerId)
-        => HandleResult(await volunteerService.GetVolunteerByIdAsync(volunteerId, User.GetId()));
+    public async Task<IActionResult> GetVolunteerById(string volunteerId)
+    {
+        var result = await volunteerService.GetVolunteerByIdAsync(volunteerId, User.GetId());
+
+        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
+    }
 
     [HttpDelete("{volunteerId}")]
     public async Task<IActionResult> DeleteVolunteer(string volunteerId)
-        => HandleResult(await volunteerService.DeleteVolunteerAsync(volunteerId, User.GetId()));
+    {
+        var result = await volunteerService.DeleteVolunteerAsync(volunteerId, User.GetId());
+
+        return result.IsSuccess ? NoContent() : result.ToProblem();
+    }
 }

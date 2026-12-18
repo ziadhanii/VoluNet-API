@@ -26,8 +26,12 @@ public class DailyTasksController(IDailyTaskService dailyTaskService) : BaseApiC
     /// <param name="id">The ID of the task.</param>
     /// <returns>The requested <see cref="DailyTaskResponse"/> object with IsCompletedByCurrentUser flag.</returns>
     [HttpGet("{id:int}")]
-    public async Task<ActionResult<DailyTaskResponse>> GetDailyTask(int id)
-        => HandleResult(await dailyTaskService.GetDailyTaskAsync(id, CurrentVolunteerEmail()));
+    public async Task<IActionResult> GetDailyTask(int id)
+    {
+        var result = await dailyTaskService.GetDailyTaskAsync(id, CurrentVolunteerEmail());
+
+        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
+    }
 
     /// <summary>
     /// Creates a new daily task.
@@ -37,8 +41,12 @@ public class DailyTasksController(IDailyTaskService dailyTaskService) : BaseApiC
     [HttpPost]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Admin)]
     [Authorize(Roles = Roles.Admin)]
-    public async Task<ActionResult<DailyTaskResponse>> CreateDailyTask([FromForm] CreateDailyTaskRequest taskDto)
-        => HandleResult(await dailyTaskService.CreateDailyTaskAsync(taskDto));
+    public async Task<IActionResult> CreateDailyTask([FromForm] CreateDailyTaskRequest taskDto)
+    {
+        var result = await dailyTaskService.CreateDailyTaskAsync(taskDto);
+
+        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
+    }
 
     /// <summary>
     /// Updates an existing daily task.
@@ -49,8 +57,12 @@ public class DailyTasksController(IDailyTaskService dailyTaskService) : BaseApiC
     [HttpPut("{id:int}")]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Admin)]
     [Authorize(Roles = Roles.Admin)]
-    public async Task<ActionResult<DailyTaskResponse>> UpdateDailyTask(int id, [FromForm] UpdateDailyTaskRequest taskDto)
-        => HandleResult(await dailyTaskService.UpdateDailyTaskAsync(id, taskDto));
+    public async Task<IActionResult> UpdateDailyTask(int id, [FromForm] UpdateDailyTaskRequest taskDto)
+    {
+        var result = await dailyTaskService.UpdateDailyTaskAsync(id, taskDto);
+
+        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
+    }
 
     /// <summary>
     /// Marks a daily task as complete for a logged-in volunteer.
@@ -60,8 +72,12 @@ public class DailyTasksController(IDailyTaskService dailyTaskService) : BaseApiC
     [HttpPut("complete/{id:int}")]
     [Authorize(Roles = Roles.Volunteer)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
-    public async Task<ActionResult> MakeDailyTaskComplete(int id)
-        => HandleResult(await dailyTaskService.CompleteDailyTaskAsync(id, User.GetEmail()));
+    public async Task<IActionResult> MakeDailyTaskComplete(int id)
+    {
+        var result = await dailyTaskService.CompleteDailyTaskAsync(id, User.GetEmail());
+
+        return result.IsSuccess ? NoContent() : result.ToProblem();
+    }
 
     /// <summary>
     /// Marks a daily task as incomplete for a logged-in volunteer.
@@ -71,8 +87,12 @@ public class DailyTasksController(IDailyTaskService dailyTaskService) : BaseApiC
     [HttpPut("uncomplete/{id:int}")]
     [Authorize(Roles = Roles.Volunteer)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
-    public async Task<ActionResult> MakeDailyTaskUnComplete(int id)
-        => HandleResult(await dailyTaskService.UncompleteDailyTaskAsync(id, User.GetEmail()));
+    public async Task<IActionResult> MakeDailyTaskUnComplete(int id)
+    {
+        var result = await dailyTaskService.UncompleteDailyTaskAsync(id, User.GetEmail());
+
+        return result.IsSuccess ? NoContent() : result.ToProblem();
+    }
 
     /// <summary>
     /// Deletes a daily task.
@@ -82,8 +102,12 @@ public class DailyTasksController(IDailyTaskService dailyTaskService) : BaseApiC
     [HttpDelete("{id:int}")]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Admin)]
     [Authorize(Roles = Roles.Admin)]
-    public async Task<ActionResult> DeleteDailyTask(int id)
-        => HandleResult(await dailyTaskService.DeleteDailyTaskAsync(id));
+    public async Task<IActionResult> DeleteDailyTask(int id)
+    {
+        var result = await dailyTaskService.DeleteDailyTaskAsync(id);
+
+        return result.IsSuccess ? NoContent() : result.ToProblem();
+    }
 
     /// <summary>
     /// Gets all tasks completed by a specific volunteer.

@@ -17,12 +17,16 @@ public class CharitiesController(ICharityService charityService) : BaseApiContro
     [HttpPost("verification")]
     [Authorize(Roles = Roles.Charity)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
-    public async Task<ActionResult<CharityVerificationResponse>> SubmitVerification(
+    public async Task<IActionResult> SubmitVerification(
         [FromForm] SubmitCharityVerificationRequest request)
-        => HandleResult(await charityService.SubmitVerificationAsync(
+    {
+        var result = await charityService.SubmitVerificationAsync(
             new ImageUpload(request.Document.OpenReadStream(), request.Document.FileName,
                 request.Document.ContentType, request.Document.Length),
-            User.GetId()));
+            User.GetId());
+
+        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
+    }
 
     /// <summary>
     /// Where this charity stands with verification.
@@ -30,8 +34,12 @@ public class CharitiesController(ICharityService charityService) : BaseApiContro
     [HttpGet("verification")]
     [Authorize(Roles = Roles.Charity)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
-    public async Task<ActionResult<CharityVerificationResponse>> GetVerification()
-        => HandleResult(await charityService.GetVerificationAsync(User.GetId()));
+    public async Task<IActionResult> GetVerification()
+    {
+        var result = await charityService.GetVerificationAsync(User.GetId());
+
+        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
+    }
 
     /// <summary>
     /// Retrieves a list of charities with pagination support.
@@ -54,25 +62,37 @@ public class CharitiesController(ICharityService charityService) : BaseApiContro
     [HttpGet("{id}")]
     [ProducesResponseType(typeof(CharityResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<CharityResponse>> GetCharity(string id)
-        => HandleResult(await charityService.GetCharityAsync(id));
+    public async Task<IActionResult> GetCharity(string id)
+    {
+        var result = await charityService.GetCharityAsync(id);
+
+        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
+    }
 
     /// <summary>
     /// Allows a volunteer to join a charity as a permanent member.
     /// </summary>
     [HttpPost("join/{id}")]
     [Authorize(Roles = Roles.Volunteer)]
-    public async Task<ActionResult> JoinAsPermanentMember(string id)
-        => HandleResult(await charityService.JoinAsPermanentMemberAsync(
-            id, User.GetId(), User.FindFirstValue("FullName")));
+    public async Task<IActionResult> JoinAsPermanentMember(string id)
+    {
+        var result = await charityService.JoinAsPermanentMemberAsync(
+            id, User.GetId(), User.FindFirstValue("FullName"));
+
+        return result.IsSuccess ? NoContent() : result.ToProblem();
+    }
 
     /// <summary>
     /// Allows a volunteer to leave a charity they are currently a member of.
     /// </summary>
     [HttpDelete("leave/{id}")]
     [Authorize(Roles = Roles.Volunteer)]
-    public async Task<ActionResult> LeaveCharity(string id)
-        => HandleResult(await charityService.LeaveCharityAsync(id, User.GetId()));
+    public async Task<IActionResult> LeaveCharity(string id)
+    {
+        var result = await charityService.LeaveCharityAsync(id, User.GetId());
+
+        return result.IsSuccess ? NoContent() : result.ToProblem();
+    }
 
     /// <summary>
     /// Retrieves a list of charities where the authenticated volunteer is a permanent member.

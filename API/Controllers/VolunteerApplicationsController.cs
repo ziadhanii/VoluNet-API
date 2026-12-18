@@ -14,9 +14,13 @@ public class VolunteerApplicationsController(IVolunteerApplicationService applic
     [HttpGet]
     [Authorize(Roles = Roles.Charity)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
-    public async Task<ActionResult<List<VolunteerOpportunityResponse>>> GetCharityApplications(
+    public async Task<IActionResult> GetCharityApplications(
         [FromQuery] VolunteerApplicationFilterRequest request)
-        => HandleResult(await applicationService.GetCharityApplicationsAsync(request, User.GetId()));
+    {
+        var result = await applicationService.GetCharityApplicationsAsync(request, User.GetId());
+
+        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
+    }
 
     /// <summary>
     /// Retrieves all volunteer applications submitted by the current volunteer.
@@ -24,9 +28,13 @@ public class VolunteerApplicationsController(IVolunteerApplicationService applic
     [HttpGet("my-applications")]
     [Authorize(Roles = Roles.Volunteer)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
-    public async Task<ActionResult<PaginatedList<OpportunityApplicationResponse>>> GetVolunteerApplications(
+    public async Task<IActionResult> GetVolunteerApplications(
         [FromQuery] PagedRequest specParams)
-        => HandleResult(await applicationService.GetVolunteerApplicationsAsync(specParams, User.GetId()));
+    {
+        var result = await applicationService.GetVolunteerApplicationsAsync(specParams, User.GetId());
+
+        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
+    }
 
     /// <summary>
     /// Allows a volunteer to apply for a specific opportunity.
@@ -34,9 +42,13 @@ public class VolunteerApplicationsController(IVolunteerApplicationService applic
     [HttpPost("apply/{opportunityId:int}")]
     [Authorize(Roles = Roles.Volunteer)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
-    public async Task<ActionResult> SubmitApplication(int opportunityId)
-        => HandleResult(await applicationService.SubmitApplicationAsync(
-            opportunityId, User.GetId(), User.FindFirstValue("FullName")));
+    public async Task<IActionResult> SubmitApplication(int opportunityId)
+    {
+        var result = await applicationService.SubmitApplicationAsync(
+            opportunityId, User.GetId(), User.FindFirstValue("FullName"));
+
+        return result.IsSuccess ? NoContent() : result.ToProblem();
+    }
 
     /// <summary>
     /// Accepts a volunteer's application for a specific opportunity.
@@ -44,8 +56,12 @@ public class VolunteerApplicationsController(IVolunteerApplicationService applic
     [HttpPut("accept/{id:int}")]
     [Authorize(Roles = Roles.Charity)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
-    public async Task<ActionResult> ApproveApplication(int id)
-        => HandleResult(await applicationService.ApproveApplicationAsync(id));
+    public async Task<IActionResult> ApproveApplication(int id)
+    {
+        var result = await applicationService.ApproveApplicationAsync(id);
+
+        return result.IsSuccess ? NoContent() : result.ToProblem();
+    }
 
     /// <summary>
     /// Rejects a volunteer's application for a specific opportunity.
@@ -53,8 +69,12 @@ public class VolunteerApplicationsController(IVolunteerApplicationService applic
     [HttpPut("reject/{id:int}")]
     [Authorize(Roles = Roles.Charity)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
-    public async Task<ActionResult> RejectApplication(int id)
-        => HandleResult(await applicationService.RejectApplicationAsync(id));
+    public async Task<IActionResult> RejectApplication(int id)
+    {
+        var result = await applicationService.RejectApplicationAsync(id);
+
+        return result.IsSuccess ? NoContent() : result.ToProblem();
+    }
 
     /// <summary>
     /// Updates the rejection reason for a volunteer application.
@@ -63,7 +83,11 @@ public class VolunteerApplicationsController(IVolunteerApplicationService applic
     [Authorize(Roles = Roles.Charity)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
     public async Task<IActionResult> SetRejectionReason(int id, [FromBody] RejectionReasonRequest rejectionReason)
-        => HandleResult(await applicationService.SetRejectionReasonAsync(id, rejectionReason));
+    {
+        var result = await applicationService.SetRejectionReasonAsync(id, rejectionReason);
+
+        return result.IsSuccess ? NoContent() : result.ToProblem();
+    }
 
     /// <summary>
     /// Cancels a volunteer's application for a specific opportunity.
@@ -71,13 +95,21 @@ public class VolunteerApplicationsController(IVolunteerApplicationService applic
     [HttpDelete("cancel/{opportunityId:int}")]
     [Authorize(Roles = Roles.Volunteer)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
-    public async Task<ActionResult> CancelApplication(int opportunityId)
-        => HandleResult(await applicationService.CancelApplicationAsync(
-            opportunityId, User.GetId(), User.FindFirstValue("FullName")));
+    public async Task<IActionResult> CancelApplication(int opportunityId)
+    {
+        var result = await applicationService.CancelApplicationAsync(
+            opportunityId, User.GetId(), User.FindFirstValue("FullName"));
+
+        return result.IsSuccess ? NoContent() : result.ToProblem();
+    }
 
     [HttpPut("rate/{id:int}")]
     [Authorize(Roles = Roles.Charity)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
-    public async Task<ActionResult> RateVolunteer(int id, [FromBody] RateVolunteerRequest request)
-        => HandleResult(await applicationService.RateVolunteerAsync(id, request));
+    public async Task<IActionResult> RateVolunteer(int id, [FromBody] RateVolunteerRequest request)
+    {
+        var result = await applicationService.RateVolunteerAsync(id, request);
+
+        return result.IsSuccess ? NoContent() : result.ToProblem();
+    }
 }

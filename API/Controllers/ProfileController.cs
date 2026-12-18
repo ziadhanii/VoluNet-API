@@ -10,8 +10,12 @@ public class ProfileController(IProfileService profileService) : BaseApiControll
     /// </summary>
     [Authorize]
     [HttpGet]
-    public async Task<ActionResult<object>> GetProfile()
-        => HandleResult(await profileService.GetProfileAsync(User.GetEmail()));
+    public async Task<IActionResult> GetProfile()
+    {
+        var result = await profileService.GetProfileAsync(User.GetEmail());
+
+        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
+    }
 
     /// <summary>
     /// Updates the volunteer's profile.
@@ -19,8 +23,12 @@ public class ProfileController(IProfileService profileService) : BaseApiControll
     [HttpPut("volunteer")]
     [Authorize]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
-    public async Task<ActionResult<VolunteerProfileResponse>> UpdateVolunteerProfileRequest([FromForm] UpdateVolunteerProfileRequest profileInfo)
-        => HandleResult(await profileService.UpdateVolunteerProfileAsync(profileInfo, User.GetEmail()));
+    public async Task<IActionResult> UpdateVolunteerProfileRequest([FromForm] UpdateVolunteerProfileRequest profileInfo)
+    {
+        var result = await profileService.UpdateVolunteerProfileAsync(profileInfo, User.GetEmail());
+
+        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
+    }
 
     /// <summary>
     /// Updates the charity's profile.
@@ -28,8 +36,12 @@ public class ProfileController(IProfileService profileService) : BaseApiControll
     [HttpPut("charity")]
     [Authorize]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
-    public async Task<ActionResult<CharityProfileResponse>> UpdateCharityProfileRequest([FromForm] UpdateCharityProfileRequest profileInfo)
-        => HandleResult(await profileService.UpdateCharityProfileAsync(profileInfo, User.GetEmail()));
+    public async Task<IActionResult> UpdateCharityProfileRequest([FromForm] UpdateCharityProfileRequest profileInfo)
+    {
+        var result = await profileService.UpdateCharityProfileAsync(profileInfo, User.GetEmail());
+
+        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
+    }
 
     /// <summary>
     /// Updates the user's profile picture.
@@ -37,7 +49,11 @@ public class ProfileController(IProfileService profileService) : BaseApiControll
     [HttpPut("picture")]
     [Authorize]
     public async Task<IActionResult> UpdateProfilePicture([FromForm] UpdateProfilePictureRequest profilePicture)
-        => HandleResult(await profileService.UpdateProfilePictureAsync(profilePicture, User.GetEmail()));
+    {
+        var result = await profileService.UpdateProfilePictureAsync(profilePicture, User.GetEmail());
+
+        return result.IsSuccess ? NoContent() : result.ToProblem();
+    }
 
     /// <summary>
     /// Deletes the authenticated user's profile.
@@ -45,5 +61,9 @@ public class ProfileController(IProfileService profileService) : BaseApiControll
     [HttpDelete]
     [Authorize]
     public async Task<IActionResult> DeleteProfile()
-        => HandleResult(await profileService.DeleteProfileAsync(User.GetEmail()));
+    {
+        var result = await profileService.DeleteProfileAsync(User.GetEmail());
+
+        return result.IsSuccess ? NoContent() : result.ToProblem();
+    }
 }
