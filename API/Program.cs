@@ -1,3 +1,4 @@
+using API.Middleware;
 using API.Identity;
 using API.Filters;
 using Scalar.AspNetCore;
@@ -108,6 +109,8 @@ builder.Services.AddScoped<IAdminService, AdminService>();
 builder.Services.AddScoped<IDashboardService, DashboardService>();
 builder.Services.AddScoped<IVolunteerHoursCalculator, ConfirmedHoursCalculator>();
 builder.Services.AddScoped<ICertificateService, CertificateService>();
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddScoped<IQRCodeService, QrCodeService>();
 builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
@@ -263,7 +266,7 @@ catch (Exception e)
     throw;
 }
 
-app.UseMiddleware<ExceptionMiddleware>();
+app.UseExceptionHandler();
 
 app.UseSwagger();
 app.UseSwaggerUI(c =>
