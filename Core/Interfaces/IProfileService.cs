@@ -1,0 +1,15 @@
+using Core.Common;
+using Core.DTOs.Profile;
+
+namespace Core.Interfaces;
+
+public interface IProfileService
+{
+    Task<Result<object>> GetProfileAsync(string? email);
+    Task<Result<VolunteerProfileResponse>> UpdateVolunteerProfileAsync(UpdateVolunteerProfileRequest request,
+        string? email);
+    Task<Result<CharityProfileResponse>> UpdateCharityProfileAsync(UpdateCharityProfileRequest request,
+        string? email);
+    Task<Result> UpdateProfilePictureAsync(UpdateProfilePictureRequest request, string? email);
+    Task<Result> DeleteProfileAsync(string? email);
+}

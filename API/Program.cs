@@ -93,6 +93,7 @@ builder.Services.AddScoped<IDailyTaskService, DailyTaskService>();
 builder.Services.AddScoped<ICharityService, CharityService>();
 builder.Services.AddScoped<IOpportunityService, OpportunityService>();
 builder.Services.AddScoped<IVolunteerService, VolunteerService>();
+builder.Services.AddScoped<IProfileService, ProfileService>();
 
 
 
