@@ -1,6 +1,7 @@
 using API.Abstractions;
 using Core.DTOs.Attendance;
 using API.Caching;
+using Core.Caching;
 using Core.Common;
 using Core.Errors;
 
@@ -43,7 +44,7 @@ public class AttendanceController(IAttendanceService attendanceService, IQRCodeS
 
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
     [HttpGet("qr-test-for-mobile-app-in-swagger-to-integration")]
-    [Cache(86000)]
+    [Cache(CacheResource.AttendanceQrCode, 300)]
     public async Task<IActionResult> Test()
     {
         const string charityId = "2bd05bcf-ab2e-481e-83d4-94cdf63360e3";

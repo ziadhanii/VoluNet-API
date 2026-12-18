@@ -1,27 +1,23 @@
+using Core.Caching;
 using Microsoft.AspNetCore.Mvc.Filters;
 
 namespace API.Caching;
 
+/// <summary>
+/// Drops every cached entry for a resource after the action succeeded. Placed on
+/// the actions that change the resource, so the cache cannot outlive the data.
+/// </summary>
 [AttributeUsage(AttributeTargets.Method)]
-public class InvalidateCacheAttribute : Attribute, IAsyncActionFilter
+public class InvalidateCacheAttribute(CacheResource resource) : Attribute, IAsyncActionFilter
 {
-    private readonly string _pattern;
-
-    public InvalidateCacheAttribute(string pattern)
-    {
-        _pattern = pattern;
-    }
-
     public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
     {
-        var resultContext = await next();
+        var executedContext = await next();
 
-        if (resultContext.Exception == null || resultContext.ExceptionHandled)
-        {
-            var cacheService = context.HttpContext.RequestServices.GetRequiredService<ICacheService>();
+        if (executedContext.Exception is not null && !executedContext.ExceptionHandled)
+            return;
 
-            var datePattern = $"{_pattern}_{DateTime.UtcNow.Date:yyyyMMdd}";
-            await cacheService.RemoveCacheByPattern(datePattern);
-        }
+        var cacheService = context.HttpContext.RequestServices.GetRequiredService<ICacheService>();
+        await cacheService.RemoveByPrefixAsync(CacheKeys.Prefix(resource));
     }
 }
