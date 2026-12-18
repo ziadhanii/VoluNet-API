@@ -1,3 +1,4 @@
+using StackExchange.Redis;
 using Serilog;
 using Infrastructure.Data.Seed;
 using API.Middleware;
@@ -93,15 +94,28 @@ builder.Services.AddAuthentication(options =>
 builder.Services.AddSingleton<IUserIdProvider, UidUserIdProvider>();
 
 builder.Services.AddHttpClient();
-builder.Services.AddHealthChecks()
-    .AddCheck<API.Health.DatabaseHealthCheck>("database");
-
-builder.Services.AddHttpContextAccessor();
 
 builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("EmailSettings"));
 builder.Services.Configure<OtpSettings>(builder.Configuration.GetSection("OTPSettings"));
 
 builder.Services.AddMemoryCache();
+
+var redisConnection = builder.Configuration["Redis:Configuration"];
+if (string.IsNullOrWhiteSpace(redisConnection))
+{
+    builder.Services.AddSingleton<IOtpStore, InMemoryOtpStore>();
+}
+else
+{
+    builder.Services.AddSingleton<IConnectionMultiplexer>(_ =>
+    {
+        var options = ConfigurationOptions.Parse(redisConnection);
+        options.AbortOnConnectFail = false;
+
+        return ConnectionMultiplexer.Connect(options);
+    });
+    builder.Services.AddSingleton<IOtpStore, RedisOtpStore>();
+}
 
 builder.Services.AddSingleton<IOTPService, OtpService>();
 builder.Services.AddSingleton<ICacheService, CacheService>();

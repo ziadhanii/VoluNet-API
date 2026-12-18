@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Infrastructure.Migrations
 {
     [DbContext(typeof(Taw3nyContext))]
-    [Migration("20261218022048_OpportunityReportsSavesAndNotificationPreferences")]
-    partial class OpportunityReportsSavesAndNotificationPreferences
+    [Migration("20261218031844_QueryIndexes")]
+    partial class QueryIndexes
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -87,7 +87,9 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("CharityId");
 
-                    b.HasIndex("OpportunityId");
+                    b.HasIndex("VolunteerId");
+
+                    b.HasIndex("OpportunityId", "VerificationStatus");
 
                     b.HasIndex("VolunteerId", "CharityId");
 
@@ -499,6 +501,8 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("ReceiverId");
 
+                    b.HasIndex("ReceiverId", "IsRead");
+
                     b.ToTable("Notifications", (string)null);
                 });
 
@@ -546,7 +550,7 @@ namespace Infrastructure.Migrations
                     b.HasIndex("UserId", "Category")
                         .IsUnique();
 
-                    b.ToTable("OpportunityReportsSavesAndNotificationPreferences", (string)null);
+                    b.ToTable("NotificationPreferences", (string)null);
                 });
 
             modelBuilder.Entity("Core.Entities.Opportunity", b =>
@@ -559,7 +563,7 @@ namespace Infrastructure.Migrations
 
                     b.Property<string>("Category")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("CharityId")
                         .IsRequired()
@@ -620,6 +624,10 @@ namespace Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CharityId");
+
+                    b.HasIndex("EndDate");
+
+                    b.HasIndex("Category", "StartDate");
 
                     b.ToTable("Opportunities", (string)null);
                 });
@@ -1305,7 +1313,7 @@ namespace Infrastructure.Migrations
                     b.HasOne("Core.Entities.Volunteer", "Volunteer")
                         .WithMany()
                         .HasForeignKey("VolunteerId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Opportunity");
@@ -1324,7 +1332,7 @@ namespace Infrastructure.Migrations
                     b.HasOne("Core.Entities.Volunteer", "Volunteer")
                         .WithMany()
                         .HasForeignKey("VolunteerId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Opportunity");

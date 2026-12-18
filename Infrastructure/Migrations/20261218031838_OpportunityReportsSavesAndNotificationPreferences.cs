@@ -11,6 +11,18 @@ namespace Infrastructure.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.DropIndex(
+                name: "IX_Attendances_OpportunityId",
+                table: "Attendances");
+
+            migrationBuilder.AlterColumn<string>(
+                name: "Category",
+                table: "Opportunities",
+                type: "nvarchar(450)",
+                nullable: false,
+                oldClrType: typeof(string),
+                oldType: "nvarchar(max)");
+
             migrationBuilder.AddColumn<int>(
                 name: "Category",
                 table: "Notifications",
@@ -19,7 +31,7 @@ namespace Infrastructure.Migrations
                 defaultValue: 0);
 
             migrationBuilder.CreateTable(
-                name: "OpportunityReportsSavesAndNotificationPreferences",
+                name: "NotificationPreferences",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -37,7 +49,7 @@ namespace Infrastructure.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_OpportunityReportsSavesAndNotificationPreferences", x => x.Id);
+                    table.PrimaryKey("PK_NotificationPreferences", x => x.Id);
                     table.ForeignKey(
                         name: "FK_NotificationPreferences_Users_UserId",
                         column: x => x.UserId,
@@ -80,7 +92,7 @@ namespace Infrastructure.Migrations
                         column: x => x.VolunteerId,
                         principalTable: "Volunteers",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
@@ -112,12 +124,37 @@ namespace Infrastructure.Migrations
                         column: x => x.VolunteerId,
                         principalTable: "Volunteers",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateIndex(
+                name: "IX_Opportunities_Category_StartDate",
+                table: "Opportunities",
+                columns: new[] { "Category", "StartDate" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Opportunities_EndDate",
+                table: "Opportunities",
+                column: "EndDate");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Notifications_ReceiverId_IsRead",
+                table: "Notifications",
+                columns: new[] { "ReceiverId", "IsRead" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Attendances_OpportunityId_VerificationStatus",
+                table: "Attendances",
+                columns: new[] { "OpportunityId", "VerificationStatus" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Attendances_VolunteerId",
+                table: "Attendances",
+                column: "VolunteerId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_NotificationPreferences_UserId_Category",
-                table: "OpportunityReportsSavesAndNotificationPreferences",
+                table: "NotificationPreferences",
                 columns: new[] { "UserId", "Category" },
                 unique: true);
 
@@ -148,7 +185,7 @@ namespace Infrastructure.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "OpportunityReportsSavesAndNotificationPreferences");
+                name: "NotificationPreferences");
 
             migrationBuilder.DropTable(
                 name: "OpportunityReports");
@@ -156,9 +193,42 @@ namespace Infrastructure.Migrations
             migrationBuilder.DropTable(
                 name: "SavedOpportunities");
 
+            migrationBuilder.DropIndex(
+                name: "IX_Opportunities_Category_StartDate",
+                table: "Opportunities");
+
+            migrationBuilder.DropIndex(
+                name: "IX_Opportunities_EndDate",
+                table: "Opportunities");
+
+            migrationBuilder.DropIndex(
+                name: "IX_Notifications_ReceiverId_IsRead",
+                table: "Notifications");
+
+            migrationBuilder.DropIndex(
+                name: "IX_Attendances_OpportunityId_VerificationStatus",
+                table: "Attendances");
+
+            migrationBuilder.DropIndex(
+                name: "IX_Attendances_VolunteerId",
+                table: "Attendances");
+
             migrationBuilder.DropColumn(
                 name: "Category",
                 table: "Notifications");
+
+            migrationBuilder.AlterColumn<string>(
+                name: "Category",
+                table: "Opportunities",
+                type: "nvarchar(max)",
+                nullable: false,
+                oldClrType: typeof(string),
+                oldType: "nvarchar(450)");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Attendances_OpportunityId",
+                table: "Attendances",
+                column: "OpportunityId");
         }
     }
 }

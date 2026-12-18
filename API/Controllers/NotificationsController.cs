@@ -9,7 +9,7 @@ public class NotificationsController(INotificationService notificationService) :
     
     
     [HttpGet]
-    public async Task<IActionResult> GetUserNotifications([FromQuery] PagedRequest request)
+    public async Task<IActionResult> GetUserNotifications([FromQuery] NotificationFilterRequest request)
     {
         var userId = User.GetId();
         if (string.IsNullOrEmpty(userId))
@@ -22,7 +22,7 @@ public class NotificationsController(INotificationService notificationService) :
     }
 
     [HttpGet("history")]
-    public async Task<IActionResult> GetNotificationsHistory([FromQuery] PagedRequest request)
+    public async Task<IActionResult> GetNotificationsHistory([FromQuery] NotificationFilterRequest request)
     {
         var userId = User.GetId();
         if (string.IsNullOrEmpty(userId))

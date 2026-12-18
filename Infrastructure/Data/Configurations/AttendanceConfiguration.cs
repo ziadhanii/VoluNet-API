@@ -6,6 +6,8 @@ public class AttendanceConfiguration : IEntityTypeConfiguration<Attendance>
     {
         builder.ToTable("Attendances");
 
+        builder.Property(a => a.ConfirmedHours).HasPrecision(6, 2);
+
         builder.HasIndex(a => a.VolunteerId);
         builder.HasIndex(a => a.CharityId);
         builder.HasIndex(a => new { a.OpportunityId, a.VerificationStatus });

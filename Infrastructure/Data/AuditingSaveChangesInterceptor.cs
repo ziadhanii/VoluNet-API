@@ -29,7 +29,9 @@ public class AuditingSaveChangesInterceptor(
         var now = DateTime.UtcNow;
         var actor = currentUser.UserId;
 
-        foreach (var entry in context.ChangeTracker.Entries<IAuditable>())
+        var entries = context.ChangeTracker.Entries<IAuditable>().ToList();
+
+        foreach (var entry in entries)
         {
             switch (entry.State)
             {

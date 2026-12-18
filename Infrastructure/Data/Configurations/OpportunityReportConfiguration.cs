@@ -20,6 +20,6 @@ public class OpportunityReportConfiguration : IEntityTypeConfiguration<Opportuni
         builder.HasOne(r => r.Volunteer)
             .WithMany()
             .HasForeignKey(r => r.VolunteerId)
-            .OnDelete(DeleteBehavior.Cascade);
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

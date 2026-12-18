@@ -17,6 +17,6 @@ public class SavedOpportunityConfiguration : IEntityTypeConfiguration<SavedOppor
         builder.HasOne(s => s.Volunteer)
             .WithMany()
             .HasForeignKey(s => s.VolunteerId)
-            .OnDelete(DeleteBehavior.Cascade);
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

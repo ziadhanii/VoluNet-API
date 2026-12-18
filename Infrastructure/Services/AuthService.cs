@@ -457,9 +457,11 @@ public class AuthService(
         var claims = new[]
             {
                 new Claim("uid", account.Id),
+                new Claim(ClaimTypes.NameIdentifier, account.Id),
                 new Claim("FullName", account.FullName),
                 new Claim("UserName", account.UserName),
                 new Claim("Email", account.Email),
+                new Claim(ClaimTypes.Email, account.Email),
                 new Claim("Jti", Guid.NewGuid().ToString()),
             }
             .Union(userClaims)

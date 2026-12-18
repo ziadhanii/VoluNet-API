@@ -10,7 +10,11 @@ public class ImageService : IImageService
 
     public ImageService(IWebHostEnvironment webHostEnvironment, IConfiguration configuration)
     {
-        _imagesPath = Path.Combine(webHostEnvironment.WebRootPath, FileSettings.ImagesPath.TrimStart('/'));
+        var webRoot = webHostEnvironment.WebRootPath;
+        if (string.IsNullOrWhiteSpace(webRoot))
+            webRoot = Path.Combine(webHostEnvironment.ContentRootPath, "wwwroot");
+
+        _imagesPath = Path.Combine(webRoot, FileSettings.ImagesPath.TrimStart('/'));
         Directory.CreateDirectory(_imagesPath);
 
         var baseUrl = (configuration["baseUrl"] ?? string.Empty).TrimEnd('/');

@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Infrastructure.Migrations
 {
     [DbContext(typeof(Taw3nyContext))]
-    [Migration("20261218022306_QueryIndexes")]
-    partial class QueryIndexes
+    [Migration("20261218031838_OpportunityReportsSavesAndNotificationPreferences")]
+    partial class OpportunityReportsSavesAndNotificationPreferences
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -1313,7 +1313,7 @@ namespace Infrastructure.Migrations
                     b.HasOne("Core.Entities.Volunteer", "Volunteer")
                         .WithMany()
                         .HasForeignKey("VolunteerId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Opportunity");
@@ -1332,7 +1332,7 @@ namespace Infrastructure.Migrations
                     b.HasOne("Core.Entities.Volunteer", "Volunteer")
                         .WithMany()
                         .HasForeignKey("VolunteerId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Opportunity");

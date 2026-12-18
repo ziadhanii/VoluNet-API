@@ -3,14 +3,13 @@ namespace Infrastructure.Services;
 
 public class OtpService : IOTPService
 {
-    private readonly IDatabase _database;
+    private readonly IOtpStore _store;
     private readonly OtpSettings _otpSettings;
     private readonly ILogger<OtpService> _logger;
 
-    public OtpService(IConnectionMultiplexer connectionMultiplexer, IOptions<OtpSettings> otpSettings,
-        ILogger<OtpService> logger)
+    public OtpService(IOtpStore store, IOptions<OtpSettings> otpSettings, ILogger<OtpService> logger)
     {
-        _database = connectionMultiplexer.GetDatabase();
+        _store = store;
         _otpSettings = otpSettings.Value;
         _logger = logger;
     }
@@ -22,7 +21,7 @@ public class OtpService : IOTPService
 
         try
         {
-            await _database.StringSetAsync(email, otp, expirationTime);
+            await _store.SetAsync(email, otp, expirationTime);
             _logger.LogInformation("OTP generated and stored successfully for email: {Email}", email);
         }
         catch (Exception ex)
@@ -38,14 +37,14 @@ public class OtpService : IOTPService
     {
         try
         {
-            var storedOtp = await _database.StringGetAsync(email);
-            if (storedOtp.IsNullOrEmpty || storedOtp != otp)
+            var storedOtp = await _store.GetAsync(email);
+            if (storedOtp is null || storedOtp != otp)
             {
                 _logger.LogWarning("OTP verification failed for email: {Email}", email);
                 return Result.Failure(AuthErrors.InvalidOtp);
             }
 
-            await _database.KeyDeleteAsync(email);
+            await _store.RemoveAsync(email);
             _logger.LogInformation("OTP verified successfully for email: {Email}", email);
             return Result.Success();
         }
