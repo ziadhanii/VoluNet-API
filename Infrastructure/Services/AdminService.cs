@@ -293,4 +293,41 @@ public class AdminService(
 
         return Task.FromResult(Result.Success(lookups));
     }
+
+    public async Task<Result<List<OpportunityReportResponse>>> GetReportsAsync(OpportunityReportStatus? status)
+    {
+        var reports = await unitOfWork.Repository<OpportunityReport>()
+            .GetAllWithSpecAsync(new OpportunityReportsSpecification(status));
+
+        var data = reports
+            .Select(r => new OpportunityReportResponse(
+                r.Id,
+                r.OpportunityId,
+                r.Opportunity.Title,
+                r.VolunteerId,
+                r.Volunteer.User.FullName,
+                r.Reason,
+                r.Details,
+                r.Status,
+                r.CreatedAt,
+                r.ReviewedAt))
+            .ToList();
+
+        return Result.Success(data);
+    }
+
+    public async Task<Result> UpdateReportStatusAsync(int id, OpportunityReportStatus status)
+    {
+        var report = await unitOfWork.Repository<OpportunityReport>().GetByIdAsync(id);
+        if (report is null)
+            return Result.Failure(OpportunityReportErrors.NotFound);
+
+        report.Status = status;
+        report.ReviewedAt = status == OpportunityReportStatus.Open ? null : DateTime.UtcNow;
+
+        unitOfWork.Repository<OpportunityReport>().Update(report);
+        await unitOfWork.CompleteAsync();
+
+        return Result.Success();
+    }
 }

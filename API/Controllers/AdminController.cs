@@ -170,4 +170,20 @@ public class AdminController(IAdminService adminService) : BaseApiController
         var result = await adminService.RemoveOpportunityAsync(opportunityId, reason);
         return result.IsSuccess ? NoContent() : result.ToProblem();
     }
+
+    [HttpGet("reports")]
+    public async Task<IActionResult> GetReports([FromQuery] OpportunityReportStatus? status)
+    {
+        var result = await adminService.GetReportsAsync(status);
+
+        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
+    }
+
+    [HttpPut("reports/{id:int}")]
+    public async Task<IActionResult> UpdateReportStatus(int id, UpdateReportStatusRequest request)
+    {
+        var result = await adminService.UpdateReportStatusAsync(id, request.Status);
+
+        return result.IsSuccess ? NoContent() : result.ToProblem();
+    }
 }
