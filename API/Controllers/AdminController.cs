@@ -103,6 +103,26 @@ public class AdminController(IAdminService adminService) : BaseApiController
         return result.IsSuccess ? NoContent() : result.ToProblem();
     }
 
+    [HttpGet("rewards")]
+    [Authorize(Roles = Roles.Admin)]
+    [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Admin)]
+    public async Task<IActionResult> GetRewards()
+    {
+        var result = await adminService.GetRewardsAsync();
+
+        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
+    }
+
+    [HttpGet("lookups")]
+    [Authorize(Roles = Roles.Admin)]
+    [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Admin)]
+    public async Task<IActionResult> GetLookups()
+    {
+        var result = await adminService.GetLookupsAsync();
+
+        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
+    }
+
     [HttpGet("audit")]
     [Authorize(Roles = Roles.Admin)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Admin)]

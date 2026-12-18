@@ -25,4 +25,6 @@ public interface IAdminService
     Task<Result> RestoreOpportunityAsync(int opportunityId);
     Task<Result<AdminStatisticsResponse>> GetStatisticsAsync();
     Task<Result<PaginatedList<AuditEntryResponse>>> GetAuditTrailAsync(AuditFilterRequest request);
+    Task<Result<List<AdminRewardResponse>>> GetRewardsAsync();
+    Task<Result<AdminLookupsResponse>> GetLookupsAsync();
 }

@@ -263,4 +263,35 @@ public class AdminService(
 
         return Result.Success(new PaginatedList<AuditEntryResponse>(data, request.Page, total, request.PageSize));
     }
+
+    public async Task<Result<List<AdminRewardResponse>>> GetRewardsAsync()
+    {
+        var rewards = await unitOfWork.Repository<Reward>()
+            .GetAllWithSpecAsync(new AllRewardsForAdminSpecification());
+
+        var result = rewards
+            .Select(r => new AdminRewardResponse(r.Id, r.Name, r.Description, r.PointsRequired, r.PictureUrl,
+                r.IsDeleted, r.VolunteerRewards.Count(vr => vr.IsRedeemed)))
+            .ToList();
+
+        return Result.Success(result);
+    }
+
+    public Task<Result<AdminLookupsResponse>> GetLookupsAsync()
+    {
+        static List<AdminLookupValue> Values<TEnum>() where TEnum : struct, Enum
+            => Enum.GetValues<TEnum>()
+                .Select(v => new AdminLookupValue(Convert.ToInt32(v), v.ToString()))
+                .ToList();
+
+        var lookups = new AdminLookupsResponse(
+            Values<CategoryTypeEnum>(),
+            Values<Governorate>(),
+            Values<GenderType>(),
+            Values<EducationType>(),
+            Values<InterestType>(),
+            Values<SkillType>());
+
+        return Task.FromResult(Result.Success(lookups));
+    }
 }
