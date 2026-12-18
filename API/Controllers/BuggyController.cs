@@ -10,24 +10,21 @@ public class BuggyController : BaseApiController
     /// </summary>
     /// <returns>An IActionResult representing the unauthorized response.</returns>
     [HttpGet("unauthorized-401")]
-    public IActionResult GetUnauthorized() =>
-        Unauthorized(new ApiResponse(401));
+    public IActionResult GetUnauthorized() => Problem(statusCode: StatusCodes.Status401Unauthorized);
 
     /// <summary>
     /// Returns a 400 Bad Request response.
     /// </summary>
     /// <returns>An IActionResult representing the bad request response.</returns>
     [HttpGet("bad-request-400")]
-    public IActionResult GetBadRequest() =>
-        BadRequest(new ApiResponse(400));
+    public IActionResult GetBadRequest() => Problem(statusCode: StatusCodes.Status400BadRequest);
 
     /// <summary>
     /// Returns a 404 Not Found response.
     /// </summary>
     /// <returns>An IActionResult representing the not found response.</returns>
     [HttpGet("not-found-404")]
-    public IActionResult GetNotFound() =>
-        NotFound(new ApiResponse(404));
+    public IActionResult GetNotFound() => Problem(statusCode: StatusCodes.Status404NotFound);
 
     /// <summary>
     /// Throws an exception to simulate a 500 Internal Server Error.
@@ -49,7 +46,7 @@ public class BuggyController : BaseApiController
         }
         catch (Exception)
         {
-            return StatusCode(500, new ApiResponse(500));
+            return Problem(statusCode: StatusCodes.Status500InternalServerError);
         }
     }
 

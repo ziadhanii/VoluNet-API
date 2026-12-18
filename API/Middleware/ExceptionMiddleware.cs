@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.WebUtilities;
 
 namespace API.Middleware;
 
@@ -13,19 +15,20 @@ public class ExceptionMiddleware(RequestDelegate next, ILogger<ExceptionMiddlewa
         {
             logger.LogError(ex, ex.Message);
 
-            context.Response.ContentType = "application/json";
-            context.Response.StatusCode = (int)HttpStatusCode.InternalServerError;
+            var problem = new ProblemDetails
+            {
+                Status = StatusCodes.Status500InternalServerError,
+                Title = ReasonPhrases.GetReasonPhrase(StatusCodes.Status500InternalServerError),
+                Detail = env.IsDevelopment() ? ex.Message : "An unexpected error occurred. Please try again later."
+            };
 
-            var response = env.IsDevelopment()
-                ? new ApiExceptionResponse((int)HttpStatusCode.InternalServerError, ex.Message, ex.StackTrace?.ToString())
-                : new ApiExceptionResponse((int)HttpStatusCode.InternalServerError);
+            if (env.IsDevelopment())
+                problem.Extensions["stackTrace"] = ex.StackTrace;
 
-            var options = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
+            context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+            context.Response.ContentType = "application/problem+json";
 
-            var json = JsonSerializer.Serialize(response, options);
-
-            await context.Response.WriteAsync(json);
+            await context.Response.WriteAsJsonAsync(problem);
         }
     }
-
 }

@@ -226,16 +226,15 @@ builder.Services.Configure<ApiBehaviorOptions>(options =>
     {
         var errors = actionContext.ModelState
             .Where(p => p.Value?.Errors.Count > 0)
-            .SelectMany(p => p.Value!.Errors)
-            .Select(x => x.ErrorMessage)
-            .ToArray();
+            .ToDictionary(
+                p => p.Key,
+                p => p.Value!.Errors.Select(e => e.ErrorMessage).ToArray());
 
-        var validationErrorResponse = new ApiValidationErrorResponse
+        return new BadRequestObjectResult(new ValidationProblemDetails(errors)
         {
-            Errors = errors
-        };
-
-        return new BadRequestObjectResult(validationErrorResponse);
+            Status = StatusCodes.Status400BadRequest,
+            Title = "Validation Failed"
+        });
     };
 });
 

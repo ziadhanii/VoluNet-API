@@ -29,7 +29,7 @@ public class CharitiesController(ICharityService charityService) : BaseApiContro
     /// <response code="404">If the charity with the given ID is not found.</response>
     [HttpGet("{id}")]
     [ProducesResponseType(typeof(CharityResponse), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<CharityResponse>> GetCharity(string id)
         => HandleResult(await charityService.GetCharityAsync(id));
 

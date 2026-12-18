@@ -1,3 +1,6 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.WebUtilities;
+
 namespace API.Controllers;
 
 [Route("errors/{code:int}")]
@@ -6,15 +9,13 @@ namespace API.Controllers;
 public class ErrorsController : ControllerBase
 {
     public ActionResult Error(int code)
-    {
-        return code switch
+        => new ObjectResult(new ProblemDetails
         {
-            400 => BadRequest(new ApiResponse(400)),
-            401 => Unauthorized(new ApiResponse(401)),
-            403 => StatusCode(403, new ApiResponse(403)),
-            404 => NotFound(new ApiResponse(404)),
-            500 => StatusCode(500, new ApiResponse(500)),
-            _ => StatusCode(code, new ApiResponse(code))
+            Status = code,
+            Title = ReasonPhrases.GetReasonPhrase(code),
+            Type = $"https://httpstatuses.io/{code}"
+        })
+        {
+            StatusCode = code
         };
-    }
 }

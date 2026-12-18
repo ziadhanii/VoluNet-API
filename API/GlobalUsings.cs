@@ -26,7 +26,6 @@ global using Core.Settings;
 
 // API Layer (DTOs, Helpers, Errors)
 global using Core.DTOs.Attendance;
-global using API.Errors;
 global using Core.DTOs.Opportunity;
 global using API.Middleware;
 
