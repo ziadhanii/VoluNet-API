@@ -23,5 +23,4 @@ public class VolunteerResponse
     public EducationType? Education { get; set; }
     public int? AvailableVolunteeringHours { get; set; }
     public List<InterestType>? Interests { get; set; }
-    public List<SkillType>? Skills { get; set; }
 }

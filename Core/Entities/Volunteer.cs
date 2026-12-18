@@ -44,7 +44,6 @@ public class Volunteer : ISoftDeletable, IAuditable
     
 
     public List<InterestType>? Interests { get; set; } = new();
-    public List<SkillType>? Skills { get; set; } = new();
 
     public int Age => DateOfBirth == null
         ? 0

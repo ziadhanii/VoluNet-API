@@ -611,9 +611,6 @@ namespace Infrastructure.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
-                    b.PrimitiveCollection<string>("Skills")
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<int>("TotalPoints")
                         .HasColumnType("int");
 

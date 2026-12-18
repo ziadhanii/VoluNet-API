@@ -26,5 +26,9 @@ public class RegisterVolunteerRequestValidator : AbstractValidator<RegisterVolun
 
         RuleFor(x => x.HasAcceptedTerms)
             .Equal(true).WithMessage("Acceptance of terms is required.");
+
+        RuleFor(x => x.Governorate)
+            .IsInEnum().WithMessage("Governorate is required.")
+            .NotEqual(Governorate.None).WithMessage("Governorate is required.");
     }
 }

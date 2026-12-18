@@ -15,5 +15,7 @@ public class RegisterVolunteerRequest
 
     public required string PhoneNumber { get; set; }
 
+    public required Governorate Governorate { get; set; }
+
     public bool HasAcceptedTerms { get; set; }
 }

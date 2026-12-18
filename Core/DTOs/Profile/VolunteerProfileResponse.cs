@@ -21,6 +21,5 @@ public class VolunteerProfileResponse
     public EducationType? Education { get; set; }
     public int? AvailableVolunteeringHours { get; set; }
     public List<InterestType>? Interests { get; set; }
-    public List<SkillType>? Skills { get; set; }
     public int? Age { get; set; }
 }

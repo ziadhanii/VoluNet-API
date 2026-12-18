@@ -9,8 +9,6 @@ public class EnumService : IEnumService
 
     public List<EnumValueResponse> GetInterestTypes() => GetEnumValues<InterestType>();
 
-    public List<EnumValueResponse> GetSkillTypes() => GetEnumValues<SkillType>();
-
     public List<EnumValueResponse> GetEducationTypes() => GetEnumValues<EducationType>();
 
     public List<EnumValueResponse> GetGovernorates() => GetEnumValues<Governorate>();
@@ -21,7 +19,6 @@ public class EnumService : IEnumService
     {
         Gender = GetGenderTypes(),
         Interests = GetInterestTypes(),
-        Skills = GetSkillTypes(),
         Education = GetEducationTypes(),
         Governorates = GetGovernorates(),
         Categories = GetCategories()

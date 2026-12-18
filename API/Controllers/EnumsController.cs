@@ -11,10 +11,7 @@ public class EnumsController(IEnumService enumService) : BaseApiController
     [HttpGet("interests")]
     public IActionResult GetInterestTypes() => Ok(enumService.GetInterestTypes());
 
-    [HttpGet("skills")]
-    public IActionResult GetSkillTypes() => Ok(enumService.GetSkillTypes());
-
-    [HttpGet("education")]
+        [HttpGet("education")]
     public IActionResult GetEducationTypes() => Ok(enumService.GetEducationTypes());
 
     [HttpGet("governorates")]

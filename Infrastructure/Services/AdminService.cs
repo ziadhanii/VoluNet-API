@@ -289,8 +289,7 @@ public class AdminService(
             Values<Governorate>(),
             Values<GenderType>(),
             Values<EducationType>(),
-            Values<InterestType>(),
-            Values<SkillType>());
+            Values<InterestType>());
 
         return Task.FromResult(Result.Success(lookups));
     }

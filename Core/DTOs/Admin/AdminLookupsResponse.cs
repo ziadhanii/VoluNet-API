@@ -7,5 +7,4 @@ public record AdminLookupsResponse(
     IReadOnlyList<AdminLookupValue> Governorates,
     IReadOnlyList<AdminLookupValue> Genders,
     IReadOnlyList<AdminLookupValue> Education,
-    IReadOnlyList<AdminLookupValue> Interests,
-    IReadOnlyList<AdminLookupValue> Skills);
+    IReadOnlyList<AdminLookupValue> Interests);

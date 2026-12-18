@@ -38,7 +38,7 @@ public class AuthService(
 
         await accountManager.AddToRoleAsync(user, Roles.Volunteer);
 
-        dbContext.Volunteers.Add(new Volunteer { Id = user.Id });
+        dbContext.Volunteers.Add(new Volunteer { Id = user.Id, Governorate = model.Governorate });
         await unitOfWork.CompleteAsync();
 
         await notificationDispatcher.DispatchAsync(new NotificationEvent(
