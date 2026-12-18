@@ -22,7 +22,7 @@ global using Core.Interfaces;
 global using Core.DTOs.Auth;
 global using Core.Repositories.Contracts;
 global using Core.Specifications.OpportunitySpecifications;
-global using Core.Configurations;
+global using Core.Settings;
 
 // API Layer (DTOs, Helpers, Errors)
 global using Core.DTOs.Attendance;

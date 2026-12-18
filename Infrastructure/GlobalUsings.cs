@@ -15,7 +15,7 @@ global using Core.Repositories.Contracts;
 global using Core.Specifications;
 global using Core.Interfaces;
 global using Core.DTOs.Auth;
-global using Core.Configurations;
+global using Core.Settings;
 
 // Infrastructure Layer
 global using Infrastructure.Data;

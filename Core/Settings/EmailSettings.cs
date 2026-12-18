@@ -1,4 +1,4 @@
-namespace Infrastructure;
+namespace Core.Settings;
 
 public class EmailSettings
 {
