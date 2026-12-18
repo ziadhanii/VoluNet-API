@@ -96,7 +96,7 @@ public class CertificateService(Taw3nyContext context) : ICertificateService
     private static HoursCertificateResponse ToResponse(HoursCertificate certificate, string baseUrl)
     {
         var root = baseUrl.TrimEnd('/');
-        var verificationPath = $"/api/certificates/{certificate.Code}";
+        var verificationPath = $"/{certificate.Code}";
 
         return new HoursCertificateResponse(
             certificate.Code,

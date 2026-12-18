@@ -38,5 +38,5 @@ public class CertificatesController(ICertificateService certificateService) : Ba
             : result.ToProblem();
     }
 
-    private string BaseUrl() => $"{Request.Scheme}://{Request.Host}";
+    private string BaseUrl() => $"{Request.Scheme}://{Request.Host}{Request.PathBase}/Certificates";
 }
