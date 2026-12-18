@@ -21,9 +21,9 @@ public class ProfileController(IProfileService profileService) : BaseApiControll
     [HttpPut("volunteer")]
     [Authorize]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
-    public async Task<IActionResult> UpdateVolunteerProfileRequest([FromForm] UpdateVolunteerProfileRequest profileInfo)
+    public async Task<IActionResult> UpdateVolunteerProfileRequest([FromForm] UpdateVolunteerProfileForm profileInfo)
     {
-        var result = await profileService.UpdateVolunteerProfileAsync(profileInfo, User.GetEmail());
+        var result = await profileService.UpdateVolunteerProfileAsync(profileInfo.ToRequest(), User.GetEmail());
 
         return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
     }
@@ -34,9 +34,9 @@ public class ProfileController(IProfileService profileService) : BaseApiControll
     [HttpPut("charity")]
     [Authorize]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
-    public async Task<IActionResult> UpdateCharityProfileRequest([FromForm] UpdateCharityProfileRequest profileInfo)
+    public async Task<IActionResult> UpdateCharityProfileRequest([FromForm] UpdateCharityProfileForm profileInfo)
     {
-        var result = await profileService.UpdateCharityProfileAsync(profileInfo, User.GetEmail());
+        var result = await profileService.UpdateCharityProfileAsync(profileInfo.ToRequest(), User.GetEmail());
 
         return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
     }
@@ -46,9 +46,9 @@ public class ProfileController(IProfileService profileService) : BaseApiControll
     
     [HttpPut("picture")]
     [Authorize]
-    public async Task<IActionResult> UpdateProfilePicture([FromForm] UpdateProfilePictureRequest profilePicture)
+    public async Task<IActionResult> UpdateProfilePicture([FromForm] UpdateProfilePictureForm profilePicture)
     {
-        var result = await profileService.UpdateProfilePictureAsync(profilePicture, User.GetEmail());
+        var result = await profileService.UpdateProfilePictureAsync(profilePicture.ToRequest(), User.GetEmail());
 
         return result.IsSuccess ? NoContent() : result.ToProblem();
     }

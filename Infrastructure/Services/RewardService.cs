@@ -92,7 +92,7 @@ public class RewardService(
 
         if (request.RewardImage != null)
         {
-            var saved = await imageService.SaveAsync(request.RewardImage.ToImageUpload());
+            var saved = await imageService.SaveAsync(request.RewardImage);
             if (saved.IsFailure)
                 return Result.Failure(saved.Error);
 
@@ -119,7 +119,7 @@ public class RewardService(
 
         if (request.RewardImage != null)
         {
-            var replaced = await imageService.ReplaceAsync(request.RewardImage.ToImageUpload(),
+            var replaced = await imageService.ReplaceAsync(request.RewardImage,
                 existingReward.PictureUrl);
             if (replaced.IsFailure)
                 return Result.Failure(replaced.Error);

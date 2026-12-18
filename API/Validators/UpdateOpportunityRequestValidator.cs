@@ -1,9 +1,9 @@
 
 namespace API.Validators;
 
-public class UpdateOpportunityRequestValidator : AbstractValidator<UpdateOpportunityRequest>
+public class UpdateOpportunityFormValidator : AbstractValidator<UpdateOpportunityForm>
 {
-    public UpdateOpportunityRequestValidator()
+    public UpdateOpportunityFormValidator()
     {
         RuleFor(x => x.Title)
             .MaximumLength(100).WithMessage("Title can't exceed 100 characters.")

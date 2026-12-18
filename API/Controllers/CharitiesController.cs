@@ -12,12 +12,9 @@ public class CharitiesController(ICharityService charityService) : BaseApiContro
     [Authorize(Roles = Roles.Charity)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
     public async Task<IActionResult> SubmitVerification(
-        [FromForm] SubmitCharityVerificationRequest request)
+        [FromForm] SubmitCharityVerificationForm request)
     {
-        var result = await charityService.SubmitVerificationAsync(
-            new ImageUpload(request.Document.OpenReadStream(), request.Document.FileName,
-                request.Document.ContentType, request.Document.Length),
-            User.GetId());
+        var result = await charityService.SubmitVerificationAsync(request.ToRequest().Document, User.GetId());
 
         return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
     }

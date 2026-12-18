@@ -16,7 +16,7 @@ public class EmailService : IEmailService
     }
 
     public async Task<Result> SendEmailAsync(string recipientEmail, string subject, string bodyContent,
-        IList<IFormFile>? attachments = null)
+        IList<ImageUpload>? attachments = null)
     {
         var emailMessage = CreateEmailMessage(recipientEmail, subject, bodyContent, attachments);
 
@@ -72,7 +72,7 @@ public class EmailService : IEmailService
     }
 
     private MimeMessage CreateEmailMessage(string recipientEmail, string subject, string bodyContent,
-        IList<IFormFile>? attachments)
+        IList<ImageUpload>? attachments)
     {
         var emailMessage = new MimeMessage
         {
@@ -95,16 +95,16 @@ public class EmailService : IEmailService
         return emailMessage;
     }
 
-    private void AttachFiles(BodyBuilder bodyBuilder, IList<IFormFile> attachments)
+    private void AttachFiles(BodyBuilder bodyBuilder, IList<ImageUpload> attachments)
     {
         foreach (var file in attachments)
         {
-            if (file.Length > 0)
-            {
-                using var memoryStream = new MemoryStream();
-                file.CopyTo(memoryStream);
-                bodyBuilder.Attachments.Add(file.FileName, memoryStream.ToArray(), ContentType.Parse(file.ContentType));
-            }
+            if (file.Length <= 0)
+                continue;
+
+            using var memoryStream = new MemoryStream();
+            file.Content.CopyTo(memoryStream);
+            bodyBuilder.Attachments.Add(file.FileName, memoryStream.ToArray(), ContentType.Parse(file.ContentType));
         }
     }
 

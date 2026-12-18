@@ -2,7 +2,6 @@ global using Core.Entities.Auth;
 global using Core.DTOs.Auth;
 global using Microsoft.AspNetCore.Identity;
 global using Microsoft.EntityFrameworkCore;
-global using Microsoft.AspNetCore.Http;
 global using System.Text.Json.Serialization;
 global using System.ComponentModel.DataAnnotations;
 global using Core.Interfaces;

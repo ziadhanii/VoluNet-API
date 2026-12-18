@@ -10,5 +10,5 @@ public record UpdateRewardRequest
 
     public int PointsRequired { get; set; }
 
-    public IFormFile? RewardImage { get; set; }
+    public ImageUpload? RewardImage { get; set; }
 }

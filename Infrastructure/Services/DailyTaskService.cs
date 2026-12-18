@@ -62,7 +62,7 @@ public class DailyTaskService(
 
         if (request.TaskPicture != null)
         {
-            var saved = await imageService.SaveAsync(request.TaskPicture.ToImageUpload());
+            var saved = await imageService.SaveAsync(request.TaskPicture);
             if (saved.IsFailure)
                 return Result.Failure<DailyTaskResponse>(saved.Error);
 
@@ -85,7 +85,7 @@ public class DailyTaskService(
 
         if (request.TaskPicture != null)
         {
-            var replaced = await imageService.ReplaceAsync(request.TaskPicture.ToImageUpload(), task.PictureUrl);
+            var replaced = await imageService.ReplaceAsync(request.TaskPicture, task.PictureUrl);
             if (replaced.IsFailure)
                 return Result.Failure<DailyTaskResponse>(replaced.Error);
 

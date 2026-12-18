@@ -42,5 +42,5 @@ public record UpdateDailyTaskRequest
     
     
     
-    public IFormFile? TaskPicture { get; set; }
+    public ImageUpload? TaskPicture { get; set; }
 }

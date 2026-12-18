@@ -9,7 +9,7 @@ public class UpdateCharityProfileRequest
     public string? Address { get; set; }
     public string? Description { get; set; }
 
-    public IFormFile? PictureImage { get; set; }
+    public ImageUpload? PictureImage { get; set; }
 
     public string? WebsiteUrl { get; set; }
     public string? FacebookLink { get; set; }

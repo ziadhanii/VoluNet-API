@@ -1,9 +1,9 @@
 
 namespace API.Validators;
 
-public class UpdateDailyTaskRequestValidator : AbstractValidator<UpdateDailyTaskRequest>
+public class UpdateDailyTaskFormValidator : AbstractValidator<UpdateDailyTaskForm>
 {
-    public UpdateDailyTaskRequestValidator()
+    public UpdateDailyTaskFormValidator()
     {
         RuleFor(x => x.Title)
             .MaximumLength(100).WithMessage("Title cannot exceed 100 characters.")

@@ -1,9 +1,6 @@
-using Microsoft.AspNetCore.Http;
+namespace API.FormModels;
 
-using Microsoft.AspNetCore.Http;
-namespace Infrastructure.Services;
-
-internal static class ImageUploadExtensions
+public static class FormFileMapper
 {
     public static ImageUpload? ToImageUpload(this IFormFile? file)
         => file is null || file.Length == 0

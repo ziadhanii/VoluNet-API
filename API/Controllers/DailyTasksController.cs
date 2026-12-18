@@ -46,9 +46,9 @@ public class DailyTasksController(IDailyTaskService dailyTaskService) : BaseApiC
     [HttpPost]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Admin)]
     [Authorize(Roles = Roles.Admin)]
-    public async Task<IActionResult> CreateDailyTask([FromForm] CreateDailyTaskRequest taskDto)
+    public async Task<IActionResult> CreateDailyTask([FromForm] CreateDailyTaskForm taskDto)
     {
-        var result = await dailyTaskService.CreateDailyTaskAsync(taskDto);
+        var result = await dailyTaskService.CreateDailyTaskAsync(taskDto.ToRequest());
 
         return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
     }
@@ -62,9 +62,9 @@ public class DailyTasksController(IDailyTaskService dailyTaskService) : BaseApiC
     [HttpPut("{id:int}")]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Admin)]
     [Authorize(Roles = Roles.Admin)]
-    public async Task<IActionResult> UpdateDailyTask(int id, [FromForm] UpdateDailyTaskRequest taskDto)
+    public async Task<IActionResult> UpdateDailyTask(int id, [FromForm] UpdateDailyTaskForm taskDto)
     {
-        var result = await dailyTaskService.UpdateDailyTaskAsync(id, taskDto);
+        var result = await dailyTaskService.UpdateDailyTaskAsync(id, taskDto.ToRequest());
 
         return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
     }

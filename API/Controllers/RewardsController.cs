@@ -46,9 +46,9 @@ public class RewardsController(IRewardService rewardService) : BaseApiController
     [HttpPost]
     [Authorize(Roles = Roles.Admin)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Admin)]
-    public async Task<IActionResult> CreateReward([FromForm] CreateRewardRequest createRewardDto)
+    public async Task<IActionResult> CreateReward([FromForm] CreateRewardForm createRewardDto)
     {
-        var result = await rewardService.CreateReward(createRewardDto);
+        var result = await rewardService.CreateReward(createRewardDto.ToRequest());
 
         return result.IsSuccess ? NoContent() : result.ToProblem();
     }
@@ -56,12 +56,12 @@ public class RewardsController(IRewardService rewardService) : BaseApiController
     [HttpPut("{id:int}")]
     [Authorize(Roles = Roles.Admin)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Admin)]
-    public async Task<IActionResult> UpdateReward(int id, [FromForm] UpdateRewardRequest updateRewardDto)
+    public async Task<IActionResult> UpdateReward(int id, [FromForm] UpdateRewardForm updateRewardDto)
     {
         if (id != updateRewardDto.Id)
             return Result.Failure(RewardErrors.IdMismatch).ToProblem();
 
-        var result = await rewardService.UpdateReward(updateRewardDto);
+        var result = await rewardService.UpdateReward(updateRewardDto.ToRequest());
         return result.IsSuccess ? NoContent() : result.ToProblem();
     }
 

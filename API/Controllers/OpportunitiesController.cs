@@ -60,9 +60,9 @@ public class OpportunitiesController(IOpportunityService opportunityService, IEn
     [Authorize(Roles = Roles.Charity)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
     [ProducesResponseType(typeof(OpportunityResponse), StatusCodes.Status201Created)]
-    public async Task<IActionResult> CreateOpportunity([FromForm] CreateOpportunityRequest request)
+    public async Task<IActionResult> CreateOpportunity([FromForm] CreateOpportunityForm request)
     {
-        var result = await opportunityService.CreateOpportunityAsync(request, User.GetId());
+        var result = await opportunityService.CreateOpportunityAsync(request.ToRequest(), User.GetId());
 
         return result.IsSuccess ? CreatedAtAction(nameof(GetOpportunity), new { id = result.Value.Id }, result.Value)
             : result.ToProblem();
@@ -72,9 +72,9 @@ public class OpportunitiesController(IOpportunityService opportunityService, IEn
     [Authorize(Roles = Roles.Charity)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
     public async Task<IActionResult> UpdateOpportunity(int id,
-        [FromForm] UpdateOpportunityRequest updateOpportunityDto)
+        [FromForm] UpdateOpportunityForm updateOpportunityDto)
     {
-        var result = await opportunityService.UpdateOpportunityAsync(id, updateOpportunityDto, User.GetId());
+        var result = await opportunityService.UpdateOpportunityAsync(id, updateOpportunityDto.ToRequest(), User.GetId());
 
         return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
     }

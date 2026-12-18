@@ -133,11 +133,9 @@ public class AttendanceController(IAttendanceService attendanceService, IQRCodeS
     [HttpPost("{attendanceId:int}/proofs")]
     [Authorize(Roles = Roles.Volunteer)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
-    public async Task<IActionResult> AddProofs(int attendanceId, [FromForm] AttendanceProofRequest request)
+    public async Task<IActionResult> AddProofs(int attendanceId, [FromForm] AttendanceProofForm request)
     {
-        var images = request.Images
-            .Select(f => new ImageUpload(f.OpenReadStream(), f.FileName, f.ContentType, f.Length))
-            .ToList();
+        var images = request.ToRequest().Images;
 
         var result = await attendanceService.AddProofsAsync(attendanceId, images, User.GetId());
 

@@ -1,9 +1,9 @@
 
 namespace API.Validators;
 
-public class CreateDailyTaskRequestValidator : AbstractValidator<CreateDailyTaskRequest>
+public class CreateDailyTaskFormValidator : AbstractValidator<CreateDailyTaskForm>
 {
-    public CreateDailyTaskRequestValidator()
+    public CreateDailyTaskFormValidator()
     {
         RuleFor(x => x.Title)
             .NotEmpty().WithMessage("Title is required.")

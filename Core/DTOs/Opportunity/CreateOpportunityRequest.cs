@@ -24,7 +24,7 @@ public class CreateOpportunityRequest
     
     
     
-    public required IFormFile? OpportunityPicture { get; set; }
+    public required ImageUpload? OpportunityPicture { get; set; }
 
     
     

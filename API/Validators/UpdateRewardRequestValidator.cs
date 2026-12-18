@@ -1,9 +1,9 @@
 
 namespace API.Validators;
 
-public class UpdateRewardRequestValidator : AbstractValidator<UpdateRewardRequest>
+public class UpdateRewardFormValidator : AbstractValidator<UpdateRewardForm>
 {
-    public UpdateRewardRequestValidator()
+    public UpdateRewardFormValidator()
     {
         RuleFor(x => x.Id)
             .GreaterThan(0).WithMessage("Reward id is required.");

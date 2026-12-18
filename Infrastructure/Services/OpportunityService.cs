@@ -121,7 +121,7 @@ public class OpportunityService(
 
         if (request.OpportunityPicture != null)
         {
-            var saved = await imageService.SaveAsync(request.OpportunityPicture.ToImageUpload());
+            var saved = await imageService.SaveAsync(request.OpportunityPicture);
             if (saved.IsFailure)
                 return Result.Failure<OpportunityResponse>(saved.Error);
 
@@ -161,7 +161,7 @@ public class OpportunityService(
 
         if (request.OpportunityPicture != null)
         {
-            var replaced = await imageService.ReplaceAsync(request.OpportunityPicture.ToImageUpload(),
+            var replaced = await imageService.ReplaceAsync(request.OpportunityPicture,
                 opportunity.PictureUrl);
             if (replaced.IsFailure)
                 return Result.Failure<OpportunityResponse>(replaced.Error);

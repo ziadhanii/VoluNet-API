@@ -9,7 +9,7 @@ public class UpdateVolunteerProfileRequest
     public string? Address { get; set; }
     public string? Description { get; set; }
 
-    public IFormFile? PictureImage { get; set; }
+    public ImageUpload? PictureImage { get; set; }
 
     public DateTime? DateOfBirth { get; set; }
     public GenderType? Gender { get; set; }

@@ -1,3 +1,4 @@
+global using API.FormModels;
 global using System.Security.Claims;
 global using System.ComponentModel.DataAnnotations;
 global using System.Net;

@@ -1,8 +1,8 @@
 namespace API.Validators;
 
-public class CreateOpportunityRequestValidator : AbstractValidator<CreateOpportunityRequest>
+public class CreateOpportunityFormValidator : AbstractValidator<CreateOpportunityForm>
 {
-    public CreateOpportunityRequestValidator()
+    public CreateOpportunityFormValidator()
     {
         RuleFor(x => x.Title)
             .NotEmpty().WithMessage("Title is required.")

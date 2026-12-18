@@ -6,5 +6,5 @@ public class UpdateProfilePictureRequest
     
     
     
-    public IFormFile? Picture { get; set; }
+    public ImageUpload? Picture { get; set; }
 }

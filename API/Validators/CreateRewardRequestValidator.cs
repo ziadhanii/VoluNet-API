@@ -1,9 +1,9 @@
 
 namespace API.Validators;
 
-public class CreateRewardRequestValidator : AbstractValidator<CreateRewardRequest>
+public class CreateRewardFormValidator : AbstractValidator<CreateRewardForm>
 {
-    public CreateRewardRequestValidator()
+    public CreateRewardFormValidator()
     {
         RuleFor(x => x.Name)
             .NotEmpty().WithMessage("Name is required.");

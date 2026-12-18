@@ -1,9 +1,9 @@
 
 namespace API.Validators;
 
-public class UpdateVolunteerProfileRequestValidator : AbstractValidator<UpdateVolunteerProfileRequest>
+public class UpdateVolunteerProfileFormValidator : AbstractValidator<UpdateVolunteerProfileForm>
 {
-    public UpdateVolunteerProfileRequestValidator()
+    public UpdateVolunteerProfileFormValidator()
     {
         RuleFor(x => x.FullName)
             .MaximumLength(100).WithMessage("Full name cannot exceed 100 characters.")

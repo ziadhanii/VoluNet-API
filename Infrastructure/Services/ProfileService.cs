@@ -63,7 +63,7 @@ public class ProfileService(
 
         if (request.PictureImage != null)
         {
-            var saved = await imageService.SaveAsync(request.PictureImage.ToImageUpload());
+            var saved = await imageService.SaveAsync(request.PictureImage);
             if (saved.IsFailure)
                 return Result.Failure<VolunteerProfileResponse>(saved.Error);
 
@@ -94,7 +94,7 @@ public class ProfileService(
 
         if (request.PictureImage != null)
         {
-            var saved = await imageService.SaveAsync(request.PictureImage.ToImageUpload());
+            var saved = await imageService.SaveAsync(request.PictureImage);
             if (saved.IsFailure)
                 return Result.Failure<CharityProfileResponse>(saved.Error);
 
@@ -118,7 +118,7 @@ public class ProfileService(
         var isUpdated = false;
         if (request.Picture != null)
         {
-            var saved = await imageService.SaveAsync(request.Picture.ToImageUpload());
+            var saved = await imageService.SaveAsync(request.Picture);
             if (saved.IsFailure)
                 return Result.Failure(saved.Error);
 

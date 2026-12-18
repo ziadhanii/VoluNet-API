@@ -1,9 +1,9 @@
 
 namespace API.Validators;
 
-public class UpdateProfilePictureRequestValidator : AbstractValidator<UpdateProfilePictureRequest>
+public class UpdateProfilePictureFormValidator : AbstractValidator<UpdateProfilePictureForm>
 {
-    public UpdateProfilePictureRequestValidator()
+    public UpdateProfilePictureFormValidator()
     {
         RuleFor(x => x.Picture)
             .NotNull().WithMessage("Picture file is required.")
