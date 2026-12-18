@@ -43,6 +43,76 @@ public class AdminController(IAdminService adminService) : BaseApiController
         return result.IsSuccess ? NoContent() : result.ToProblem();
     }
 
+    [HttpGet("charities/{charityId}")]
+    [Authorize(Roles = Roles.Admin)]
+    [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Admin)]
+    public async Task<IActionResult> GetCharity(string charityId)
+    {
+        var result = await adminService.GetCharityAsync(charityId);
+
+        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
+    }
+
+    [HttpPost("charities/{charityId}/restore")]
+    [Authorize(Roles = Roles.Admin)]
+    [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Admin)]
+    public async Task<IActionResult> RestoreCharity(string charityId)
+    {
+        var result = await adminService.RestoreCharityAsync(charityId);
+
+        return result.IsSuccess ? NoContent() : result.ToProblem();
+    }
+
+    [HttpGet("volunteers/{volunteerId}")]
+    [Authorize(Roles = Roles.Admin)]
+    [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Admin)]
+    public async Task<IActionResult> GetVolunteer(string volunteerId)
+    {
+        var result = await adminService.GetVolunteerAsync(volunteerId);
+
+        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
+    }
+
+    [HttpPost("volunteers/{volunteerId}/restore")]
+    [Authorize(Roles = Roles.Admin)]
+    [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Admin)]
+    public async Task<IActionResult> RestoreVolunteer(string volunteerId)
+    {
+        var result = await adminService.RestoreVolunteerAsync(volunteerId);
+
+        return result.IsSuccess ? NoContent() : result.ToProblem();
+    }
+
+    [HttpGet("opportunities")]
+    [Authorize(Roles = Roles.Admin)]
+    [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Admin)]
+    public async Task<IActionResult> GetOpportunities([FromQuery] AdminOpportunityFilterRequest request)
+    {
+        var result = await adminService.GetOpportunitiesAsync(request);
+
+        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
+    }
+
+    [HttpPost("opportunities/{opportunityId:int}/restore")]
+    [Authorize(Roles = Roles.Admin)]
+    [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Admin)]
+    public async Task<IActionResult> RestoreOpportunity(int opportunityId)
+    {
+        var result = await adminService.RestoreOpportunityAsync(opportunityId);
+
+        return result.IsSuccess ? NoContent() : result.ToProblem();
+    }
+
+    [HttpGet("statistics")]
+    [Authorize(Roles = Roles.Admin)]
+    [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Admin)]
+    public async Task<IActionResult> GetStatistics()
+    {
+        var result = await adminService.GetStatisticsAsync();
+
+        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
+    }
+
     [HttpPost("charities/{charityId}/verification/approve")]
     [Authorize(Roles = Roles.Admin)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Admin)]

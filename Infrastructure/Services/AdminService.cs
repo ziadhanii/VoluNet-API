@@ -116,4 +116,138 @@ public class AdminService(
 
         return Result.Success();
     }
+
+    public async Task<Result<AdminCharityDetailResponse>> GetCharityAsync(string charityId)
+    {
+        var charity = await unitOfWork.Repository<Charity>()
+            .GetEntityByIdWithSpecAsync(new CharityForAdminSpecification(charityId));
+
+        if (charity is null)
+            return Result.Failure<AdminCharityDetailResponse>(CharityErrors.NotFound);
+
+        return Result.Success(new AdminCharityDetailResponse(
+            charity.Id, charity.User.FullName, charity.User.Email ?? string.Empty,
+            charity.User.PhoneNumber ?? string.Empty, charity.User.Address, charity.RegistrationNumber,
+            charity.VerificationStatus.ToString(), charity.VerificationDocumentUrl,
+            charity.IsDeleted, charity.CreatedAt, charity.VolunteerOpportunities.Count,
+            charity.VolunteerCharities.Count));
+    }
+
+    public async Task<Result<AdminVolunteerDetailResponse>> GetVolunteerAsync(string volunteerId)
+    {
+        var volunteer = await unitOfWork.Repository<Volunteer>()
+            .GetEntityByIdWithSpecAsync(new VolunteerForAdminSpecification(volunteerId));
+
+        if (volunteer is null)
+            return Result.Failure<AdminVolunteerDetailResponse>(VolunteerErrors.NotFound);
+
+        var attendances = await unitOfWork.Repository<Attendance>()
+            .GetAllWithSpecAsync(new ConfirmedAttendanceForVolunteerSpecification(volunteerId));
+
+        return Result.Success(new AdminVolunteerDetailResponse(
+            volunteer.Id, volunteer.User.FullName, volunteer.User.Email ?? string.Empty,
+            volunteer.User.PhoneNumber ?? string.Empty, volunteer.City, volunteer.IsDeleted, volunteer.CreatedAt,
+            volunteer.VolunteerInOpportunities.Count, attendances.Count,
+            attendances.Sum(a => a.ConfirmedHours ?? 0)));
+    }
+
+    public async Task<Result> RestoreCharityAsync(string charityId)
+        => await RestoreAsync(charityId, Roles.Charity);
+
+    public async Task<Result> RestoreVolunteerAsync(string volunteerId)
+        => await RestoreAsync(volunteerId, Roles.Volunteer);
+
+    public async Task<Result<PaginatedList<AdminOpportunityResponse>>> GetOpportunitiesAsync(
+        AdminOpportunityFilterRequest request)
+    {
+        var spec = new AdminOpportunitiesSpecification(request);
+        var opportunities = await unitOfWork.Repository<Opportunity>().GetAllWithSpecAsync(spec);
+        var total = await unitOfWork.Repository<Opportunity>().GetCountWithSpecAsync(spec);
+
+        var data = opportunities
+            .Select(o => new AdminOpportunityResponse(o.Id, o.Title, o.CharityId, o.Charity.User.FullName,
+                o.StartDate, o.EndDate, o.IsDeleted, o.VolunteerOpportunities.Count))
+            .ToList();
+
+        return Result.Success(new PaginatedList<AdminOpportunityResponse>(data, request.Page, total,
+            request.PageSize));
+    }
+
+    public async Task<Result> RestoreOpportunityAsync(int opportunityId)
+    {
+        var opportunity = await unitOfWork.Repository<Opportunity>()
+            .GetEntityByIdWithSpecAsync(new OpportunityForAdminSpecification(opportunityId));
+
+        if (opportunity is null)
+            return Result.Failure(OpportunityErrors.NotFound);
+
+        if (!opportunity.IsDeleted)
+            return Result.Success();
+
+        opportunity.IsDeleted = false;
+        opportunity.DeletedAt = null;
+
+        unitOfWork.Repository<Opportunity>().Update(opportunity);
+        await unitOfWork.CompleteAsync();
+
+        await notificationDispatcher.DispatchAsync(new NotificationEvent(
+            opportunity.CharityId,
+            "إعادة فرصة",
+            $"تم إعادة الفرصة: {opportunity.Title}."));
+
+        return Result.Success();
+    }
+
+    public async Task<Result<AdminStatisticsResponse>> GetStatisticsAsync()
+    {
+        var charities = await unitOfWork.Repository<Charity>()
+            .GetAllWithSpecAsync(new AllCharitiesForAdminSpecification());
+        var volunteers = await unitOfWork.Repository<Volunteer>()
+            .GetAllWithSpecAsync(new AllVolunteersForAdminSpecification());
+        var opportunities = await unitOfWork.Repository<Opportunity>()
+            .GetAllWithSpecAsync(new AllOpportunitiesForAdminSpecification());
+        var applications = await unitOfWork.Repository<VolunteerInOpportunity>()
+            .GetAllWithSpecAsync(new AllApplicationsForAdminSpecification());
+        var attendances = await unitOfWork.Repository<Attendance>()
+            .GetAllWithSpecAsync(new AllAttendanceForAdminSpecification());
+
+        return Result.Success(new AdminStatisticsResponse(
+            charities.Count,
+            charities.Count(c => c.VerificationStatus == CharityVerificationStatus.Approved),
+            volunteers.Count,
+            opportunities.Count,
+            applications.Count(a => a.Status == VolunteerOpportunityStatus.Pending),
+            applications.Count(a => a.Status == VolunteerOpportunityStatus.Approved),
+            attendances.Count(a => a.VerificationStatus == AttendanceVerificationStatus.Confirmed),
+            attendances.Count(a => a.VerificationStatus == AttendanceVerificationStatus.Pending),
+            attendances.Sum(a => a.ConfirmedHours ?? 0)));
+    }
+
+    private async Task<Result> RestoreAsync(string userId, string role)
+    {
+        var user = await userManager.Users.IgnoreQueryFilters().FirstOrDefaultAsync(u => u.Id == userId);
+        if (user is null)
+            return Result.Failure(AuthErrors.UserNotFound);
+
+        var roles = await userManager.GetRolesAsync(user);
+        if (!roles.Contains(role))
+            return Result.Failure(AuthErrors.UserNotFound);
+
+        if (!user.IsDeleted)
+            return Result.Success();
+
+        user.IsDeleted = false;
+        user.DeletedAt = null;
+
+        var updated = await userManager.UpdateAsync(user);
+        if (!updated.Succeeded)
+            return Result.Failure(new Error("Admin.RestoreFailed", "The account could not be restored.", 500));
+
+        await notificationDispatcher.DispatchAsync(new NotificationEvent(
+            userId,
+            "إعادة تنشيط الحساب",
+            "تم إعادة تنشيط حسابك، ويمكنك استخدام المنصة من جديد."));
+
+        return Result.Success();
+    }
 }

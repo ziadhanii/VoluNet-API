@@ -16,4 +16,12 @@ public interface IAdminService
 
     
     Task<Result> RejectCharityAsync(string charityId, string reason);
+
+    Task<Result<AdminCharityDetailResponse>> GetCharityAsync(string charityId);
+    Task<Result<AdminVolunteerDetailResponse>> GetVolunteerAsync(string volunteerId);
+    Task<Result> RestoreCharityAsync(string charityId);
+    Task<Result> RestoreVolunteerAsync(string volunteerId);
+    Task<Result<PaginatedList<AdminOpportunityResponse>>> GetOpportunitiesAsync(AdminOpportunityFilterRequest request);
+    Task<Result> RestoreOpportunityAsync(int opportunityId);
+    Task<Result<AdminStatisticsResponse>> GetStatisticsAsync();
 }
