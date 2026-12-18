@@ -7,6 +7,8 @@ using Scalar.AspNetCore;
 using API.Filters;
 using API.Identity;
 using Scalar.AspNetCore;
+QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddSignalR(options =>

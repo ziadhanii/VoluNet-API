@@ -65,5 +65,3 @@ global using Microsoft.Extensions.Caching.Memory;
 global using QRCoder;
 global using System.IO;
 global using System.Text.Json;
-global using iTextSharp.text;
-global using iTextSharp.text.pdf;

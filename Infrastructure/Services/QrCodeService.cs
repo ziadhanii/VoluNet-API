@@ -1,12 +1,9 @@
 using QRCoder;
-using iTextSharp.text;
-using iTextSharp.text.pdf;
-using System.IO;
+using QuestPDF.Fluent;
+using QuestPDF.Helpers;
+using QuestPDF.Infrastructure;
 
-using QRCoder;
 using System.IO;
-using iTextSharp.text;
-using iTextSharp.text.pdf;
 namespace Infrastructure.Services;
 
 public class QrCodeService(Taw3nyContext context) : IQRCodeService
@@ -32,50 +29,32 @@ public class QrCodeService(Taw3nyContext context) : IQRCodeService
         if (charity == null)
             return Result.Failure<byte[]>(QrCodeErrors.CharityNotFound);
 
-        
         var qrCodeData = $"{charityId}|{DateTime.UtcNow.Ticks}";
+
         using var qrGenerator = new QRCodeGenerator();
         using var qrCodeDataObj = qrGenerator.CreateQrCode(qrCodeData, QRCodeGenerator.ECCLevel.Q);
-        using var qrCode = new BitmapByteQRCode(qrCodeDataObj);
+        using var qrCode = new PngByteQRCode(qrCodeDataObj);
         var qrCodeImage = qrCode.GetGraphic(20);
 
-        
-        using var memoryStream = new MemoryStream();
-        var document = new Document(PageSize.A4, 50, 50, 50, 50);
-        var writer = PdfWriter.GetInstance(document, memoryStream);
-        document.Open();
+        return Result.Success(Document.Create(document =>
+        {
+            document.Page(page =>
+            {
+                page.Size(PageSizes.A4);
+                page.Margin(50);
+                page.DefaultTextStyle(style => style.FontSize(14).FontColor(Colors.Black));
 
-        
-        var titleFont = FontFactory.GetFont(FontFactory.HELVETICA_BOLD, 18, BaseColor.BLACK);
-        var subTitleFont = FontFactory.GetFont(FontFactory.HELVETICA, 14, BaseColor.DARK_GRAY);
-
-        document.Add(new Paragraph("Taw3ny Attendance QR Code", titleFont) { Alignment = Element.ALIGN_CENTER });
-        document.Add(new Paragraph($"Charity: {charity.User.FullName}", subTitleFont) { Alignment = Element.ALIGN_CENTER });
-        document.Add(new Paragraph($"Generated on: {DateTime.Now:g}", subTitleFont) { Alignment = Element.ALIGN_CENTER });
-        document.Add(Chunk.NEWLINE);
-        document.Add(Chunk.NEWLINE);
-
-        
-        var imageStream = new MemoryStream(qrCodeImage);
-        var image = Image.GetInstance(imageStream);
-
-        
-        image.ScaleToFit(300f, 300f);
-        image.Alignment = Element.ALIGN_CENTER;
-        document.Add(image);
-
-        
-        document.Add(Chunk.NEWLINE);
-        document.Add(Chunk.NEWLINE);
-        var instructionFont = FontFactory.GetFont(FontFactory.HELVETICA, 12, BaseColor.BLACK);
-        document.Add(new Paragraph("Instructions:", instructionFont) { Alignment = Element.ALIGN_CENTER });
-        document.Add(new Paragraph("1. Display this QR code for volunteers to scan when they arrive.", instructionFont) { Alignment = Element.ALIGN_LEFT });
-        document.Add(new Paragraph("2. Volunteers can use the Taw3ny mobile app to scan this code.", instructionFont) { Alignment = Element.ALIGN_LEFT });
-        document.Add(new Paragraph("3. QR code is valid for 5 minutes after scanning.", instructionFont) { Alignment = Element.ALIGN_LEFT });
-        document.Add(new Paragraph("4. Generate a new QR code if this one expires.", instructionFont) { Alignment = Element.ALIGN_LEFT });
-
-        document.Close();
-        return Result.Success(memoryStream.ToArray());
+                page.Content().Column(column =>
+                {
+                    column.Item().AlignCenter().Text("Taw3ny Attendance QR Code").FontSize(18).Bold();
+                    column.Item().PaddingTop(10).AlignCenter().Text($"Charity: {charity.User.FullName}");
+                    column.Item().AlignCenter().Text($"Generated on: {DateTime.Now:g}");
+                    column.Item().PaddingTop(40).AlignCenter().Width(300).Image(qrCodeImage);
+                    column.Item().PaddingTop(40).AlignCenter()
+                        .Text("Volunteers scan this code to check in and out.");
+                });
+            });
+        }).GeneratePdf());
     }
 
     public async Task<bool> ValidateQRCodeAsync(string qrCodeData, string volunteerId)

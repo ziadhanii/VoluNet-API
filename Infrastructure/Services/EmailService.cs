@@ -25,7 +25,7 @@ public class EmailService : IEmailService
         {
             await smtpClient.ConnectAsync(_mailSettings.Host, _mailSettings.Port, SecureSocketOptions.StartTls);
             await smtpClient.AuthenticateAsync(_mailSettings.Email, _mailSettings.Password);
-            await smtpClient.SendAsync(emailMessage);
+            await smtpClient.SendAsync(new MessageSendRequest(emailMessage));
         }
         catch (Exception ex)
         {
@@ -107,4 +107,6 @@ public class EmailService : IEmailService
             }
         }
     }
+
+    private sealed class MessageSendRequest(MimeMessage message) : MailKit.SendRequest(message);
 }
