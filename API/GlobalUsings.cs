@@ -60,3 +60,4 @@ global using Microsoft.AspNetCore.Http.Connections;
 global using Core.DTOs;
 global using Core.DTOs.Statistics;
 global using Core.Common;
+global using Core.Constants;
