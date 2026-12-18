@@ -6,8 +6,8 @@ namespace Core.Interfaces;
 public interface INotificationService
 {
     Task<Notification> AddNotificationAsync(Notification notification);
-    Task<List<NotificationResponse>> GetUserNotificationsAsync(string userId);
-    Task<List<NotificationResponse>> GetUserNotificationsHistory(string userId);
+    Task<PaginatedList<NotificationResponse>> GetUserNotificationsAsync(string userId, int page, int pageSize);
+    Task<PaginatedList<NotificationResponse>> GetUserNotificationsHistory(string userId, int page, int pageSize);
     Task<bool> MarkNotificationAsReadAsync(int notificationId, string userId);
     Task MarkAllNotificationsAsReadAsync(string userId);
     Task<bool> DeleteNotificationAsync(int notificationId, string userId);

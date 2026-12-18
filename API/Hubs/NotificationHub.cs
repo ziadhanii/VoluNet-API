@@ -19,18 +19,17 @@ public class NotificationHub(INotificationService notificationService) : Hub
         await base.OnConnectedAsync();
     }
 
+    private const int PendingPageSize = 20;
+
     private async Task SendPendingNotificationsAsync(string userId)
     {
-        var notifications = await notificationService.GetUserNotificationsAsync(userId);
-        var unreadNotifications = notifications.Where(n => !n.IsRead).ToList();
+        var page = await notificationService.GetUserNotificationsAsync(userId, 1, PendingPageSize);
 
-        foreach (var notification in unreadNotifications)
+        foreach (var notification in page.Items)
         {
             try
             {
                 await Clients.User(userId).SendAsync("ReceiveNotification", notification);
-                
-                await notificationService.MarkNotificationAsReadAsync(notification.Id, userId);
             }
             catch (Exception ex)
             {

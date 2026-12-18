@@ -327,38 +327,51 @@ public class NotificationService(
             }
         }
 
-        await SendNotificationEmailAsync(notification);
 
         return notification;
     }
 
-    public async Task<List<NotificationResponse>> GetUserNotificationsAsync(string userId)
+    public async Task<PaginatedList<NotificationResponse>> GetUserNotificationsAsync(string userId, int page,
+        int pageSize)
     {
-        if (string.IsNullOrEmpty(userId))
-            return [];
+        var criteria = UnreadFor(userId);
+        if (criteria is null)
+            return new PaginatedList<NotificationResponse>([], page, 0, pageSize);
 
-        var spec = new NotificationSpecification(n => n.ReceiverId == userId && !n.IsRead);
-        var unreadNotifications = await unitOfWork.Repository<Notification>().GetAllWithSpecAsync(spec);
+        var repository = unitOfWork.Repository<Notification>();
+        var unread = await repository.GetAllWithSpecAsync(new NotificationSpecification(criteria, page, pageSize));
+        var total = await repository.GetCountWithSpecAsync(new NotificationSpecification(criteria));
 
-        var notifications = unreadNotifications.Select(notification => mapper.Map<NotificationResponse>(notification)).ToList();
+        var notifications = unread.Select(notification => mapper.Map<NotificationResponse>(notification)).ToList();
 
         await realTimeNotifier.SendToUserAsync(userId, "UpdateNotifications", notifications);
-        return notifications;
+
+        return new PaginatedList<NotificationResponse>(notifications, page, total, pageSize);
     }
 
-    public async Task<List<NotificationResponse>> GetUserNotificationsHistory(string userId)
+    public async Task<PaginatedList<NotificationResponse>> GetUserNotificationsHistory(string userId, int page,
+        int pageSize)
     {
-        if (string.IsNullOrEmpty(userId))
-            return [];
+        var criteria = ReadFor(userId);
+        if (criteria is null)
+            return new PaginatedList<NotificationResponse>([], page, 0, pageSize);
 
-        var spec = new NotificationSpecification(n => n.ReceiverId == userId && n.IsRead);
-        var readNotifications = await unitOfWork.Repository<Notification>().GetAllWithSpecAsync(spec);
+        var repository = unitOfWork.Repository<Notification>();
+        var read = await repository.GetAllWithSpecAsync(new NotificationSpecification(criteria, page, pageSize));
+        var total = await repository.GetCountWithSpecAsync(new NotificationSpecification(criteria));
 
-        var notifications = readNotifications.Select(notification => mapper.Map<NotificationResponse>(notification)).ToList();
+        var notifications = read.Select(notification => mapper.Map<NotificationResponse>(notification)).ToList();
 
         await realTimeNotifier.SendToUserAsync(userId, "UpdateNotificationsHistory", notifications);
-        return notifications;
+
+        return new PaginatedList<NotificationResponse>(notifications, page, total, pageSize);
     }
+
+    private static Expression<Func<Notification, bool>>? UnreadFor(string userId)
+        => string.IsNullOrEmpty(userId) ? null : n => n.ReceiverId == userId && !n.IsRead;
+
+    private static Expression<Func<Notification, bool>>? ReadFor(string userId)
+        => string.IsNullOrEmpty(userId) ? null : n => n.ReceiverId == userId && n.IsRead;
 
     public async Task<bool> MarkNotificationAsReadAsync(int notificationId, string userId)
     {

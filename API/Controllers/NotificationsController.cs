@@ -9,31 +9,29 @@ public class NotificationsController(INotificationService notificationService) :
     
     
     [HttpGet]
-    public async Task<IActionResult> GetUserNotifications()
+    public async Task<IActionResult> GetUserNotifications([FromQuery] PagedRequest request)
     {
         var userId = User.GetId();
         if (string.IsNullOrEmpty(userId))
             return Result.Failure(AuthErrors.Unauthorized).ToProblem();
 
-        var notifications = await notificationService.GetUserNotificationsAsync(userId);
+        var notifications = await notificationService.GetUserNotificationsAsync(userId, request.Page,
+            request.PageSize);
 
-        return notifications.Count > 0
-            ? Ok(notifications)
-            : NoContent();
+        return Ok(notifications);
     }
 
     [HttpGet("history")]
-    public async Task<IActionResult> GetNotificationsHistory()
+    public async Task<IActionResult> GetNotificationsHistory([FromQuery] PagedRequest request)
     {
         var userId = User.GetId();
         if (string.IsNullOrEmpty(userId))
             return Result.Failure(AuthErrors.Unauthorized).ToProblem();
 
-        var notifications = await notificationService.GetUserNotificationsHistory(userId);
+        var notifications = await notificationService.GetUserNotificationsHistory(userId, request.Page,
+            request.PageSize);
 
-        return notifications.Count > 0
-            ? Ok(notifications)
-            : NoContent();
+        return Ok(notifications);
     }
 
     
