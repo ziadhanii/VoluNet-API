@@ -36,6 +36,12 @@ public class OpportunityWithCharitySpecifications : BaseSpecifications<Opportuni
              EF.Functions.Like(p.Id.ToString(), "%" + specParams.Search + "%") ||
              EF.Functions.Like(p.Charity.User.FullName.ToLower(), "%" + specParams.Search.ToLower() + "%"))
             && (specParams.Category == null || p.Category == specParams.Category)
+            && (specParams.FromDate == null || p.StartDate >= specParams.FromDate)
+            && (specParams.ToDate == null || p.EndDate <= specParams.ToDate)
+            && (string.IsNullOrEmpty(specParams.Location) ||
+                EF.Functions.Like(p.Location.ToLower(), "%" + specParams.Location.ToLower() + "%"))
+            && (specParams.HasSpace == null || !specParams.HasSpace.Value ||
+                p.VolunteerOpportunities.Count < p.MaxVolunteers)
             && (string.IsNullOrEmpty(charityId) || p.CharityId == charityId)
             && (string.IsNullOrEmpty(charityName) || EF.Functions.Like(p.Charity.User.FullName.ToLower(), "%" + charityName.ToLower() + "%"))
             && (string.IsNullOrEmpty(volunteerId) || p.VolunteerOpportunities.All(vo => vo.VolunteerId != volunteerId))
