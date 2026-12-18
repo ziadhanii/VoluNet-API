@@ -1,3 +1,4 @@
+using Infrastructure.Data.Seed;
 using API.Middleware;
 using API.Identity;
 using API.Filters;
@@ -253,11 +254,11 @@ var userManager = services.GetRequiredService<UserManager<AppUser>>();
 try
 {
     await dbContext.Database.MigrateAsync();
-    await Taw3nyContextSeed.SeedRolesAsync(roleManager);
-    await Taw3nyContextSeed.SeedDataAsync(dbContext, userManager);
-    await Taw3nyContextSeed.SeedDailyTasksData(dbContext);
-    await Taw3nyContextSeed.SeedOpportunitiesAsync(dbContext);
-    await Taw3nyContextSeed.SeedAdminAsync(userManager, roleManager);
+
+    var seedEnabled = app.Configuration.GetValue("SeedData", app.Environment.IsDevelopment());
+    if (seedEnabled)
+        await DatabaseSeeder.SeedAsync(dbContext, userManager, roleManager, app.Configuration,
+            loggerFactory.CreateLogger(nameof(DatabaseSeeder)));
 }
 catch (Exception e)
 {
