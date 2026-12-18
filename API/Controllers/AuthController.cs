@@ -1,6 +1,6 @@
 using API.Abstractions;
-using Core.DTOs.Auth;
 using Core.Common;
+using Core.DTOs.Auth;
 using Core.Errors;
 
 namespace API.Controllers;
@@ -8,12 +8,7 @@ namespace API.Controllers;
 /// <summary>
 /// Controller responsible for authentication-related actions.
 /// </summary>
-public class AuthController(
-    IAuthService authService,
-    UserManager<Volunteer> volunteerManager,
-    UserManager<Charity> charityManager,
-    IOTPService otpService)
-    : BaseApiController
+public class AuthController(IAuthService authService) : BaseApiController
 {
     /// <summary>
     /// Registers a new volunteer.
@@ -23,23 +18,7 @@ public class AuthController(
     [HttpPost("register-volunteer")]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
     public async Task<IActionResult> RegisterVolunteer([FromBody] RegisterVolunteerRequest model)
-    {
-        if (await volunteerManager.FindByEmailAsync(model.Email) != null)
-            return Result.Failure(AuthErrors.EmailAlreadyInUse).ToProblem();
-
-        if (!model.HasAcceptedTerms)
-            return Result.Failure(AuthErrors.TermsNotAccepted).ToProblem();
-
-        var result = await authService.RegisterVolunteerAsync(model);
-
-        if (!result.IsAuthenticated)
-            return Result.Failure(new Error("Auth.RegistrationFailed", result.Message ?? "Registration failed.", 400)).ToProblem();
-
-        if (result.RefreshToken != null)
-            SetRefreshTokenInCookie(result.RefreshToken, result.RefreshTokenExpiration);
-
-        return Ok(result);
-    }
+        => WithRefreshTokenCookie(await authService.RegisterVolunteerAsync(model));
 
     /// <summary>
     /// Registers a new charity.
@@ -49,23 +28,7 @@ public class AuthController(
     [HttpPost("register-charity")]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
     public async Task<IActionResult> RegisterCharity([FromBody] RegisterCharityRequest model)
-    {
-        if (await charityManager.FindByEmailAsync(model.Email) != null)
-            return Result.Failure(AuthErrors.EmailAlreadyInUse).ToProblem();
-
-        if (!model.HasAcceptedTerms)
-            return Result.Failure(AuthErrors.TermsNotAccepted).ToProblem();
-
-        var result = await authService.RegisterCharityAsync(model);
-
-        if (!result.IsAuthenticated)
-            return Result.Failure(new Error("Auth.RegistrationFailed", result.Message ?? "Registration failed.", 400)).ToProblem();
-
-        if (result.RefreshToken != null)
-            SetRefreshTokenInCookie(result.RefreshToken, result.RefreshTokenExpiration);
-
-        return Ok(result);
-    }
+        => WithRefreshTokenCookie(await authService.RegisterCharityAsync(model));
 
     /// <summary>
     /// Logs in a user and generates a token.
@@ -74,17 +37,7 @@ public class AuthController(
     /// <returns>An IActionResult indicating the result of the login.</returns>
     [HttpPost("login")]
     public async Task<IActionResult> Login([FromBody] LoginRequest model)
-    {
-        var result = await authService.LoginAsync(model);
-
-        if (!result.IsAuthenticated)
-            return Result.Failure(AuthErrors.InvalidCredentials).ToProblem();
-
-        if (!string.IsNullOrEmpty(result.RefreshToken))
-            SetRefreshTokenInCookie(result.RefreshToken, result.RefreshTokenExpiration);
-
-        return Ok(result);
-    }
+        => WithRefreshTokenCookie(await authService.LoginAsync(model));
 
     /// <summary>
     /// Changes the user's password.
@@ -93,31 +46,15 @@ public class AuthController(
     /// <returns>An ActionResult indicating the result of the password change.</returns>
     [Authorize]
     [HttpPost("change-password")]
-    public async Task<ActionResult> ChangePassword([FromBody] ChangePasswordRequest password)
-    {
-        var email = User.GetEmail() ?? User.FindFirstValue("Email");
-        if (string.IsNullOrEmpty(email))
-            return Result.Failure(AuthErrors.Unauthorized).ToProblem();
-
-        var result = await authService.ChangePasswordAsync(email, password.CurrentPassword, password.NewPassword);
-
-        return result.Succeeded
-            ? Ok(Result.Success())
-            : Result.Failure(AuthErrors.PasswordChangeFailed).ToProblem();
-    }
+    public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordRequest password)
+        => AsResultEnvelope(await authService.ChangePasswordAsync(User.GetEmail(), password));
 
     /// <summary>
     /// Requests a password reset by sending an OTP to the specified email.
     /// </summary>
     [HttpPost("request-password-reset")]
     public async Task<IActionResult> RequestPasswordReset([FromBody] ForgotPasswordRequest request)
-    {
-        var success = await authService.RequestPasswordResetAsync(request.Email);
-
-        return success
-            ? Ok(Result.Success())
-            : Result.Failure(AuthErrors.UserNotFound).ToProblem();
-    }
+        => AsResultEnvelope(await authService.RequestPasswordResetAsync(request.Email));
 
     /// <summary>
     /// Confirms the OTP and resets the user's password.
@@ -126,13 +63,7 @@ public class AuthController(
     /// <returns>An IActionResult indicating the result of the operation.</returns>
     [HttpPost("confirm-reset-password")]
     public async Task<IActionResult> ConfirmResetPassword([FromBody] ResetPasswordRequest model)
-    {
-        var success = await authService.VerifyOtpAndResetPasswordAsync(model.Email, model.Otp, model.NewPassword);
-
-        return success
-            ? Ok(Result.Success())
-            : Result.Failure(AuthErrors.InvalidOtp).ToProblem();
-    }
+        => AsResultEnvelope(await authService.ResetPasswordAsync(model));
 
     /// <summary>
     /// Verifies an OTP code sent to the user's email.
@@ -141,11 +72,7 @@ public class AuthController(
     /// <returns>An IActionResult indicating whether the OTP is valid.</returns>
     [HttpPost("verify-otp")]
     public async Task<IActionResult> VerifyOtp([FromBody] VerifyOtpRequest model)
-    {
-        return await otpService.VerifyOtpAsync(model.Email, model.Otp)
-            ? Ok(Result.Success())
-            : Result.Failure(AuthErrors.InvalidOtp).ToProblem();
-    }
+        => AsResultEnvelope(await authService.VerifyOtpAsync(model.Email, model.Otp));
 
     /// <summary>
     /// Gets the current authenticated user.
@@ -153,18 +80,8 @@ public class AuthController(
     /// <returns>An ActionResult containing the current user data.</returns>
     [Authorize]
     [HttpGet("current-user")]
-    public async Task<ActionResult> GetCurrentUser()
-    {
-        var email = User.GetEmail();
-        if (string.IsNullOrEmpty(email))
-            return Result.Failure(AuthErrors.Unauthorized).ToProblem();
-
-        var user = await authService.GetCurrentUserAsync(email);
-        if (user == null)
-            return Result.Failure(AuthErrors.UserNotFound).ToProblem();
-
-        return Ok(user);
-    }
+    public async Task<ActionResult<AuthResponse>> GetCurrentUser()
+        => HandleResult(await authService.GetCurrentUserAsync(User.GetEmail()));
 
     /// <summary>
     /// Retrieves a secret message for the authenticated user.
@@ -188,18 +105,10 @@ public class AuthController(
     public async Task<IActionResult> RefreshToken()
     {
         var refreshToken = Request.Cookies["refreshToken"];
-        if (string.IsNullOrEmpty(refreshToken))
-            return Result.Failure(AuthErrors.InvalidToken).ToProblem();
 
-        var result = await authService.RefreshTokenAsync(refreshToken);
-
-        if (!result.IsAuthenticated)
-            return Result.Failure(new Error("Auth.RefreshFailed", result.Message ?? "Invalid token.", 400)).ToProblem();
-
-        if (result.RefreshToken != null)
-            SetRefreshTokenInCookie(result.RefreshToken, result.RefreshTokenExpiration);
-
-        return Ok(result);
+        return string.IsNullOrEmpty(refreshToken)
+            ? HandleResult(Result.Failure(AuthErrors.InvalidToken))
+            : WithRefreshTokenCookie(await authService.RefreshTokenAsync(refreshToken));
     }
 
     /// <summary>
@@ -207,17 +116,7 @@ public class AuthController(
     /// </summary>
     [HttpPost("refresh-token")]
     public async Task<IActionResult> RefreshToken([FromBody] RefreshTokenRequest model)
-    {
-        var result = await authService.RefreshTokenAsync(model.RefreshToken);
-
-        if (!result.IsAuthenticated)
-            return Result.Failure(new Error("Auth.RefreshFailed", result.Message ?? "Invalid token.", 400)).ToProblem();
-
-        if (result.RefreshToken != null)
-            SetRefreshTokenInCookie(result.RefreshToken, result.RefreshTokenExpiration);
-
-        return Ok(result);
-    }
+        => WithRefreshTokenCookie(await authService.RefreshTokenAsync(model.RefreshToken));
 
     /// <summary>
     /// Revokes a user's refresh token.
@@ -230,13 +129,25 @@ public class AuthController(
         var token = model.Token ?? Request.Cookies["refreshToken"];
 
         if (string.IsNullOrEmpty(token))
-            return Result.Failure(AuthErrors.InvalidToken).ToProblem();
+            return HandleResult(Result.Failure(AuthErrors.InvalidToken));
 
-        var result = await authService.RevokeTokenAsync(token);
+        return await authService.RevokeTokenAsync(token)
+            ? AsResultEnvelope(Result.Success())
+            : AsResultEnvelope(Result.Failure(AuthErrors.InvalidToken));
+    }
 
-        return result
-            ? Ok(Result.Success())
-            : Result.Failure(AuthErrors.InvalidToken).ToProblem();
+    private IActionResult AsResultEnvelope(Result result)
+        => result.IsSuccess ? Ok(result) : result.ToProblem();
+
+    private IActionResult WithRefreshTokenCookie(Result<AuthResponse> result)
+    {
+        if (result.IsFailure)
+            return result.ToProblem();
+
+        if (result.Value!.RefreshToken != null)
+            SetRefreshTokenInCookie(result.Value.RefreshToken, result.Value.RefreshTokenExpiration);
+
+        return Ok(result.Value);
     }
 
     private void SetRefreshTokenInCookie(string refreshToken, DateTime expiration)

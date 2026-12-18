@@ -1,3 +1,4 @@
+using Core.Errors;
 using Facebook;
 
 
@@ -16,8 +17,14 @@ public class AuthService(
 {
     private readonly JwtSettings _jwtSettings = jwt.Value;
 
-    public async Task<AuthResponse> RegisterVolunteerAsync(RegisterVolunteerRequest model)
+    public async Task<Result<AuthResponse>> RegisterVolunteerAsync(RegisterVolunteerRequest model)
     {
+        if (await volunteerManager.FindByEmailAsync(model.Email) != null)
+            return Result.Failure<AuthResponse>(AuthErrors.EmailAlreadyInUse);
+
+        if (!model.HasAcceptedTerms)
+            return Result.Failure<AuthResponse>(AuthErrors.TermsNotAccepted);
+
         var volunteer = new Volunteer()
         {
             FullName = model.DisplayName,
@@ -46,11 +53,17 @@ public class AuthService(
         }
 
         await volunteerManager.AddToRoleAsync(volunteer, Roles.Volunteer);
-        return await GenerateAuthModel(volunteer);
+        return Result.Success(await GenerateAuthModel(volunteer));
     }
 
-    public async Task<AuthResponse> RegisterCharityAsync(RegisterCharityRequest model)
+    public async Task<Result<AuthResponse>> RegisterCharityAsync(RegisterCharityRequest model)
     {
+        if (await charityManager.FindByEmailAsync(model.Email) != null)
+            return Result.Failure<AuthResponse>(AuthErrors.EmailAlreadyInUse);
+
+        if (!model.HasAcceptedTerms)
+            return Result.Failure<AuthResponse>(AuthErrors.TermsNotAccepted);
+
         var charity = new Charity()
         {
             FullName = model.CharityName,
@@ -68,20 +81,21 @@ public class AuthService(
 
         if (!result.Succeeded)
         {
-            return new AuthResponse { Message = string.Join(", ", result.Errors.Select(e => e.Description)) };
+            return Result.Failure<AuthResponse>(new Error("Auth.RegistrationFailed",
+                string.Join(", ", result.Errors.Select(e => e.Description)), 400));
         }
 
         await charityManager.AddToRoleAsync(charity, Roles.Charity);
-        return await GenerateAuthModel(charity);
+        return Result.Success(await GenerateAuthModel(charity));
     }
 
-    public async Task<AuthResponse> LoginAsync(LoginRequest model)
+    public async Task<Result<AuthResponse>> LoginAsync(LoginRequest model)
     {
         var user = await accountManager.FindByEmailAsync(model.Email);
         if (user == null || !await accountManager.CheckPasswordAsync(user, model.Password))
-            return new AuthResponse { Message = "Email or Password is incorrect!" };
+            return Result.Failure<AuthResponse>(AuthErrors.InvalidCredentials);
 
-        return await GenerateAuthModel(user);
+        return Result.Success(await GenerateAuthModel(user));
     }
 
     public async Task<AuthResponse> LoginWithGoogleAsync(string idToken)
@@ -148,12 +162,16 @@ public class AuthService(
         }
     }
 
-    public async Task<AuthResponse> GetCurrentUserAsync(string email)
+    public async Task<Result<AuthResponse>> GetCurrentUserAsync(string? email)
     {
-        var user = await accountManager.FindByEmailAsync(email);
-        if (user == null) return null;
+        if (string.IsNullOrEmpty(email))
+            return Result.Failure<AuthResponse>(AuthErrors.Unauthorized);
 
-        return await GenerateAuthModel(user);
+        var user = await accountManager.FindByEmailAsync(email);
+        if (user == null)
+            return Result.Failure<AuthResponse>(AuthErrors.UserNotFound);
+
+        return Result.Success(await GenerateAuthModel(user));
     }
 
     public async Task<List<Volunteer>> GetAllVolunteersAsync()
@@ -162,37 +180,51 @@ public class AuthService(
         return volunteers;
     }
 
-    public async Task<IdentityResult> ChangePasswordAsync(string email, string currentPassword, string newPassword)
+    public async Task<Result> ChangePasswordAsync(string? email, ChangePasswordRequest request)
     {
-        var user = await accountManager.FindByEmailAsync(email);
-        if (user == null) return IdentityResult.Failed(new IdentityError { Description = "User not found." });
+        if (string.IsNullOrEmpty(email))
+            return Result.Failure(AuthErrors.Unauthorized);
 
-        return await accountManager.ChangePasswordAsync(user, currentPassword, newPassword);
+        var user = await accountManager.FindByEmailAsync(email);
+        if (user == null)
+            return Result.Failure(AuthErrors.UserNotFound);
+
+        var result = await accountManager.ChangePasswordAsync(user, request.CurrentPassword, request.NewPassword);
+
+        return result.Succeeded ? Result.Success() : Result.Failure(AuthErrors.PasswordChangeFailed);
     }
 
-    public async Task<bool> RequestPasswordResetAsync(string email)
+    public async Task<Result> RequestPasswordResetAsync(string email)
     {
         var user = await accountManager.FindByEmailAsync(email);
-        if (user == null) return false;
+        if (user == null)
+            return Result.Failure(AuthErrors.UserNotFound);
 
         var otp = await otpService.GenerateOtpAsync(email);
         await emailService.SendOtpEmailAsync(email, otp);
 
-        return true;
+        return Result.Success();
     }
 
-    public async Task<bool> VerifyOtpAndResetPasswordAsync(string email, string otp, string newPassword)
+    public async Task<Result> ResetPasswordAsync(ResetPasswordRequest model)
     {
-        if (!await otpService.VerifyOtpAsync(email, otp)) return false;
+        if (!await otpService.VerifyOtpAsync(model.Email, model.Otp))
+            return Result.Failure(AuthErrors.InvalidOtp);
 
-        var user = await accountManager.FindByEmailAsync(email);
-        if (user == null) return false;
+        var user = await accountManager.FindByEmailAsync(model.Email);
+        if (user == null)
+            return Result.Failure(AuthErrors.InvalidOtp);
 
         var resetToken = await accountManager.GeneratePasswordResetTokenAsync(user);
-        var result = await accountManager.ResetPasswordAsync(user, resetToken, newPassword);
+        var result = await accountManager.ResetPasswordAsync(user, resetToken, model.NewPassword);
 
-        return result.Succeeded;
+        return result.Succeeded ? Result.Success() : Result.Failure(AuthErrors.InvalidOtp);
     }
+
+    public async Task<Result> VerifyOtpAsync(string email, string otp)
+        => await otpService.VerifyOtpAsync(email, otp)
+            ? Result.Success()
+            : Result.Failure(AuthErrors.InvalidOtp);
 
     public async Task<bool> DeleteAccount(string email)
     {
@@ -309,25 +341,19 @@ public class AuthService(
         }
     }
 
-    public async Task<AuthResponse> RefreshTokenAsync(string token)
+    public async Task<Result<AuthResponse>> RefreshTokenAsync(string token)
     {
         var authModel = new AuthResponse();
 
         var user = await accountManager.Users.SingleOrDefaultAsync(u => u.RefreshTokens.Any(t => t.Token == token));
 
         if (user == null)
-        {
-            authModel.Message = "Invalid token";
-            return authModel;
-        }
+            return Result.Failure<AuthResponse>(new Error("Auth.RefreshFailed", "Invalid token", 400));
 
         var refreshToken = user.RefreshTokens.Single(t => t.Token == token);
 
         if (!refreshToken.IsActive)
-        {
-            authModel.Message = "Inactive token";
-            return authModel;
-        }
+            return Result.Failure<AuthResponse>(new Error("Auth.RefreshFailed", "Inactive token", 400));
 
         refreshToken.RevokedOn = DateTime.UtcNow;
 
@@ -347,7 +373,7 @@ public class AuthService(
 
         authModel.RefreshTokenExpiration = newRefreshToken.ExpiresOn;
 
-        return authModel;
+        return Result.Success(authModel);
     }
 
     public async Task<bool> RevokeTokenAsync(string token)

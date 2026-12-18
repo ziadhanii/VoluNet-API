@@ -1,31 +1,32 @@
-using Core.Entities;
+using Core.Common;
+using Core.DTOs.Auth;
 
 namespace Core.Interfaces;
 
 public interface IAuthService
 {
     // Registration
-    Task<AuthResponse> RegisterVolunteerAsync(RegisterVolunteerRequest model);
-    Task<AuthResponse> RegisterCharityAsync(RegisterCharityRequest model);
+    Task<Result<AuthResponse>> RegisterVolunteerAsync(RegisterVolunteerRequest model);
+    Task<Result<AuthResponse>> RegisterCharityAsync(RegisterCharityRequest model);
 
     // Login
-    Task<AuthResponse> LoginAsync(LoginRequest model);
+    Task<Result<AuthResponse>> LoginAsync(LoginRequest model);
     Task<AuthResponse> LoginWithGoogleAsync(string IdToken);
     Task<AuthResponse> LoginWithFacebookAsync(string AccessToken);
     Task<AuthResponse> LoginWithTwitterAsync(string AccessToken, string AccessTokenSecret);
-    
 
     // Token Management
-    Task<AuthResponse> RefreshTokenAsync(string token);
+    Task<Result<AuthResponse>> RefreshTokenAsync(string token);
     Task<bool> RevokeTokenAsync(string token);
 
     // Account Management
-    Task<AuthResponse> GetCurrentUserAsync(string email);
+    Task<Result<AuthResponse>> GetCurrentUserAsync(string? email);
     Task<List<Volunteer>> GetAllVolunteersAsync();
-    Task<IdentityResult> ChangePasswordAsync(string email, string currentPassword, string newPassword);
+    Task<Result> ChangePasswordAsync(string? email, ChangePasswordRequest request);
     Task<bool> DeleteAccount(string email);
 
     // Password Reset
-    Task<bool> RequestPasswordResetAsync(string email);
-    Task<bool> VerifyOtpAndResetPasswordAsync(string email, string otp, string newPassword);
+    Task<Result> RequestPasswordResetAsync(string email);
+    Task<Result> ResetPasswordAsync(ResetPasswordRequest model);
+    Task<Result> VerifyOtpAsync(string email, string otp);
 }
