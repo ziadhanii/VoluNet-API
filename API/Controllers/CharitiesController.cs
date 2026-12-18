@@ -43,8 +43,18 @@ public class CharitiesController(ICharityService charityService) : BaseApiContro
     
     
     [HttpGet]
-    public async Task<ActionResult<PaginatedList<CharityResponse>>> GetCharities([FromQuery] PagedRequest specParams)
-        => Ok(await charityService.GetCharitiesAsync(specParams));
+    public async Task<IActionResult> GetCharities([FromQuery] PagedRequest specParams, [FromQuery] bool mine = false)
+    {
+        if (!mine)
+            return Ok(await charityService.GetCharitiesAsync(specParams));
+
+        var result = await charityService.GetMyPermanentCharitiesAsync(User.GetId());
+
+        if (result.IsFailure)
+            return result.ToProblem();
+
+        return result.Value!.Any() ? Ok(result.Value) : NoContent();
+    }
 
     
     
@@ -66,7 +76,7 @@ public class CharitiesController(ICharityService charityService) : BaseApiContro
     
     
     
-    [HttpPost("join/{id}")]
+    [HttpPost("{id}/membership")]
     [Authorize(Roles = Roles.Volunteer)]
     public async Task<IActionResult> JoinAsPermanentMember(string id)
     {
@@ -79,7 +89,7 @@ public class CharitiesController(ICharityService charityService) : BaseApiContro
     
     
     
-    [HttpDelete("leave/{id}")]
+    [HttpDelete("{id}/membership")]
     [Authorize(Roles = Roles.Volunteer)]
     public async Task<IActionResult> LeaveCharity(string id)
     {
@@ -89,23 +99,6 @@ public class CharitiesController(ICharityService charityService) : BaseApiContro
     }
 
     
-    
-    
-    
-    
-    
-    [HttpGet("my-charities")]
-    [Authorize(Roles = Roles.Volunteer)]
-    public async Task<ActionResult<List<CharityResponse>>> GetMyPermanentCharities()
-    {
-        var result = await charityService.GetMyPermanentCharitiesAsync(User.GetId());
-
-        if (result.IsFailure)
-            return result.ToProblem();
-
-        return result.Value!.Any() ? Ok(result.Value) : NoContent();
-    }
-
     
     
     
@@ -123,7 +116,7 @@ public class CharitiesController(ICharityService charityService) : BaseApiContro
     
     
     
-    [HttpGet("volunteer-counts")]
+    [HttpGet("counts")]
     [ProducesResponseType(typeof(List<CharityVolunteerCountResponse>), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
