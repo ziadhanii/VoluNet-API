@@ -4,7 +4,6 @@ namespace Infrastructure.Services;
 public class CharityService(
     IUnitOfWork unitOfWork,
     IMapper mapper,
-    INotificationDispatcher notificationDispatcher,
     IImageService imageService)
     : ICharityService
 {
@@ -75,13 +74,10 @@ public class CharityService(
         };
 
         await unitOfWork.Repository<VolunteerInCharity>().AddAsync(newMembership);
-        await unitOfWork.CompleteAsync();
+        charity.Raise(new VolunteerJoinedCharityEvent(charity.Id, charity.User.FullName, volunteerId,
+            volunteerFullName));
 
-        await notificationDispatcher.DispatchAsync(new NotificationEvent(
-            charity.Id,
-            "انضمام متطوع",
-            $"{volunteerFullName} has joined your charity '{charity.User.FullName}'.",
-            SenderId: volunteerId));
+        await unitOfWork.CompleteAsync();
 
         return Result.Success();
     }
@@ -103,13 +99,9 @@ public class CharityService(
             return Result.Failure(CharityErrors.NotMember);
 
         unitOfWork.Repository<VolunteerInCharity>().Delete(membership);
-        await unitOfWork.CompleteAsync();
+        charity.Raise(new VolunteerLeftCharityEvent(charity.Id, charity.User.FullName, volunteerId));
 
-        await notificationDispatcher.DispatchAsync(new NotificationEvent(
-            charity.Id,
-            "مغادرة متطوع",
-            $"The volunteer {volunteerId} has left the charity: {charity.User.FullName}.",
-            SenderId: volunteerId));
+        await unitOfWork.CompleteAsync();
 
         return Result.Success();
     }

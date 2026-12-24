@@ -5,7 +5,6 @@ namespace Infrastructure.Services;
 public class RewardService(
     IUnitOfWork unitOfWork,
     IImageService imageService,
-    INotificationDispatcher notificationDispatcher,
     IMapper mapper) : IRewardService
 {
     public async Task<Result<int>> GetVolunteerPointsAsync(string volunteerId)
@@ -51,13 +50,10 @@ public class RewardService(
 
         unitOfWork.Repository<Volunteer>().Update(volunteer);
         await unitOfWork.Repository<VolunteerReward>().AddAsync(volunteerReward);
-        await unitOfWork.CompleteAsync();
+        reward.Raise(new RewardRedeemedEvent(volunteerId, volunteer.User.FullName, reward.Name,
+            reward.PointsRequired));
 
-        await notificationDispatcher.DispatchAsync(new NotificationEvent(
-            volunteerId,
-            "استبدال مكافأة",
-            $"تم استبدال المكافأة: {reward.Name}. خُصم {reward.PointsRequired} من نقاطك.",
-            ReceiverName: volunteer.User.FullName) { Category = NotificationCategory.Rewards });
+        await unitOfWork.CompleteAsync();
 
         return Result.Success();
     }

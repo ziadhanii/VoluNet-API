@@ -4,8 +4,7 @@ namespace Infrastructure.Services;
 
 public class VolunteerService(
     IUnitOfWork unitOfWork,
-    IEmailService emailService,
-    INotificationDispatcher notificationDispatcher,
+    INotificationChannelSelector channelSelector,
     TypeAdapterConfig mapperConfig)
     : IVolunteerService
 {
@@ -48,27 +47,12 @@ public class VolunteerService(
         if (volunteer == null)
             return Result.Failure(VolunteerErrors.NotFound);
 
-        switch (request.Type)
-        {
-            case NotifyType.Notification:
-                await notificationDispatcher.DispatchAsync(new NotificationEvent(
-                    volunteer.Id,
-                    request.Title,
-                    request.Message,
-                    SenderId: charityId,
-                    ReceiverName: volunteer.User?.FullName));
+        var channel = channelSelector.Resolve(request.Type);
+        if (channel.IsFailure)
+            return Result.Failure(channel.Error);
 
-                return Result.Success();
-
-            case NotifyType.Email:
-                var sent = await emailService.SendEmailAsync(volunteer.User?.Email ?? string.Empty, request.Title,
-                    request.Message);
-
-                return sent.IsFailure ? Result.Failure(sent.Error) : Result.Success();
-
-            default:
-                return Result.Failure(NotificationErrors.InvalidType);
-        }
+        return await channel.Value.DeliverAsync(new NotificationMessage(volunteer.Id, volunteer.User?.Email,
+            volunteer.User?.FullName, request.Title, request.Message, charityId));
     }
 
     public async Task<Result<VolunteerResponse>> GetVolunteerByIdAsync(string volunteerId, string? charityId)

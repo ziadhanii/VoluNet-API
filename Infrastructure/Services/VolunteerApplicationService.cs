@@ -5,7 +5,6 @@ namespace Infrastructure.Services;
 public class VolunteerApplicationService(
     IUnitOfWork unitOfWork,
     IMapper mapper,
-    INotificationDispatcher notificationDispatcher,
     IAttendanceRecordService attendanceRecordService)
     : IVolunteerApplicationService
 {
@@ -82,24 +81,14 @@ public class VolunteerApplicationService(
             Status = VolunteerOpportunityStatus.Pending
         };
 
+        var charity = await unitOfWork.Repository<Charity>().GetByIdAsync(opportunity.CharityId);
+
+        application.Raise(new ApplicationSubmittedEvent(opportunity.CharityId,
+            charity?.User.FullName ?? "الجمعية غير محددة", volunteerId, volunteerName, opportunity.Title,
+            charity?.User.PictureUrl));
+
         await unitOfWork.Repository<VolunteerInOpportunity>().AddAsync(application);
         await unitOfWork.CompleteAsync();
-
-        var charityMessage = $"قام {volunteerName} بالتقديم لفرصتك: {opportunity.Title}.";
-        var volunteerMessage =
-            $"لقد قدمت طلبك لفرصة: '{opportunity.Title}' . نأمل أن يتم النظر في طلبك والموافقة عليه قريبًا. شكرًا لاهتمامك ومشاركتك.";
-
-        var charity = await unitOfWork.Repository<Charity>().GetByIdAsync(opportunity.CharityId);
-        var charityName = charity?.User.FullName ?? "الجمعية غير محددة";
-
-        await notificationDispatcher.DispatchAsync(new[]
-        {
-            new NotificationEvent(opportunity.CharityId, "طلب تطوع جديد", charityMessage,
-                SenderId: volunteerId, ReceiverName: charityName, SenderName: volunteerName) { Category = NotificationCategory.Applications },
-            new NotificationEvent(volunteerId, "تقديم طلب تطوع", volunteerMessage,
-                SenderId: opportunity.CharityId, ReceiverName: volunteerName, SenderName: charityName,
-                SenderPictureUrl: charity?.User.PictureUrl) { Category = NotificationCategory.Applications }
-        });
 
         return Result.Success();
     }
@@ -136,17 +125,13 @@ public class VolunteerApplicationService(
 
         volunteerApplication.RejectionReason = request.RejectionReason;
         unitOfWork.Repository<VolunteerInOpportunity>().Update(volunteerApplication);
-        await unitOfWork.CompleteAsync();
-
         var charity = await unitOfWork.Repository<Charity>().GetByIdAsync(volunteerApplication.Opportunity.CharityId);
-        var charityName = charity?.User.FullName ?? "الجمعية غير محددة";
-        await notificationDispatcher.DispatchAsync(new NotificationEvent(
-            volunteerApplication.VolunteerId,
-            "ايضاح سبب رفض طلب تطوع",
-            "تم ايضاح سبب رفض طلبك للتطوع في فرصة: " + volunteerApplication.Opportunity.Title,
-            SenderId: charity?.Id,
-            ReceiverName: volunteerApplication.Volunteer.User.FullName,
-            SenderName: charityName) { Category = NotificationCategory.Applications });
+
+        volunteerApplication.Raise(new ApplicationRejectionReasonSetEvent(volunteerApplication.VolunteerId,
+            volunteerApplication.Volunteer.User.FullName, charity?.Id,
+            charity?.User.FullName ?? "الجمعية غير محددة", volunteerApplication.Opportunity.Title));
+
+        await unitOfWork.CompleteAsync();
 
         return Result.Success();
     }
@@ -170,21 +155,13 @@ public class VolunteerApplicationService(
         if (application.Status != VolunteerOpportunityStatus.Pending)
             return Result.Failure(VolunteerApplicationErrors.CannotCancelNonPending);
 
+        var charity = await unitOfWork.Repository<Charity>().GetByIdAsync(opportunity.CharityId);
+
+        application.Raise(new ApplicationCancelledEvent(opportunity.CharityId,
+            charity?.User.FullName ?? "الجمعية غير محددة", volunteerId, volunteerName, opportunity.Title));
+
         unitOfWork.Repository<VolunteerInOpportunity>().Delete(application);
         await unitOfWork.CompleteAsync();
-
-        var charity = await unitOfWork.Repository<Charity>().GetByIdAsync(opportunity.CharityId);
-        var charityName = charity?.User.FullName ?? "الجمعية غير محددة";
-
-        await notificationDispatcher.DispatchAsync(new[]
-        {
-            new NotificationEvent(opportunity.CharityId, "تقديم تطوع",
-                $"قام {volunteerName} بإلغاء تقديمه لفرصة: {opportunity.Title}.",
-                SenderId: volunteerId, ReceiverName: charityName, SenderName: volunteerName) { Category = NotificationCategory.Applications },
-            new NotificationEvent(volunteerId, "تقديم تطوع",
-                $"لقد قمت بإلغاء تقديمك لفرصة: '{opportunity.Title}' . نتمنى لك التوفيق في فرص قادمة.",
-                SenderId: opportunity.CharityId, ReceiverName: volunteerName, SenderName: charityName) { Category = NotificationCategory.Applications }
-        });
 
         return Result.Success();
     }
@@ -221,15 +198,11 @@ public class VolunteerApplicationService(
         var charity = await unitOfWork.Repository<Charity>().GetByIdAsync(volunteerApplication.Opportunity.CharityId);
         var charityName = charity?.User.FullName ?? "الجمعية غير محددة";
 
-        await unitOfWork.CompleteAsync();
+        volunteerApplication.Raise(new VolunteerRatedEvent(volunteerApplication.VolunteerId,
+            volunteerApplication.Volunteer.User.FullName, charity?.Id, charityName,
+            volunteerApplication.Opportunity.Title));
 
-        await notificationDispatcher.DispatchAsync(new NotificationEvent(
-            volunteerApplication.VolunteerId,
-            "تقييم مشاركة",
-            "تم تقييمك مشاركتك في فرصة: " + volunteerApplication.Opportunity.Title,
-            SenderId: charity?.Id,
-            ReceiverName: volunteerApplication.Volunteer.User.FullName,
-            SenderName: charityName) { Category = NotificationCategory.Applications });
+        await unitOfWork.CompleteAsync();
 
         return Result.Success();
     }
@@ -265,15 +238,11 @@ public class VolunteerApplicationService(
         var charity = await unitOfWork.Repository<Charity>().GetByIdAsync(volunteerApplication.Opportunity.CharityId);
         var charityName = charity?.User.FullName ?? "الجمعية غير محددة";
 
-        await unitOfWork.CompleteAsync();
+        volunteerApplication.Raise(new ApplicationStatusChangedEvent(volunteerApplication.VolunteerId,
+            volunteerApplication.Volunteer.User.FullName, charity?.Id, charityName,
+            volunteerApplication.Opportunity.Title, notificationTitle, messagePrefix));
 
-        await notificationDispatcher.DispatchAsync(new NotificationEvent(
-            volunteerApplication.VolunteerId,
-            notificationTitle,
-            messagePrefix + volunteerApplication.Opportunity.Title,
-            SenderId: charity?.Id,
-            ReceiverName: volunteerApplication.Volunteer.User.FullName,
-            SenderName: charityName) { Category = NotificationCategory.Applications });
+        await unitOfWork.CompleteAsync();
 
         return Result.Success();
     }

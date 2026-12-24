@@ -31,18 +31,13 @@ public class AttendanceCheckInService(
             Notes = notes
         };
 
+        attendance.Raise(new AttendanceCheckedInEvent(charityId, volunteerId, volunteer.User?.FullName));
+
         await unitOfWork.Repository<Attendance>().AddAsync(attendance);
         await unitOfWork.CompleteAsync();
 
         attendance.Volunteer = volunteer;
         attendance.Charity = charity;
-
-        await notificationDispatcher.DispatchAsync(new NotificationEvent(
-            charityId,
-            "حضور متطوع",
-            $"{volunteer.User?.FullName} سجّل حضوره الآن.",
-            SenderId: volunteerId,
-            SenderName: volunteer.User?.FullName) { Category = NotificationCategory.Attendance });
 
         return Result.Success(mapper.Map<AttendanceResponse>(attendance));
     }

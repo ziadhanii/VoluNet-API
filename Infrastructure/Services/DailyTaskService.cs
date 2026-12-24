@@ -144,13 +144,9 @@ public class DailyTaskService(
         volunteer.TotalPoints += task.Hours;
         volunteer.HoursForDailyTasks = (volunteer.HoursForDailyTasks ?? 0) + task.Hours;
 
-        await unitOfWork.CompleteAsync();
+        task.Raise(new DailyTaskCompletedEvent(volunteer.Id, volunteer.User.FullName, task.Title, task.Hours));
 
-        await notificationDispatcher.DispatchAsync(new NotificationEvent(
-            volunteer.Id,
-            "إتمام مهمة",
-            $"تم تسجيل إتمام المهمة: {task.Title}. أضيفت {task.Hours} ساعة إلى رصيدك.",
-            ReceiverName: volunteer.User.FullName));
+        await unitOfWork.CompleteAsync();
 
         return Result.Success();
     }

@@ -1,5 +1,6 @@
 using Mscc.GenerativeAI;
 using Infrastructure.Handlers;
+using Infrastructure.Services.Channels;
 using StackExchange.Redis;
 
 namespace API.Extensions;
@@ -28,6 +29,9 @@ public static class ApplicationServicesExtensions
         services.AddSingleton<IEmailTemplateRenderer, EmailTemplateRenderer>();
         services.AddScoped<INotificationService, NotificationService>();
         services.AddScoped<INotificationDispatcher, NotificationDispatcher>();
+        services.AddScoped<INotificationChannel, InAppNotificationChannel>();
+        services.AddScoped<INotificationChannel, EmailNotificationChannel>();
+        services.AddScoped<INotificationChannelSelector, NotificationChannelSelector>();
         services.AddScoped<IDomainEventDispatcher, DomainEventDispatcher>();
         services.AddScoped<IDomainEventHandler<VolunteerRegisteredEvent>, VolunteerRegisteredEventHandler>();
         services.AddScoped<IDomainEventHandler<CharityRegisteredEvent>, CharityRegisteredEventHandler>();

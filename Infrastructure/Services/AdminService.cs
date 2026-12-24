@@ -48,12 +48,9 @@ public class AdminService(
             return Result.Failure(OpportunityErrors.NotFound);
 
         unitOfWork.Repository<Opportunity>().Delete(opportunity);
-        await unitOfWork.CompleteAsync();
+        opportunity.Raise(new OpportunitySuspendedEvent(opportunity.CharityId, opportunity.Title, reason));
 
-        await notificationDispatcher.DispatchAsync(new NotificationEvent(
-            opportunity.CharityId,
-            "إيقاف فرصة",
-            $"تم إيقاف الفرصة: {opportunity.Title}. السبب: {reason}"));
+        await unitOfWork.CompleteAsync();
 
         return Result.Success();
     }
@@ -70,14 +67,11 @@ public class AdminService(
 
         
         
+        user.Raise(new AccountSuspendedEvent(userId, reason));
+
         var deleted = await userManager.DeleteAsync(user);
         if (!deleted.Succeeded)
             return Result.Failure(new Error("Admin.SuspendFailed", "The account could not be suspended.", 500));
-
-        await notificationDispatcher.DispatchAsync(new NotificationEvent(
-            userId,
-            "إيقاف الحساب",
-            $"تم إيقاف حسابك. السبب: {reason}"));
 
         return Result.Success();
     }
@@ -104,14 +98,10 @@ public class AdminService(
         charity.VerificationReason = reason;
 
         unitOfWork.Repository<Charity>().Update(charity);
-        await unitOfWork.CompleteAsync();
+        charity.Raise(new CharityVerificationDecidedEvent(charityId,
+            decision == CharityVerificationStatus.Approved, reason));
 
-        await notificationDispatcher.DispatchAsync(new NotificationEvent(
-            charityId,
-            decision == CharityVerificationStatus.Approved ? "تم توثيق الجمعية" : "رفض توثيق الجمعية",
-            decision == CharityVerificationStatus.Approved
-                ? "تم توثيق جمعيتك، ويمكنك الآن نشر الفرص."
-                : $"تم رفض طلب التوثيق. السبب: {reason}"));
+        await unitOfWork.CompleteAsync();
 
         return Result.Success();
     }
@@ -187,12 +177,9 @@ public class AdminService(
         opportunity.DeletedAt = null;
 
         unitOfWork.Repository<Opportunity>().Update(opportunity);
-        await unitOfWork.CompleteAsync();
+        opportunity.Raise(new OpportunityRestoredEvent(opportunity.CharityId, opportunity.Title));
 
-        await notificationDispatcher.DispatchAsync(new NotificationEvent(
-            opportunity.CharityId,
-            "إعادة فرصة",
-            $"تم إعادة الفرصة: {opportunity.Title}."));
+        await unitOfWork.CompleteAsync();
 
         return Result.Success();
     }
@@ -237,15 +224,11 @@ public class AdminService(
 
         user.IsDeleted = false;
         user.DeletedAt = null;
+        user.Raise(new AccountReactivatedEvent(userId));
 
         var updated = await userManager.UpdateAsync(user);
         if (!updated.Succeeded)
             return Result.Failure(new Error("Admin.RestoreFailed", "The account could not be restored.", 500));
-
-        await notificationDispatcher.DispatchAsync(new NotificationEvent(
-            userId,
-            "إعادة تنشيط الحساب",
-            "تم إعادة تنشيط حسابك، ويمكنك استخدام المنصة من جديد."));
 
         return Result.Success();
     }

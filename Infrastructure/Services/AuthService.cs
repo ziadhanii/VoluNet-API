@@ -8,7 +8,6 @@ public class AuthService(
     IOTPService otpService,
     IConfiguration config,
     ILogger<AuthService> logger,
-    INotificationDispatcher notificationDispatcher,
     IUnitOfWork unitOfWork,
     IMapper mapper,
     ITokenService tokenService)
@@ -34,13 +33,9 @@ public class AuthService(
         await accountManager.AddToRoleAsync(user, Roles.Volunteer);
 
         await unitOfWork.Repository<Volunteer>().AddAsync(new Volunteer { Id = user.Id, Governorate = model.Governorate });
-        await unitOfWork.CompleteAsync();
+        user.Raise(new VolunteerRegisteredEvent(user.Id, user.FullName));
 
-        await notificationDispatcher.DispatchAsync(new NotificationEvent(
-            user.Id,
-            "أهلاً بك في تطوعي",
-            $"أهلاً {user.FullName}، تم إنشاء حسابك بنجاح. ابدأ بالتقديم على الفرص القريبة منك.",
-            ReceiverName: user.FullName) { Category = NotificationCategory.Account });
+        await unitOfWork.CompleteAsync();
 
         await SendVerificationCodeAsync(user);
 
@@ -74,13 +69,9 @@ public class AuthService(
             WebsiteUrl = model.WebsiteUrl,
             RegistrationNumber = model.RegistrationNumber
         });
-        await unitOfWork.CompleteAsync();
+        user.Raise(new CharityRegisteredEvent(user.Id, user.FullName));
 
-        await notificationDispatcher.DispatchAsync(new NotificationEvent(
-            user.Id,
-            "أهلاً بك في تطوعي",
-            $"أهلاً {user.FullName}، تم إنشاء حساب الجمعية. انشر أول فرصة تطوع لتبدأ.",
-            ReceiverName: user.FullName) { Category = NotificationCategory.Account });
+        await unitOfWork.CompleteAsync();
 
         await SendVerificationCodeAsync(user);
 
