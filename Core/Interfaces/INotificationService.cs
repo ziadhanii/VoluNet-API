@@ -1,6 +1,6 @@
-using Core.DTOs.Notification;
+using Core.Contracts.Requests.Notification;
 
-using Core.DTOs.Notification;
+using Core.Contracts.Requests.Notification;
 namespace Core.Interfaces;
 
 public interface INotificationService

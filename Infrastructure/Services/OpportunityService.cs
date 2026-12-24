@@ -1,5 +1,5 @@
 
-using Core.DTOs.Opportunity;
+using Core.Contracts.Requests.Opportunity;
 namespace Infrastructure.Services;
 
 public class OpportunityService(

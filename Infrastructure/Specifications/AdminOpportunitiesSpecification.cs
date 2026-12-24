@@ -1,4 +1,4 @@
-using Core.DTOs.Admin;
+using Core.Contracts.Requests.Admin;
 
 namespace Infrastructure.Specifications;
 

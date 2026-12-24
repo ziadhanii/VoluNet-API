@@ -1,0 +1,12 @@
+namespace Core.Contracts.Responses.Reward;
+
+public class VolunteerRewardResponse
+{
+    public int Id { get; set; }
+    public string RewardName { get; set; }
+    public string Description { get; set; }
+    public string PictureUrl { get; set; }
+    public DateTime EarnedAt { get; set; }
+    public bool IsRedeemed { get; set; }
+    public DateTime? RedeemedAt { get; set; }
+}

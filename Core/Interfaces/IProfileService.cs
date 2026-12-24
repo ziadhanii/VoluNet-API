@@ -1,6 +1,6 @@
-using Core.DTOs.Profile;
+using Core.Contracts.Requests.Profile;
 
-using Core.DTOs.Profile;
+using Core.Contracts.Requests.Profile;
 namespace Core.Interfaces;
 
 public interface IProfileService

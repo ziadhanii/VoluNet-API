@@ -1,6 +1,6 @@
 using API.Caching;
 using Core.Caching;
-using Core.DTOs.Dashboard;
+using Core.Contracts.Requests.Dashboard;
 using Core.Interfaces;
 
 namespace API.Controllers;

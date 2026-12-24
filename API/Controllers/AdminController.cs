@@ -1,6 +1,6 @@
-using Core.DTOs.Admin;
+using Core.Contracts.Requests.Admin;
 
-using Core.DTOs.Admin;
+using Core.Contracts.Requests.Admin;
 namespace API.Controllers;
 
 public class AdminController(IAdminService adminService) : BaseApiController

@@ -1,6 +1,6 @@
-using Core.DTOs.Profile;
+using Core.Contracts.Requests.Profile;
 
-using Core.DTOs.Profile;
+using Core.Contracts.Requests.Profile;
 namespace Infrastructure.Services;
 
 public class ProfileService(

@@ -1,6 +1,6 @@
-using Core.DTOs.DailyTask;
+using Core.Contracts.Requests.DailyTask;
 
-using Core.DTOs.DailyTask;
+using Core.Contracts.Requests.DailyTask;
 namespace Core.Interfaces;
 
 public interface IDailyTaskService

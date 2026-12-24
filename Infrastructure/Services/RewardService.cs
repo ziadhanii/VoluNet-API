@@ -1,6 +1,6 @@
-using Core.DTOs.Reward;
+using Core.Contracts.Requests.Reward;
 
-using Core.DTOs.Reward;
+using Core.Contracts.Requests.Reward;
 namespace Infrastructure.Services;
 
 public class RewardService(

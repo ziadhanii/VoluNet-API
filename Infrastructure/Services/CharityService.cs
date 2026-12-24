@@ -1,6 +1,6 @@
-using Core.DTOs.Charity;
+using Core.Contracts.Requests.Charity;
 
-using Core.DTOs.Charity;
+using Core.Contracts.Requests.Charity;
 namespace Infrastructure.Services;
 
 public class CharityService(

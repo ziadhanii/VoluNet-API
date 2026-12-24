@@ -1,6 +1,6 @@
-using Core.DTOs.Charity;
+using Core.Contracts.Requests.Charity;
 
-using Core.DTOs.Charity;
+using Core.Contracts.Requests.Charity;
 namespace Core.Interfaces;
 
 public interface ICharityService

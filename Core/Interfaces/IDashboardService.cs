@@ -1,4 +1,4 @@
-using Core.DTOs.Dashboard;
+using Core.Contracts.Requests.Dashboard;
 
 namespace Core.Interfaces;
 

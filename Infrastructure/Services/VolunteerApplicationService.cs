@@ -1,6 +1,6 @@
-using Core.DTOs.VolunteerOpportunity;
+using Core.Contracts.Requests.VolunteerOpportunity;
 
-using Core.DTOs.VolunteerOpportunity;
+using Core.Contracts.Requests.VolunteerOpportunity;
 namespace Infrastructure.Services;
 
 public class VolunteerApplicationService(

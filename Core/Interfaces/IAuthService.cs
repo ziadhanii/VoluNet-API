@@ -1,6 +1,6 @@
-using Core.DTOs.Auth;
+using Core.Contracts.Requests.Auth;
 
-using Core.DTOs.Auth;
+using Core.Contracts.Requests.Auth;
 namespace Core.Interfaces;
 
 public interface IAuthService
