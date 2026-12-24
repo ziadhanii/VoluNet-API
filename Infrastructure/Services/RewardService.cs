@@ -62,7 +62,25 @@ public class RewardService(
         return Result.Success();
     }
 
-    public async Task<Result<IEnumerable<RewardResponse>>> GetAvailableRewardsAsync(string volunteerId)
+    public async Task<Result<ListingResult>> GetRewardListingAsync(string volunteerId, bool onlyMine)
+    {
+        if (onlyMine)
+        {
+            var redeemed = await GetVolunteerRewardsAsync(volunteerId);
+
+            return redeemed.IsSuccess
+                ? Result.Success(new ListingResult(redeemed.Value!, true))
+                : Result.Failure<ListingResult>(redeemed.Error);
+        }
+
+        var available = await GetAvailableRewardsAsync(volunteerId);
+
+        return available.IsSuccess
+            ? Result.Success(new ListingResult(available.Value!, true))
+            : Result.Failure<ListingResult>(available.Error);
+    }
+
+    private async Task<Result<IEnumerable<RewardResponse>>> GetAvailableRewardsAsync(string volunteerId)
     {
         var volunteer = await unitOfWork.Repository<Volunteer>().GetByIdAsync(volunteerId);
         if (volunteer is null)
@@ -78,7 +96,7 @@ public class RewardService(
         return Result.Success(mapper.Map<IEnumerable<RewardResponse>>(rewards));
     }
 
-    public async Task<Result<IEnumerable<VolunteerRewardResponse>>> GetVolunteerRewardsAsync(string volunteerId)
+    private async Task<Result<IEnumerable<VolunteerRewardResponse>>> GetVolunteerRewardsAsync(string volunteerId)
     {
         var specification = new VolunteerRewardSpecification(vr => vr.VolunteerId == volunteerId);
         var rewards = await unitOfWork.Repository<VolunteerReward>().GetAllWithSpecAsync(specification);

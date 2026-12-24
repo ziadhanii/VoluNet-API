@@ -42,14 +42,7 @@ public class CharitiesController(ICharityService charityService) : BaseApiContro
     [HttpGet]
     public async Task<IActionResult> GetCharities([FromQuery] PagedRequest specificationParams, [FromQuery] bool mine = false)
     {
-        if (!mine)
-        {
-            var all = await charityService.GetCharitiesAsync(specificationParams);
-
-            return all.IsSuccess ? Ok(all.Value) : all.ToProblem();
-        }
-
-        var result = await charityService.GetMyPermanentCharitiesAsync(User.GetId());
+        var result = await charityService.GetCharityListingAsync(specificationParams, User.GetId(), mine);
 
         return result.ToOkOrNoContent();
     }

@@ -10,10 +10,8 @@ public class DailyTasksController(IDailyTaskService dailyTaskService) : BaseApiC
     [HttpGet]
     public async Task<IActionResult> GetDailyTasks([FromQuery] bool completedByMe = false)
     {
-        if (!completedByMe)
-            return (await dailyTaskService.GetDailyTasksAsync(User.GetVolunteerEmail())).ToOkOrNoContent();
-
-        var result = await dailyTaskService.GetVolunteerCompletedTasksAsync(User.GetEmail());
+        var result = await dailyTaskService.GetDailyTasksAsync(completedByMe, User.GetEmail(),
+            User.IsInRole(Roles.Volunteer));
 
         return result.ToOkOrNoContent();
     }

@@ -8,7 +8,26 @@ public class CharityService(
     IImageService imageService)
     : ICharityService
 {
-    public async Task<Result<PaginatedList<CharityResponse>>> GetCharitiesAsync(PagedRequest specificationParams)
+    public async Task<Result<ListingResult>> GetCharityListingAsync(PagedRequest specificationParams,
+        string? volunteerId, bool onlyMine)
+    {
+        if (!onlyMine)
+        {
+            var all = await GetCharitiesAsync(specificationParams);
+
+            return all.IsSuccess
+                ? Result.Success(new ListingResult(all.Value!, true))
+                : Result.Failure<ListingResult>(all.Error);
+        }
+
+        var memberships = await GetMyPermanentCharitiesAsync(volunteerId);
+
+        return memberships.IsSuccess
+            ? Result.Success(new ListingResult(memberships.Value!, memberships.Value!.Count > 0))
+            : Result.Failure<ListingResult>(memberships.Error);
+    }
+
+    private async Task<Result<PaginatedList<CharityResponse>>> GetCharitiesAsync(PagedRequest specificationParams)
     {
         var specification = new CharitySpecification(specificationParams);
 
@@ -95,7 +114,7 @@ public class CharityService(
         return Result.Success();
     }
 
-    public async Task<Result<List<CharityResponse>>> GetMyPermanentCharitiesAsync(string? volunteerId)
+    private async Task<Result<List<CharityResponse>>> GetMyPermanentCharitiesAsync(string? volunteerId)
     {
         if (string.IsNullOrWhiteSpace(volunteerId))
             return Result.Failure<List<CharityResponse>>(AuthErrors.Unauthorized);

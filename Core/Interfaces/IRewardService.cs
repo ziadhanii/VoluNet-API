@@ -6,8 +6,7 @@ public interface IRewardService
 {
     Task<Result<int>> GetVolunteerPointsAsync(string volunteerId);
     Task<Result> RedeemRewardAsync(string volunteerId, int rewardId);
-    Task<Result<IEnumerable<RewardResponse>>> GetAvailableRewardsAsync(string volunteerId);
-    Task<Result<IEnumerable<VolunteerRewardResponse>>> GetVolunteerRewardsAsync(string volunteerId);
+    Task<Result<ListingResult>> GetRewardListingAsync(string volunteerId, bool onlyMine);
     Task<Result> CreateRewardAsync(CreateRewardRequest request);
     Task<Result> UpdateRewardAsync(int id, UpdateRewardRequest request);
     Task<Result> DeleteRewardAsync(int rewardId);

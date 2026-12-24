@@ -11,7 +11,15 @@ public class DailyTaskService(
     INotificationDispatcher notificationDispatcher)
     : IDailyTaskService
 {
-    public async Task<Result<IEnumerable<DailyTaskResponse>>> GetDailyTasksAsync(string? volunteerEmail)
+    public async Task<Result<IEnumerable<DailyTaskResponse>>> GetDailyTasksAsync(bool completedByMe, string? email,
+        bool isVolunteer)
+    {
+        return completedByMe
+            ? await GetVolunteerCompletedTasksAsync(email)
+            : await GetAvailableDailyTasksAsync(isVolunteer ? email : null);
+    }
+
+    private async Task<Result<IEnumerable<DailyTaskResponse>>> GetAvailableDailyTasksAsync(string? volunteerEmail)
     {
         const int tasksCount = 10;
 
@@ -197,7 +205,7 @@ public class DailyTaskService(
         return Result.Success();
     }
 
-    public async Task<Result<IEnumerable<DailyTaskResponse>>> GetVolunteerCompletedTasksAsync(string? volunteerEmail)
+    private async Task<Result<IEnumerable<DailyTaskResponse>>> GetVolunteerCompletedTasksAsync(string? volunteerEmail)
     {
         if (string.IsNullOrEmpty(volunteerEmail))
             return Result.Failure<IEnumerable<DailyTaskResponse>>(AuthErrors.Unauthorized);
