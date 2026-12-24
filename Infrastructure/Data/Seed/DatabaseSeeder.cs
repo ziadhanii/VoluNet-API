@@ -137,28 +137,12 @@ public static class DatabaseSeeder
         await context.Opportunities.AddRangeAsync(educationOpportunity, environmentOpportunity, healthOpportunity);
 
         await context.VolunteersInOpportunities.AddRangeAsync(
-            new VolunteerInOpportunity
-            {
-                VolunteerId = volunteer.Id,
-                OpportunityId = environmentOpportunity.Id,
-                ApplicationDate = now.AddDays(-14),
-                Status = VolunteerOpportunityStatus.Approved
-            },
-            new VolunteerInOpportunity
-            {
-                VolunteerId = secondVolunteer.Id,
-                OpportunityId = environmentOpportunity.Id,
-                ApplicationDate = now.AddDays(-13),
-                Status = VolunteerOpportunityStatus.Pending
-            },
-            new VolunteerInOpportunity
-            {
-                VolunteerId = secondVolunteer.Id,
-                OpportunityId = educationOpportunity.Id,
-                ApplicationDate = now.AddDays(-5),
-                Status = VolunteerOpportunityStatus.Rejected,
-                RejectionReason = "اكتمل العدد قبل مراجعة الطلب"
-            });
+            VolunteerInOpportunity.Seed(volunteer.Id, environmentOpportunity.Id, now.AddDays(-14),
+                VolunteerOpportunityStatus.Approved),
+            VolunteerInOpportunity.Seed(secondVolunteer.Id, environmentOpportunity.Id, now.AddDays(-13),
+                VolunteerOpportunityStatus.Pending),
+            VolunteerInOpportunity.Seed(secondVolunteer.Id, educationOpportunity.Id, now.AddDays(-5),
+                VolunteerOpportunityStatus.Rejected, "اكتمل العدد قبل مراجعة الطلب"));
 
         var confirmedAttendance = Attendance.Seed(volunteer.Id, charity.Id, environmentOpportunity.Id,
             now.AddDays(-7).AddHours(-6), now.AddDays(-7).AddHours(2), AttendanceVerificationStatus.Confirmed, 8,

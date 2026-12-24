@@ -73,13 +73,7 @@ public class VolunteerApplicationService(
         if (currentVolunteerCount >= opportunity.MaxVolunteers)
             return Result.Failure(VolunteerApplicationErrors.OpportunityFull);
 
-        var application = new VolunteerInOpportunity
-        {
-            OpportunityId = opportunityId,
-            VolunteerId = volunteerId,
-            ApplicationDate = DateTime.UtcNow,
-            Status = VolunteerOpportunityStatus.Pending
-        };
+        var application = VolunteerInOpportunity.Apply(opportunityId, volunteerId, DateTime.UtcNow);
 
         var charity = await unitOfWork.Repository<Charity>().GetByIdAsync(opportunity.CharityId);
 
@@ -123,7 +117,7 @@ public class VolunteerApplicationService(
         if (volunteerApplication.Status != VolunteerOpportunityStatus.Rejected)
             return Result.Failure(VolunteerApplicationErrors.OnlyRejectedCanUpdateReason);
 
-        volunteerApplication.RejectionReason = request.RejectionReason;
+        volunteerApplication.SetRejectionReason(request.RejectionReason);
         unitOfWork.Repository<VolunteerInOpportunity>().Update(volunteerApplication);
         var charity = await unitOfWork.Repository<Charity>().GetByIdAsync(volunteerApplication.Opportunity.CharityId);
 
@@ -186,14 +180,12 @@ public class VolunteerApplicationService(
         if (volunteerApplication.Rating != null)
         {
             var oldHours = volunteerApplication.Opportunity.TotalHours * (volunteerApplication.Rating.Value / 5.0);
-            volunteerApplication.Volunteer.TotalVolunteerHours -= (int)oldHours;
-            volunteerApplication.Volunteer.TotalPoints -= (int)oldHours;
+            volunteerApplication.Volunteer.ReviseRatedContribution((int)oldHours, 0);
         }
 
-        volunteerApplication.Rating = rating;
+        volunteerApplication.Rate(rating);
         var newHours = volunteerApplication.Opportunity.TotalHours * (rating / 5.0);
-        volunteerApplication.Volunteer.TotalVolunteerHours += (int)newHours;
-        volunteerApplication.Volunteer.TotalPoints += (int)newHours;
+        volunteerApplication.Volunteer.ReviseRatedContribution(0, (int)newHours);
 
         var charity = await unitOfWork.Repository<Charity>().GetByIdAsync(volunteerApplication.Opportunity.CharityId);
         var charityName = charity?.User.FullName ?? "الجمعية غير محددة";
@@ -231,9 +223,7 @@ public class VolunteerApplicationService(
         if (volunteerApplication.Status == targetStatus)
             return Result.Failure(duplicateStatusError);
 
-        volunteerApplication.Status = targetStatus;
-        if (targetStatus == VolunteerOpportunityStatus.Approved)
-            volunteerApplication.RejectionReason = null;
+        volunteerApplication.ChangeStatus(targetStatus);
 
         var charity = await unitOfWork.Repository<Charity>().GetByIdAsync(volunteerApplication.Opportunity.CharityId);
         var charityName = charity?.User.FullName ?? "الجمعية غير محددة";

@@ -85,6 +85,12 @@ public class Volunteer : ISoftDeletable, IAuditable, IHasDomainEvents
 
     public void RedeemPoints(int points) => TotalPoints -= points;
 
+    public void ReviseRatedContribution(int previousHours, int newHours)
+    {
+        TotalVolunteerHours += newHours - previousHours;
+        TotalPoints += newHours - previousHours;
+    }
+
     public void VerifyIdentity(EgyptianNationalIdData identity, string charityId, DateTime now)
     {
         DateOfBirth = identity.BirthDate.ToDateTime(TimeOnly.MinValue);
