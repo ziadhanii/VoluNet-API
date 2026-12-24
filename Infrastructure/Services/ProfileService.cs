@@ -5,7 +5,6 @@ namespace Infrastructure.Services;
 public class ProfileService(
     IAuthService authService,
     UserManager<AppUser> accountManager,
-    Taw3nyContext dbContext,
     IUnitOfWork unitOfWork,
     IImageService imageService,
     IMapper mapper)
@@ -24,7 +23,8 @@ public class ProfileService(
 
         if (roles.Contains(Roles.Charity))
         {
-            var charity = await dbContext.Charities.FirstOrDefaultAsync(c => c.Id == user.Id);
+            var charity = await unitOfWork.Repository<Charity>()
+                .GetEntityByIdWithSpecAsync(new CharityByIdSpecification(user.Id));
             if (charity == null)
                 return Result.Failure<object>(ProfileErrors.UnrecognizedUserType);
 
@@ -33,7 +33,8 @@ public class ProfileService(
 
         if (roles.Contains(Roles.Volunteer))
         {
-            var volunteer = await dbContext.Volunteers.FirstOrDefaultAsync(v => v.Id == user.Id);
+            var volunteer = await unitOfWork.Repository<Volunteer>()
+                .GetEntityByIdWithSpecAsync(new VolunteerByIdSpecification(user.Id));
             if (volunteer == null)
                 return Result.Failure<object>(ProfileErrors.UnrecognizedUserType);
 
@@ -53,7 +54,8 @@ public class ProfileService(
         if (user == null)
             return Result.Failure<VolunteerProfileResponse>(VolunteerErrors.NotFound);
 
-        var volunteer = await dbContext.Volunteers.FirstOrDefaultAsync(v => v.Id == user.Id);
+        var volunteer = await unitOfWork.Repository<Volunteer>()
+                .GetEntityByIdWithSpecAsync(new VolunteerByIdSpecification(user.Id));
         if (volunteer == null)
             return Result.Failure<VolunteerProfileResponse>(VolunteerErrors.NotFound);
 
@@ -84,7 +86,8 @@ public class ProfileService(
         if (user == null)
             return Result.Failure<CharityProfileResponse>(CharityErrors.NotFound);
 
-        var charity = await dbContext.Charities.FirstOrDefaultAsync(c => c.Id == user.Id);
+        var charity = await unitOfWork.Repository<Charity>()
+                .GetEntityByIdWithSpecAsync(new CharityByIdSpecification(user.Id));
         if (charity == null)
             return Result.Failure<CharityProfileResponse>(CharityErrors.NotFound);
 
