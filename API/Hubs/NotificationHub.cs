@@ -1,4 +1,3 @@
-using Core.Entities;
 using Microsoft.AspNetCore.Authorization;
 
 namespace API.Hubs;

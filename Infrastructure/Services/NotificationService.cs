@@ -1,4 +1,3 @@
-using Core.Contracts.Requests.Notification;
 
 namespace Infrastructure.Services;
 

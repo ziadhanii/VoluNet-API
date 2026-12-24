@@ -1,4 +1,3 @@
-using API.Caching;
 using Core.Caching;
 using Core.Contracts.Requests.Dashboard;
 using Core.Interfaces;
