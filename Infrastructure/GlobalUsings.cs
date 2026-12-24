@@ -80,3 +80,4 @@ global using Core.Contracts.Responses.Reward;
 global using Core.Contracts.Responses.Statistics;
 global using Core.Contracts.Responses.Volunteer;
 global using Core.Contracts.Responses.VolunteerOpportunity;
+global using Core.Services;

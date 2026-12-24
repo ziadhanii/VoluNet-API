@@ -1,7 +1,7 @@
 
 
 
-namespace Infrastructure.Services;
+namespace Core.Services;
 
 public class EnumService : IEnumService
 {
