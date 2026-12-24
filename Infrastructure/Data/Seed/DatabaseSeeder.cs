@@ -32,32 +32,16 @@ public static class DatabaseSeeder
         var pendingCharity = Charity.Seed(pendingCharityUser.Id, "67890", null,
             CharityVerificationStatus.Pending, now.AddDays(-2), null, now.AddDays(-5));
 
-        var volunteer = new Volunteer
-        {
-            Id = volunteerUser.Id,
-            Governorate = Governorate.Gharbia,
-            Gender = GenderType.Male,
-            DateOfBirth = new DateTime(2003, 3, 3),
-            Education = EducationType.HigherEducation,
-            Interests = new List<InterestType> { InterestType.Education, InterestType.Environment },
-            TotalVolunteerHours = 12,
-            HoursForOpportunities = 12,
-            TotalPoints = 120,
-            IdentityVerifiedAt = now.AddDays(-10),
-            IdentityVerifiedByCharityId = charity.Id,
-            CreatedAt = now.AddDays(-20)
-        };
+        var volunteer = Volunteer.Seed(volunteerUser.Id,
+            new VolunteerProfileDetails(new DateTime(2003, 3, 3), GenderType.Male, Governorate.Gharbia, null, null,
+                null, null, EducationType.HigherEducation, null,
+                new List<InterestType> { InterestType.Education, InterestType.Environment }),
+            12, 12, 120, now.AddDays(-10), charity.Id, now.AddDays(-20));
 
-        var secondVolunteer = new Volunteer
-        {
-            Id = secondVolunteerUser.Id,
-            Governorate = Governorate.Cairo,
-            Gender = GenderType.Female,
-            TotalVolunteerHours = 4,
-            HoursForOpportunities = 4,
-            TotalPoints = 40,
-            CreatedAt = now.AddDays(-15)
-        };
+        var secondVolunteer = Volunteer.Seed(secondVolunteerUser.Id,
+            new VolunteerProfileDetails(null, GenderType.Female, Governorate.Cairo, null, null, null, null, null,
+                null, null),
+            4, 4, 40, null, null, now.AddDays(-15));
 
         await context.Charities.AddRangeAsync(charity, pendingCharity);
         await context.Volunteers.AddRangeAsync(volunteer, secondVolunteer);

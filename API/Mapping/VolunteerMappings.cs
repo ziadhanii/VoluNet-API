@@ -12,9 +12,6 @@ public static class VolunteerMappings
             .Map(destination => destination.Address, source => source.User.Address)
             .Map(destination => destination.Description, source => source.User.Description);
 
-        config.NewConfig<UpdateVolunteerProfileRequest, Volunteer>()
-            .IgnoreNullValues(true);
-
         config.NewConfig<UpdateVolunteerProfileRequest, AppUser>()
             .IgnoreNullValues(true)
             .Ignore(destination => destination.PictureUrl!);

@@ -59,7 +59,10 @@ public class ProfileService(
         if (volunteer == null)
             return Result.Failure<VolunteerProfileResponse>(VolunteerErrors.NotFound);
 
-        mapper.Map(request, volunteer);
+        volunteer.UpdateProfile(new VolunteerProfileDetails(request.DateOfBirth, request.Gender, request.Governorate,
+            request.City, request.Bio, request.FacebookProfile, request.WhatsAppNumber, request.Education,
+            request.AvailableVolunteeringHours, request.Interests));
+
         mapper.Map(request, user);
 
         if (request.PictureImage != null)

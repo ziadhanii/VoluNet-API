@@ -27,17 +27,17 @@ public class Volunteer : ISoftDeletable, IAuditable, IHasDomainEvents
     public int? HoursForOpportunities { get; set; }
     public int? HoursForDailyTasks { get; set; }
     public int? TotalYearsOfExperienceInVolunteering { get; set; }
-    public DateTime? DateOfBirth { get; set; }
-    public GenderType? Gender { get; set; } = GenderType.Male;
-    public Governorate Governorate { get; set; } = Governorate.None;
-    public string? City { get; set; } = string.Empty;
-    public string? Bio { get; set; } = string.Empty;
-    public string? FacebookProfile { get; set; }
-    public string? WhatsAppNumber { get; set; }
+    public DateTime? DateOfBirth { get; private set; }
+    public GenderType? Gender { get; private set; } = GenderType.Male;
+    public Governorate Governorate { get; private set; } = Governorate.None;
+    public string? City { get; private set; } = string.Empty;
+    public string? Bio { get; private set; } = string.Empty;
+    public string? FacebookProfile { get; private set; }
+    public string? WhatsAppNumber { get; private set; }
 
-    public EducationType? Education { get; set; } = EducationType.None;
+    public EducationType? Education { get; private set; } = EducationType.None;
 
-    public int? AvailableVolunteeringHours { get; set; }
+    public int? AvailableVolunteeringHours { get; private set; }
     
     public List<VolunteerInCharity> VolunteerInCharities { get; set; } = new();
     public List<VolunteerInOpportunity> VolunteerInOpportunities { get; set; } = new();
@@ -45,7 +45,7 @@ public class Volunteer : ISoftDeletable, IAuditable, IHasDomainEvents
     
     
 
-    public List<InterestType>? Interests { get; set; } = new();
+    public List<InterestType>? Interests { get; private set; } = new();
 
     public int Age => DateOfBirth == null
         ? 0
@@ -102,5 +102,46 @@ public class Volunteer : ISoftDeletable, IAuditable, IHasDomainEvents
         IdentityVerifiedAt = now;
         IdentityVerifiedByCharityId = charityId;
     }
-    
+
+    public static Volunteer Register(string id, Governorate governorate)
+        => new() { Id = id, Governorate = governorate };
+
+    public static Volunteer Seed(string id, VolunteerProfileDetails details, int totalHours,
+        int hoursForOpportunities, int totalPoints, DateTime? identityVerifiedAt,
+        string? identityVerifiedByCharityId, DateTime createdAt)
+    {
+        var volunteer = new Volunteer
+        {
+            Id = id,
+            TotalVolunteerHours = totalHours,
+            HoursForOpportunities = hoursForOpportunities,
+            TotalPoints = totalPoints,
+            IdentityVerifiedAt = identityVerifiedAt,
+            IdentityVerifiedByCharityId = identityVerifiedByCharityId,
+            CreatedAt = createdAt
+        };
+
+        volunteer.UpdateProfile(details);
+
+        return volunteer;
+    }
+
+    public void UpdateProfile(VolunteerProfileDetails details)
+    {
+        DateOfBirth = details.DateOfBirth ?? DateOfBirth;
+        Gender = details.Gender ?? Gender;
+
+        if (details.Governorate is not null)
+            Governorate = details.Governorate.Value;
+
+        City = details.City ?? City;
+        Bio = details.Bio ?? Bio;
+        FacebookProfile = details.FacebookProfile ?? FacebookProfile;
+        WhatsAppNumber = details.WhatsAppNumber ?? WhatsAppNumber;
+        Education = details.Education ?? Education;
+        AvailableVolunteeringHours = details.AvailableVolunteeringHours ?? AvailableVolunteeringHours;
+
+        if (details.Interests is not null)
+            Interests = details.Interests.ToList();
+    }
 }

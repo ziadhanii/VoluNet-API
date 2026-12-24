@@ -32,7 +32,7 @@ public class AuthService(
 
         await accountManager.AddToRoleAsync(user, Roles.Volunteer);
 
-        await unitOfWork.Repository<Volunteer>().AddAsync(new Volunteer { Id = user.Id, Governorate = model.Governorate });
+        await unitOfWork.Repository<Volunteer>().AddAsync(Volunteer.Register(user.Id, model.Governorate));
         user.Raise(new VolunteerRegisteredEvent(user.Id, user.FullName));
 
         await unitOfWork.CompleteAsync();
@@ -275,7 +275,7 @@ public class AuthService(
         await accountManager.CreateAsync(account);
         await accountManager.AddToRoleAsync(account, Roles.Volunteer);
 
-        await unitOfWork.Repository<Volunteer>().AddAsync(new Volunteer { Id = account.Id });
+        await unitOfWork.Repository<Volunteer>().AddAsync(Volunteer.Register(account.Id, Governorate.None));
         await unitOfWork.CompleteAsync();
 
         return account;
