@@ -163,11 +163,7 @@ public class CharityService(
         if (saved.IsFailure)
             return Result.Failure<CharityVerificationResponse>(saved.Error);
 
-        charity.VerificationStatus = CharityVerificationStatus.Pending;
-        charity.VerificationDocumentUrl = saved.Value;
-        charity.VerificationSubmittedAt = DateTime.UtcNow;
-        charity.VerificationDecidedAt = null;
-        charity.VerificationReason = null;
+        charity.SubmitVerification(saved.Value, DateTime.UtcNow);
 
         unitOfWork.Repository<Charity>().Update(charity);
         await unitOfWork.CompleteAsync();

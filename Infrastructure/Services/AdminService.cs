@@ -93,9 +93,7 @@ public class AdminService(
             return Result.Failure(new Error("Admin.NothingToDecide",
                 "This charity has no verification request waiting.", 400));
 
-        charity.VerificationStatus = decision;
-        charity.VerificationDecidedAt = DateTime.UtcNow;
-        charity.VerificationReason = reason;
+        charity.DecideVerification(decision, reason, DateTime.UtcNow);
 
         unitOfWork.Repository<Charity>().Update(charity);
         charity.Raise(new CharityVerificationDecidedEvent(charityId,

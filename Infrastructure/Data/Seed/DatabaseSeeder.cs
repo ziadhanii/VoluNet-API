@@ -26,25 +26,11 @@ public static class DatabaseSeeder
         var volunteerUser = await CreateUserAsync(userManager, "أحمد سعيد الشرقاوي", "volunteer@taw3ny.dev", Roles.Volunteer);
         var secondVolunteerUser = await CreateUserAsync(userManager, "منة الله حسن عبد الرحمن", "volunteer2@taw3ny.dev", Roles.Volunteer);
 
-        var charity = new Charity
-        {
-            Id = charityUser.Id,
-            WebsiteUrl = "https://example.org",
-            RegistrationNumber = "12345",
-            VerificationStatus = CharityVerificationStatus.Approved,
-            VerificationSubmittedAt = now.AddDays(-30),
-            VerificationDecidedAt = now.AddDays(-28),
-            CreatedAt = now.AddDays(-30)
-        };
+        var charity = Charity.Seed(charityUser.Id, "12345", "https://example.org",
+            CharityVerificationStatus.Approved, now.AddDays(-30), now.AddDays(-28), now.AddDays(-30));
 
-        var pendingCharity = new Charity
-        {
-            Id = pendingCharityUser.Id,
-            RegistrationNumber = "67890",
-            VerificationStatus = CharityVerificationStatus.Pending,
-            VerificationSubmittedAt = now.AddDays(-2),
-            CreatedAt = now.AddDays(-5)
-        };
+        var pendingCharity = Charity.Seed(pendingCharityUser.Id, "67890", null,
+            CharityVerificationStatus.Pending, now.AddDays(-2), null, now.AddDays(-5));
 
         var volunteer = new Volunteer
         {
