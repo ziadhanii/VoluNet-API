@@ -171,6 +171,8 @@ public class AdminController(IAdminService adminService) : BaseApiController
     }
 
     [HttpGet("reports")]
+    [Authorize(Roles = Roles.Admin)]
+    [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Admin)]
     public async Task<IActionResult> GetReports([FromQuery] OpportunityReportStatus? status)
     {
         var result = await adminService.GetReportsAsync(status);
@@ -179,6 +181,8 @@ public class AdminController(IAdminService adminService) : BaseApiController
     }
 
     [HttpPut("reports/{id:int}")]
+    [Authorize(Roles = Roles.Admin)]
+    [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Admin)]
     public async Task<IActionResult> UpdateReportStatus(int id, UpdateReportStatusRequest request)
     {
         var result = await adminService.UpdateReportStatusAsync(id, request.Status);

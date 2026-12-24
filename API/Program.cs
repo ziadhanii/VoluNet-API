@@ -172,7 +172,10 @@ builder.Services.AddControllers(options =>
     options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
     options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
 });
-builder.Services.AddGeminiClient(config => { config.ApiKey = "AIzaSyDNO3-xhg4L4jTjM5r9gDFUFmJxZ71kl-4"; });
+builder.Services.AddGeminiClient(config =>
+{
+    config.ApiKey = builder.Configuration["Chatbot:GeminiApiKey"] ?? string.Empty;
+});
 builder.Services.AddEndpointsApiExplorer();
 
 builder.Services.AddSwaggerGen(c =>

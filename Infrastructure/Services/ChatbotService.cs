@@ -30,18 +30,23 @@ public class ChatbotService : IChatbotService
          "تدريب الأطفال على المهارات الحياتية", "دعم مشاريع الشباب"
      };
 
+    private readonly string _apiKey;
     private readonly GoogleAI _googleAI;
     private readonly GenerativeModel _model;
 
-    public ChatbotService()
+    public ChatbotService(IConfiguration configuration)
     {
-        const string apiKey = "AIzaSyDNO3-xhg4L4jTjM5r9gDFUFmJxZ71kl-4";
-        _googleAI = new GoogleAI(apiKey: apiKey);
+        _apiKey = configuration["Chatbot:GeminiApiKey"] ?? string.Empty;
+
+        _googleAI = new GoogleAI(apiKey: _apiKey);
         _model = _googleAI.GenerativeModel(model: Model.Gemini20FlashExperimental);
     }
 
     public async Task<Result<string>> GenerateResponseAsync(string message)
     {
+        if (string.IsNullOrWhiteSpace(_apiKey))
+            return Result.Failure<string>(ChatbotErrors.NotConfigured);
+
         if (string.IsNullOrWhiteSpace(message))
             return Result.Failure<string>(ChatbotErrors.EmptyMessage);
 

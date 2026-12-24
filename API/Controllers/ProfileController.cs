@@ -65,6 +65,7 @@ public class ProfileController(IProfileService profileService) : BaseApiControll
         return result.IsSuccess ? NoContent() : result.ToProblem();
     }
 
+    [Authorize]
     [HttpPut("email")]
     public async Task<IActionResult> ChangeEmail(ChangeEmailRequest request)
     {
@@ -73,6 +74,7 @@ public class ProfileController(IProfileService profileService) : BaseApiControll
         return result.IsSuccess ? NoContent() : result.ToProblem();
     }
 
+    [Authorize]
     [HttpGet("notification-preferences")]
     public async Task<IActionResult> GetNotificationPreferences()
     {
@@ -81,6 +83,7 @@ public class ProfileController(IProfileService profileService) : BaseApiControll
         return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
     }
 
+    [Authorize]
     [HttpPut("notification-preferences")]
     public async Task<IActionResult> UpdateNotificationPreferences(UpdateNotificationPreferencesRequest request)
     {

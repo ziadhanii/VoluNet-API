@@ -11,6 +11,7 @@ public class ChatbotController(IChatbotService chatbotService) : BaseApiControll
     
     
     [HttpPost("")]
+    [Authorize]
     public async Task<IActionResult> GenerateText([FromBody] MessageRequest request)
     {
         var result = await chatbotService.GenerateResponseAsync(request.Message);
