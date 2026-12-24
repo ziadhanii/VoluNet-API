@@ -12,20 +12,15 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="Ater.DeepSeek.Core" Version="1.1.4" />
         <PackageReference Include="Mapster" Version="7.4.0" />
         <PackageReference Include="Mapster.DependencyInjection" Version="1.0.1" />
-        <PackageReference Include="Azure.AI.OpenAI" Version="2.1.0" />
         <PackageReference Include="DotnetGeminiSDK" Version="1.0.14" />
         <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="11.11.0" />
-        <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="9.0.3" />
         <PackageReference Include="Scalar.AspNetCore" Version="2.1.1" />
         <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.3">
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
-        <PackageReference Include="MSCC.GenerativeAI" Version="2.4.0" />
-        <PackageReference Include="OpenAI.API" Version="1.0.0" />
         <PackageReference Include="Serilog.AspNetCore" Version="11.0.1" />
         <PackageReference Include="Serilog.Sinks.File" Version="8.0.0" />
         <PackageReference Include="Swashbuckle.AspNetCore" Version="8.1.0" />
