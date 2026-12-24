@@ -31,21 +31,6 @@ public class NotificationService(
         }
     }
 
-    private async Task SendNotificationEmailAsync(Notification notification)
-    {
-        if (string.IsNullOrEmpty(notification.ReceiverId))
-            return;
-
-        var receiverUser = await userManager.FindByIdAsync(notification.ReceiverId);
-        if (receiverUser?.Email == null) return;
-
-        var emailBody = CreateNotificationEmailTemplate(notification);
-        var subject = $"Taw3ny - {notification.Title}";
-
-        var sent = await emailService.SendEmailAsync(receiverUser.Email, subject, emailBody);
-        if (sent.IsFailure)
-            logger.LogWarning("The notification was stored but its email could not be sent: {Code}", sent.Error.Code);
-    }
 
     private string CreateNotificationEmailTemplate(Notification notification)
     {
