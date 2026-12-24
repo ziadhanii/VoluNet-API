@@ -2,7 +2,7 @@ using System.Security.Cryptography;
 
 namespace Infrastructure.Services;
 
-public class CertificateService(Taw3nyContext context) : ICertificateService
+public class CertificateService(IUnitOfWork unitOfWork) : ICertificateService
 {
     private const string CodeAlphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
@@ -11,7 +11,8 @@ public class CertificateService(Taw3nyContext context) : ICertificateService
         if (string.IsNullOrWhiteSpace(volunteerId))
             return Result.Failure<HoursCertificateResponse>(AuthErrors.Unauthorized);
 
-        var volunteer = await context.Volunteers.FirstOrDefaultAsync(v => v.Id == volunteerId);
+        var volunteer = await unitOfWork.Repository<Volunteer>()
+            .GetEntityByIdWithSpecAsync(new VolunteerWithUserByIdSpecification(volunteerId));
         if (volunteer is null)
             return Result.Failure<HoursCertificateResponse>(IdentityErrors.VolunteerNotFound);
 
@@ -19,10 +20,9 @@ public class CertificateService(Taw3nyContext context) : ICertificateService
         if (totalHours <= 0)
             return Result.Failure<HoursCertificateResponse>(CertificateErrors.NoConfirmedHours);
 
-        var existing = await context.HoursCertificates
-            .Where(c => c.VolunteerId == volunteerId && c.RevokedAt == null && c.TotalHours == totalHours)
-            .OrderByDescending(c => c.IssuedAt)
-            .FirstOrDefaultAsync();
+        var existing = await unitOfWork.Repository<HoursCertificate>()
+            .GetFirstWithSpecAsync(
+                new LatestCertificateForVolunteerSpecification(volunteerId, totalHours));
 
         var certificate = existing ?? new HoursCertificate
         {
@@ -35,8 +35,8 @@ public class CertificateService(Taw3nyContext context) : ICertificateService
 
         if (existing is null)
         {
-            await context.HoursCertificates.AddAsync(certificate);
-            await context.SaveChangesAsync();
+            await unitOfWork.Repository<HoursCertificate>().AddAsync(certificate);
+            await unitOfWork.CompleteAsync();
         }
 
         return Result.Success(ToResponse(certificate, baseUrl));
@@ -44,9 +44,8 @@ public class CertificateService(Taw3nyContext context) : ICertificateService
 
     public async Task<Result<CertificateVerificationResponse>> VerifyAsync(string code)
     {
-        var certificate = await context.HoursCertificates
-            .AsNoTracking()
-            .FirstOrDefaultAsync(c => c.Code == Normalize(code));
+        var certificate = await unitOfWork.Repository<HoursCertificate>()
+            .GetFirstWithSpecAsync(new CertificateByCodeSpecification(Normalize(code)));
 
         if (certificate is null)
             return Result.Failure<CertificateVerificationResponse>(CertificateErrors.NotFound);
@@ -61,9 +60,8 @@ public class CertificateService(Taw3nyContext context) : ICertificateService
 
     public async Task<Result<byte[]>> GeneratePdfAsync(string code, string baseUrl)
     {
-        var certificate = await context.HoursCertificates
-            .AsNoTracking()
-            .FirstOrDefaultAsync(c => c.Code == Normalize(code));
+        var certificate = await unitOfWork.Repository<HoursCertificate>()
+            .GetFirstWithSpecAsync(new CertificateByCodeSpecification(Normalize(code)));
 
         if (certificate is null)
             return Result.Failure<byte[]>(CertificateErrors.NotFound);
@@ -76,9 +74,9 @@ public class CertificateService(Taw3nyContext context) : ICertificateService
 
     private async Task<int> ConfirmedHoursAsync(string volunteerId)
     {
-        var hours = await context.Attendances
-            .Where(a => a.VolunteerId == volunteerId && a.VerificationStatus == AttendanceVerificationStatus.Confirmed)
-            .SumAsync(a => a.ConfirmedHours ?? 0);
+        var hours = await unitOfWork.Repository<Attendance>()
+            .SumAsync(new ConfirmedAttendancesByVolunteerSpecification(volunteerId),
+                attendance => attendance.ConfirmedHours ?? 0);
 
         return (int)hours;
     }
@@ -88,7 +86,11 @@ public class CertificateService(Taw3nyContext context) : ICertificateService
         while (true)
         {
             var code = RandomNumberGenerator.GetString(CodeAlphabet, 10);
-            if (!await context.HoursCertificates.AnyAsync(c => c.Code == code))
+            var existing = await unitOfWork.Repository<HoursCertificate>()
+                .GetCountWithSpecAsync(new CriteriaSpecification<HoursCertificate>(certificate =>
+                    certificate.Code == code));
+
+            if (existing == 0)
                 return code;
         }
     }
@@ -114,11 +116,8 @@ public class CertificateService(Taw3nyContext context) : ICertificateService
         if (string.IsNullOrWhiteSpace(volunteerId))
             return Result.Failure<List<HoursCertificateResponse>>(AuthErrors.Unauthorized);
 
-        var certificates = await context.HoursCertificates
-            .AsNoTracking()
-            .Where(c => c.VolunteerId == volunteerId)
-            .OrderByDescending(c => c.IssuedAt)
-            .ToListAsync();
+        var certificates = await unitOfWork.Repository<HoursCertificate>()
+            .GetAllWithSpecAsync(new CertificatesByVolunteerSpecification(volunteerId));
 
         return Result.Success(certificates.Select(c => ToResponse(c, baseUrl)).ToList());
     }

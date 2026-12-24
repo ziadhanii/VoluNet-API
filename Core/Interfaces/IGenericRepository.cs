@@ -8,6 +8,7 @@ public interface IGenericRepository<T> where T : class
     Task<IReadOnlyList<T>> GetAllAsync();
     Task<IReadOnlyList<T>> GetAllWithSpecAsync(ISpecifications<T> specification);
     Task<T?> GetEntityByIdWithSpecAsync(ISpecifications<T> specification);
+    Task<T?> GetFirstWithSpecAsync(ISpecifications<T> specification);
     Task<int> GetCountWithSpecAsync(ISpecifications<T> specification);
     Task<int> GetCountAsync();
 

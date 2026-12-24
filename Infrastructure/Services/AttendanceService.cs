@@ -98,7 +98,7 @@ public class AttendanceService(
     public async Task<Result<AttendanceResponse>> CheckOutAsync(string volunteerId, string charityId, string? notes = null)
     {
         var currentAttendance = await unitOfWork.Repository<Attendance>()
-            .GetEntityByIdWithSpecAsync(new OpenAttendanceSpecification(volunteerId, charityId));
+            .GetFirstWithSpecAsync(new OpenAttendanceSpecification(volunteerId, charityId));
 
         if (currentAttendance is null)
             return Result.Failure<AttendanceResponse>(AttendanceErrors.NoActiveCheckIn);
@@ -140,7 +140,7 @@ public class AttendanceService(
     private async Task<AttendanceResponse?> GetCurrentAttendanceAsync(string volunteerId, string charityId)
     {
         var attendance = await unitOfWork.Repository<Attendance>()
-            .GetEntityByIdWithSpecAsync(new OpenAttendanceSpecification(volunteerId, charityId));
+            .GetFirstWithSpecAsync(new OpenAttendanceSpecification(volunteerId, charityId));
 
         return attendance is not null ? mapper.Map<AttendanceResponse>(attendance) : null;
     }
@@ -187,13 +187,13 @@ public class AttendanceService(
             return Result.Failure<AttendanceResponse>(OpportunityErrors.NotFound);
 
         var application = await unitOfWork.Repository<VolunteerInOpportunity>()
-            .GetEntityByIdWithSpecAsync(new ApprovedApplicationSpecification(volunteerId, opportunityId));
+            .GetFirstWithSpecAsync(new ApprovedApplicationSpecification(volunteerId, opportunityId));
 
         if (application is null)
             return Result.Failure<AttendanceResponse>(AttendanceErrors.NotApprovedVolunteer);
 
         var attendance = await unitOfWork.Repository<Attendance>()
-            .GetEntityByIdWithSpecAsync(new OpenEventAttendanceSpecification(opportunityId, volunteerId));
+            .GetFirstWithSpecAsync(new OpenEventAttendanceSpecification(opportunityId, volunteerId));
 
         if (attendance is null)
         {

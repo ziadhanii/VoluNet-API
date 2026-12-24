@@ -30,6 +30,11 @@ public class GenericRepository<T> : IGenericRepository<T> where T : class
         return await ApplySpecification(specification).SingleOrDefaultAsync();
     }
 
+    public async Task<T?> GetFirstWithSpecAsync(ISpecifications<T> specification)
+    {
+        return await ApplySpecification(specification).FirstOrDefaultAsync();
+    }
+
     public async Task<int> GetCountWithSpecAsync(ISpecifications<T> specification)
     {
         return await ApplySpecification(specification).CountAsync();
