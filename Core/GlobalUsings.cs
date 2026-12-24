@@ -1,8 +1,6 @@
 global using Core.Entities.Auth;
 global using Microsoft.AspNetCore.Identity;
-global using Microsoft.EntityFrameworkCore;
 global using System.Text.Json.Serialization;
-global using System.ComponentModel.DataAnnotations;
 global using Core.Interfaces;
 global using Core.Enums;
 global using Core.Entities;
@@ -11,7 +9,6 @@ global using Core.Common;
 global using Core.Constants;
 global using System.Linq.Expressions;
 global using Core.Notifications;
-global using System.ComponentModel.DataAnnotations.Schema;
 
 global using Core.Contracts.Requests.Admin;
 global using Core.Contracts.Requests.Attendance;
