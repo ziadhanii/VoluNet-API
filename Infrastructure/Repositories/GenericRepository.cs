@@ -40,11 +40,22 @@ public class GenericRepository<T> : IGenericRepository<T> where T : class
         return await _context.Set<T>().CountAsync();
     }
 
+    public async Task<List<TResult>> GetListAsync<TResult>(IQuerySpecification<T, TResult> specification)
+        => await specification.Query(_context.Set<T>().AsQueryable()).ToListAsync();
+
+    public async Task<TResult?> GetSingleAsync<TResult>(IQuerySpecification<T, TResult> specification)
+        => await specification.Query(_context.Set<T>().AsQueryable()).FirstOrDefaultAsync();
+
+    public async Task<decimal> SumAsync(ISpecifications<T> specification, Expression<Func<T, decimal>> selector)
+        => await ApplySpecification(specification).SumAsync(selector);
+
     public async Task AddAsync(T entity) => await _context.AddAsync(entity);
 
     public void Update(T entity) => _context.Update(entity);
 
     public void Delete(T entity) => _context.Remove(entity);
+
+    public void RemoveRange(IEnumerable<T> entities) => _context.Set<T>().RemoveRange(entities);
 
     private IQueryable<T> ApplySpecification(ISpecifications<T> specification)
 
