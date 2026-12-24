@@ -59,5 +59,42 @@ public class Volunteer : ISoftDeletable, IAuditable, IHasDomainEvents
 
     
     public ICollection<VolunteerReward> VolunteerRewards { get; set; } = new List<VolunteerReward>();
+
+    public void CreditConfirmedHours(decimal hours)
+    {
+        var wholeHours = (int)hours;
+
+        TotalVolunteerHours += wholeHours;
+        HoursForOpportunities = (HoursForOpportunities ?? 0) + wholeHours;
+    }
+
+    public void CreditDailyTaskHours(int hours)
+    {
+        TotalVolunteerHours += hours;
+        TotalPoints += hours;
+        HoursForDailyTasks = (HoursForDailyTasks ?? 0) + hours;
+    }
+
+    public void RevokeDailyTaskHours(int hours)
+    {
+        TotalVolunteerHours = Math.Max(0, TotalVolunteerHours - hours);
+
+        if (HoursForDailyTasks.HasValue)
+            HoursForDailyTasks = Math.Max(0, HoursForDailyTasks.Value - hours);
+    }
+
+    public void RedeemPoints(int points) => TotalPoints -= points;
+
+    public void VerifyIdentity(EgyptianNationalIdData identity, string charityId, DateTime now)
+    {
+        DateOfBirth = identity.BirthDate.ToDateTime(TimeOnly.MinValue);
+        Gender = identity.Gender;
+
+        if (identity.Governorate is not null)
+            Governorate = identity.Governorate.Value;
+
+        IdentityVerifiedAt = now;
+        IdentityVerifiedByCharityId = charityId;
+    }
     
 }

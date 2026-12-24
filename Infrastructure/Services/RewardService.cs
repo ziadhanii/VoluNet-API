@@ -46,7 +46,7 @@ public class RewardService(
             RedeemedAt = DateTime.UtcNow
         };
 
-        volunteer.TotalPoints -= reward.PointsRequired;
+        volunteer.RedeemPoints(reward.PointsRequired);
 
         unitOfWork.Repository<Volunteer>().Update(volunteer);
         await unitOfWork.Repository<VolunteerReward>().AddAsync(volunteerReward);

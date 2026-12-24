@@ -40,8 +40,7 @@ public class AttendanceVerificationService(
 
         record.Confirm(creditedHours, DateTime.UtcNow);
 
-        volunteer.TotalVolunteerHours += (int)creditedHours;
-        volunteer.HoursForOpportunities = (volunteer.HoursForOpportunities ?? 0) + (int)creditedHours;
+        volunteer.CreditConfirmedHours(creditedHours);
 
         await unitOfWork.CompleteAsync();
 

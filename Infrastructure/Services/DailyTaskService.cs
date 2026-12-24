@@ -140,9 +140,7 @@ public class DailyTaskService(
             unitOfWork.Repository<VolunteerDailyTask>().Update(existingRecord);
         }
 
-        volunteer.TotalVolunteerHours += task.Hours;
-        volunteer.TotalPoints += task.Hours;
-        volunteer.HoursForDailyTasks = (volunteer.HoursForDailyTasks ?? 0) + task.Hours;
+        volunteer.CreditDailyTaskHours(task.Hours);
 
         task.Raise(new DailyTaskCompletedEvent(volunteer.Id, volunteer.User.FullName, task.Title, task.Hours));
 
@@ -170,9 +168,7 @@ public class DailyTaskService(
         volunteerTask.CompletedAt = null;
         unitOfWork.Repository<VolunteerDailyTask>().Update(volunteerTask);
 
-        volunteer.TotalVolunteerHours = Math.Max(0, volunteer.TotalVolunteerHours - task.Hours);
-        if (volunteer.HoursForDailyTasks.HasValue)
-            volunteer.HoursForDailyTasks = Math.Max(0, volunteer.HoursForDailyTasks.Value - task.Hours);
+        volunteer.RevokeDailyTaskHours(task.Hours);
 
         await unitOfWork.CompleteAsync();
         return Result.Success();

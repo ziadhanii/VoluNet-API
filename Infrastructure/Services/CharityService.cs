@@ -221,13 +221,7 @@ public class CharityService(
         if (volunteer.IdentityVerifiedAt is not null)
             return Result.Failure<VolunteerIdentityResponse>(IdentityErrors.AlreadyVerified);
 
-        volunteer.DateOfBirth = parsed.BirthDate.ToDateTime(TimeOnly.MinValue);
-        volunteer.Gender = parsed.Gender;
-        if (parsed.Governorate is not null)
-            volunteer.Governorate = parsed.Governorate.Value;
-
-        volunteer.IdentityVerifiedAt = DateTime.UtcNow;
-        volunteer.IdentityVerifiedByCharityId = charityId;
+        volunteer.VerifyIdentity(parsed, charityId, DateTime.UtcNow);
 
         unitOfWork.Repository<Volunteer>().Update(volunteer);
         await unitOfWork.CompleteAsync();
