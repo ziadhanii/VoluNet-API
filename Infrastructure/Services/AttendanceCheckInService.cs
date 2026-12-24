@@ -23,21 +23,10 @@ public class AttendanceCheckInService(
         if (currentAttendance is not null)
             return Result.Failure<AttendanceResponse>(AttendanceErrors.AlreadyCheckedIn);
 
-        var attendance = new Attendance
-        {
-            VolunteerId = volunteerId,
-            CharityId = charityId,
-            CheckInTime = DateTime.UtcNow,
-            Notes = notes
-        };
-
-        attendance.Raise(new AttendanceCheckedInEvent(charityId, volunteerId, volunteer.User?.FullName));
+        var attendance = Attendance.CheckIn(volunteerId, charityId, notes, volunteer, charity, DateTime.UtcNow);
 
         await unitOfWork.Repository<Attendance>().AddAsync(attendance);
         await unitOfWork.CompleteAsync();
-
-        attendance.Volunteer = volunteer;
-        attendance.Charity = charity;
 
         return Result.Success(mapper.Map<AttendanceResponse>(attendance));
     }
@@ -50,11 +39,10 @@ public class AttendanceCheckInService(
         if (currentAttendance is null)
             return Result.Failure<AttendanceResponse>(AttendanceErrors.NoActiveCheckIn);
 
-        if (currentAttendance.CheckInTime > DateTime.UtcNow)
-            return Result.Failure<AttendanceResponse>(AttendanceErrors.InvalidCheckInTime);
+        var checkOut = currentAttendance.CheckOut(DateTime.UtcNow, notes);
+        if (checkOut.IsFailure)
+            return Result.Failure<AttendanceResponse>(checkOut.Error);
 
-        currentAttendance.CheckOutTime = DateTime.UtcNow;
-        currentAttendance.Notes = notes;
         await unitOfWork.CompleteAsync();
 
         return Result.Success(mapper.Map<AttendanceResponse>(currentAttendance));
@@ -106,23 +94,13 @@ public class AttendanceCheckInService(
 
         if (attendance is null)
         {
-            attendance = new Attendance
-            {
-                VolunteerId = volunteerId,
-                CharityId = opportunity.CharityId,
-                OpportunityId = opportunityId,
-                CheckInTime = DateTime.UtcNow,
-                Notes = notes,
-                VerificationStatus = AttendanceVerificationStatus.Pending
-            };
+            attendance = Attendance.Scan(opportunityId, volunteerId, opportunity.CharityId, notes, DateTime.UtcNow);
 
             await unitOfWork.Repository<Attendance>().AddAsync(attendance);
         }
         else
         {
-            attendance.CheckOutTime = DateTime.UtcNow;
-            if (!string.IsNullOrWhiteSpace(notes))
-                attendance.Notes = notes;
+            attendance.CheckOutFromScan(DateTime.UtcNow, notes);
         }
 
         await unitOfWork.CompleteAsync();

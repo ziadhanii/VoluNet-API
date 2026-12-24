@@ -38,10 +38,7 @@ public class AttendanceVerificationService(
         if (creditedHours <= 0)
             return Result.Failure<AttendanceResponse>(AttendanceErrors.InvalidHours);
 
-        record.VerificationStatus = AttendanceVerificationStatus.Confirmed;
-        record.ConfirmedHours = creditedHours;
-        record.ConfirmedAt = DateTime.UtcNow;
-        record.RejectionReason = null;
+        record.Confirm(creditedHours, DateTime.UtcNow);
 
         volunteer.TotalVolunteerHours += (int)creditedHours;
         volunteer.HoursForOpportunities = (volunteer.HoursForOpportunities ?? 0) + (int)creditedHours;
@@ -68,10 +65,7 @@ public class AttendanceVerificationService(
         if (record.VerificationStatus != AttendanceVerificationStatus.Pending)
             return Result.Failure<AttendanceResponse>(AttendanceErrors.AlreadyConfirmed);
 
-        record.VerificationStatus = AttendanceVerificationStatus.Rejected;
-        record.RejectionReason = reason;
-        record.ConfirmedAt = DateTime.UtcNow;
-        record.ConfirmedHours = null;
+        record.Reject(reason, DateTime.UtcNow);
 
         await unitOfWork.CompleteAsync();
 
@@ -140,7 +134,7 @@ public class AttendanceVerificationService(
             if (saved.IsFailure)
                 return Result.Failure<AttendanceResponse>(saved.Error);
 
-            attendance.Proofs.Add(new AttendanceProof
+            attendance.AddProof(new AttendanceProof
             {
                 ImageUrl = saved.Value,
                 UploadedAt = DateTime.UtcNow

@@ -160,27 +160,12 @@ public static class DatabaseSeeder
                 RejectionReason = "اكتمل العدد قبل مراجعة الطلب"
             });
 
-        var confirmedAttendance = new Attendance
-        {
-            VolunteerId = volunteer.Id,
-            CharityId = charity.Id,
-            OpportunityId = environmentOpportunity.Id,
-            CheckInTime = now.AddDays(-7).AddHours(-6),
-            CheckOutTime = now.AddDays(-7).AddHours(2),
-            VerificationStatus = AttendanceVerificationStatus.Confirmed,
-            ConfirmedHours = 8,
-            ConfirmedAt = now.AddDays(-6)
-        };
+        var confirmedAttendance = Attendance.Seed(volunteer.Id, charity.Id, environmentOpportunity.Id,
+            now.AddDays(-7).AddHours(-6), now.AddDays(-7).AddHours(2), AttendanceVerificationStatus.Confirmed, 8,
+            now.AddDays(-6));
 
-        var pendingAttendance = new Attendance
-        {
-            VolunteerId = secondVolunteer.Id,
-            CharityId = charity.Id,
-            OpportunityId = environmentOpportunity.Id,
-            CheckInTime = now.AddDays(-7).AddHours(-5),
-            CheckOutTime = now.AddDays(-7).AddHours(1),
-            VerificationStatus = AttendanceVerificationStatus.Pending
-        };
+        var pendingAttendance = Attendance.Seed(secondVolunteer.Id, charity.Id, environmentOpportunity.Id,
+            now.AddDays(-7).AddHours(-5), now.AddDays(-7).AddHours(1), AttendanceVerificationStatus.Pending, null, null);
 
         await context.Attendances.AddRangeAsync(confirmedAttendance, pendingAttendance);
 
