@@ -113,7 +113,7 @@ public class AttendanceService(
         return Result.Success(mapper.Map<AttendanceResponse>(currentAttendance));
     }
 
-    public async Task<Result<(IEnumerable<AttendanceResponse> Attendances, int TotalCount)>> GetVolunteerAttendanceAsync(
+    private async Task<Result<(IEnumerable<AttendanceResponse> Attendances, int TotalCount)>> GetVolunteerAttendanceAsync(
         string volunteerId,
         DateTime? startDate = null,
         DateTime? endDate = null,
@@ -125,7 +125,7 @@ public class AttendanceService(
         return Result.Success(await GetPagedAttendanceAsync(specification, page, pageSize));
     }
 
-    public async Task<Result<(IEnumerable<AttendanceResponse> Attendances, int TotalCount)>> GetCharityAttendanceAsync(
+    private async Task<Result<(IEnumerable<AttendanceResponse> Attendances, int TotalCount)>> GetCharityAttendanceAsync(
         string charityId,
         DateTime? startDate = null,
         DateTime? endDate = null,

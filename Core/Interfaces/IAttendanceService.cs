@@ -8,19 +8,6 @@ public interface IAttendanceService
 
     Task<Result<AttendanceResponse>> CheckInAsync(string volunteerId, string charityId, string? notes = null);
     Task<Result<AttendanceResponse>> CheckOutAsync(string volunteerId, string charityId, string? notes = null);
-    Task<Result<(IEnumerable<AttendanceResponse> Attendances, int TotalCount)>> GetVolunteerAttendanceAsync(
-        string volunteerId,
-        DateTime? startDate = null,
-        DateTime? endDate = null,
-        int page = 1,
-        int pageSize = 10);
-    Task<Result<(IEnumerable<AttendanceResponse> Attendances, int TotalCount)>> GetCharityAttendanceAsync(
-        string charityId,
-        DateTime? startDate = null,
-        DateTime? endDate = null,
-        int page = 1,
-        int pageSize = 10);
-
     
     
     
