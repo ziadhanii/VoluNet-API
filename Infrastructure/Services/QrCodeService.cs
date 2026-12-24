@@ -8,8 +8,11 @@ namespace Infrastructure.Services;
 
 public class QrCodeService(Taw3nyContext context) : IQRCodeService
 {
-    public async Task<Result<byte[]>> GenerateQRCodeAsync(string charityId)
+    public async Task<Result<byte[]>> GenerateQRCodeAsync(string? charityId)
     {
+        if (string.IsNullOrEmpty(charityId))
+            return Result.Failure<byte[]>(AuthErrors.Unauthorized);
+
         var charity = await context.Charities.FindAsync(charityId);
         if (charity == null)
             return Result.Failure<byte[]>(QrCodeErrors.CharityNotFound);
@@ -23,8 +26,11 @@ public class QrCodeService(Taw3nyContext context) : IQRCodeService
 
         return Result.Success(qrCodeImage);
     }
-    public async Task<Result<byte[]>> GenerateQRCodePdfAsync(string charityId)
+    public async Task<Result<byte[]>> GenerateQRCodePdfAsync(string? charityId)
     {
+        if (string.IsNullOrEmpty(charityId))
+            return Result.Failure<byte[]>(AuthErrors.Unauthorized);
+
         var charity = await context.Charities.FindAsync(charityId);
         if (charity == null)
             return Result.Failure<byte[]>(QrCodeErrors.CharityNotFound);
@@ -57,8 +63,11 @@ public class QrCodeService(Taw3nyContext context) : IQRCodeService
         }).GeneratePdf());
     }
 
-    public async Task<bool> ValidateQRCodeAsync(string qrCodeData, string volunteerId)
+    public async Task<bool> ValidateQRCodeAsync(string? qrCodeData, string? volunteerId)
     {
+        if (string.IsNullOrEmpty(qrCodeData) || string.IsNullOrEmpty(volunteerId))
+            return false;
+
         try
         {
             var parts = qrCodeData.Split('|');

@@ -11,7 +11,8 @@ public class AttendanceService(
     IAttendanceQrService qrService,
     INotificationDispatcher notificationDispatcher,
     IVolunteerHoursCalculator hoursCalculator,
-    IImageService imageService)
+    IImageService imageService,
+    IQRCodeService qrCodeService)
     : IAttendanceService
 {
     public async Task<Result<byte[]>> ExportOpportunityReportAsync(int opportunityId, string? charityId)
@@ -329,7 +330,7 @@ public class AttendanceService(
         return Result.Success(mapper.Map<AttendanceResponse>(record));
     }
 
-    public async Task<Result<VolunteerAttendanceRecordResponse>> GetVolunteerRecordAsync(string volunteerId)
+    public async Task<Result<VolunteerAttendanceRecordResponse>> GetVolunteerRecordAsync(string? volunteerId)
     {
         if (string.IsNullOrEmpty(volunteerId))
             return Result.Failure<VolunteerAttendanceRecordResponse>(AuthErrors.Unauthorized);
@@ -457,5 +458,56 @@ public class AttendanceService(
         await unitOfWork.CompleteAsync();
 
         return Result.Success(mapper.Map<AttendanceResponse>(attendance));
+    }
+
+    public async Task<Result<QrCodeScanResponse>> ScanCharityQrAsync(QrCodeScanRequest request, string? volunteerId)
+    {
+        if (string.IsNullOrEmpty(volunteerId))
+            return Result.Failure<QrCodeScanResponse>(AuthErrors.Unauthorized);
+
+        var isValid = await qrCodeService.ValidateQRCodeAsync(request.QRCodeData, volunteerId);
+        if (!isValid)
+            return Result.Failure<QrCodeScanResponse>(AttendanceErrors.InvalidQRCode);
+
+        var charityId = request.QRCodeData.Split('|')[0];
+
+        var currentAttendance = await GetCurrentAttendanceAsync(volunteerId, charityId);
+
+        var result = currentAttendance is null
+            ? await CheckInAsync(volunteerId, charityId, request.Notes)
+            : await CheckOutAsync(volunteerId, charityId, request.Notes);
+
+        if (result.IsFailure)
+            return Result.Failure<QrCodeScanResponse>(result.Error);
+
+        var message = currentAttendance is null ? "Checked in successfully" : "Checked out successfully";
+
+        return Result.Success(new QrCodeScanResponse(message, result.Value!));
+    }
+
+    public async Task<Result<PagedResponse<AttendanceResponse>>> GetAttendanceAsync(AttendanceFilterRequest request,
+        string? userId, bool isVolunteer)
+    {
+        if (string.IsNullOrEmpty(userId))
+            return Result.Failure<PagedResponse<AttendanceResponse>>(AuthErrors.Unauthorized);
+
+        if (isVolunteer)
+        {
+            var volunteerResult = await GetVolunteerAttendanceAsync(
+                userId, request.StartDate, request.EndDate, request.Page, request.PageSize);
+
+            return volunteerResult.IsSuccess
+                ? Result.Success(new PagedResponse<AttendanceResponse>(volunteerResult.Value.Attendances,
+                    volunteerResult.Value.TotalCount))
+                : Result.Failure<PagedResponse<AttendanceResponse>>(volunteerResult.Error);
+        }
+
+        var charityResult = await GetCharityAttendanceAsync(
+            userId, request.StartDate, request.EndDate, request.Page, request.PageSize);
+
+        return charityResult.IsSuccess
+            ? Result.Success(new PagedResponse<AttendanceResponse>(charityResult.Value.Attendances,
+                charityResult.Value.TotalCount))
+            : Result.Failure<PagedResponse<AttendanceResponse>>(charityResult.Error);
     }
 }

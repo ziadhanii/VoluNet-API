@@ -30,7 +30,7 @@ public interface IAttendanceService
     Task<Result<AttendanceResponse>> ScanEventAsync(string payload, string? volunteerId, string? notes = null);
     Task<Result<AttendanceResponse>> ConfirmAttendanceAsync(int attendanceId, decimal hours, string? charityId);
     Task<Result<AttendanceResponse>> RejectAttendanceAsync(int attendanceId, string reason, string? charityId);
-    Task<Result<VolunteerAttendanceRecordResponse>> GetVolunteerRecordAsync(string volunteerId);
+    Task<Result<VolunteerAttendanceRecordResponse>> GetVolunteerRecordAsync(string? volunteerId);
 
     
     Task<Result<List<AttendanceResponse>>> GetPendingAttendanceAsync(int opportunityId, string? charityId);
@@ -41,4 +41,9 @@ public interface IAttendanceService
     
     Task<Result<VolunteerAttendanceRecordResponse>> GetVolunteerRecordForCharityAsync(string volunteerId,
         string? charityId);
+
+    Task<Result<QrCodeScanResponse>> ScanCharityQrAsync(QrCodeScanRequest request, string? volunteerId);
+
+    Task<Result<PagedResponse<AttendanceResponse>>> GetAttendanceAsync(AttendanceFilterRequest request,
+        string? userId, bool isVolunteer);
 }
