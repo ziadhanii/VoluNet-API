@@ -21,9 +21,9 @@ A RESTful backend API for **Taw3ny**, a volunteer and charity management platfor
 
 ## Project Structure
 
-- `API/` — Web API entry point: controllers, FluentValidation validators and the validation filter, the multipart form models that bind file uploads (`Contracts/Forms/`), middleware, hubs, caching attributes, `ResultExtensions`, the Mapster configuration (`Mapping/`), and the Scalar/Swagger setup. A controller action only takes the request, calls one service method and turns its `Result` into a response.
-- `Core/` — Domain and contracts, with no EF Core or ASP.NET dependency: the entities that map the tables (`Entities/`), every request and response contract (`Contracts/Requests/` and `Contracts/Responses/`, one folder per feature), service and repository interfaces (`Interfaces/`), enums, shared primitives (`Common/`: `Result`, `Error`, `PaginatedList`, `PagedResponse`), static error classes (`Errors/`), settings, constants, and the business rules that need no I/O (`Services/`)
-- `Infrastructure/` — EF Core `Taw3nyContext`, entity configurations (`Data/Configurations/`), migrations, data seeding, generic repository with unit of work and specification evaluator (`Repositories/`), and the service implementations that touch the database or an outside system (`Services/`)
+- `API/` — Web API entry point: controllers, FluentValidation validators and the validation filter, the multipart form models that bind file uploads (`Contracts/Forms/`), the exception handler (`Errors/`), hubs, caching attributes, `ResultExtensions`, the Mapster configuration (`Mapping/`), and one registration extension file per concern (`Extensions/`: logging, persistence, identity, application services, mapping, validation, controllers, real time, OpenAPI, pipeline). `Program.cs` is the sequence of those calls. A controller action only takes the request, calls one service method and turns its `Result` into a response.
+- `Core/` — Domain and contracts, with no EF Core or ASP.NET dependency: the entities that map the tables (`Entities/`), every request and response contract (`Contracts/Requests/` and `Contracts/Responses/`, one folder per feature), service and repository interfaces (`Interfaces/`), domain events (`Events/`), enums, shared primitives (`Common/`: `Result`, `Error`, `PaginatedList`, `PagedResponse`), static error classes (`Errors/`), settings, constants, and the business rules that need no I/O (`Services/`)
+- `Infrastructure/` — EF Core `Taw3nyContext`, entity configurations (`Data/Configurations/`), migrations, data seeding, generic repository with unit of work and specification evaluator (`Repositories/`), the entity configurations, the query-filter and save conventions, the service implementations that touch the database or an outside system (`Services/`), the domain event handlers (`Handlers/`), and the email templates read at runtime (`Templates/Emails/`)
 - `Taw3ny.slnx` — .NET solution file (the XML solution format)
 
 ## Getting Started
@@ -173,9 +173,13 @@ The three dashboard endpoints are cached in memory for 60 seconds each through a
 
 Images are uploaded as multipart form data, stored through `IImageService`, and returned as a URL in the response. Every path stored in the database is the full path the file was saved to, so a response can hand the client a usable link without a second lookup.
 
+### Domain events
+
+An entity collects domain events when something meaningful happens to it: an account is created, an application is submitted or decided, attendance is checked in, a task is completed, a reward is redeemed, a charity verification is decided, an account is suspended or restored. The DbContext collects those events during the save, clears them, and publishes them through `IDomainEventDispatcher` only after the save has succeeded, so nothing is announced that did not commit. Each event has one handler in `Infrastructure/Handlers/`, and the handler is what talks to the notification dispatcher. No service calls the notification dispatcher directly.
+
 ### Notifications
 
-Notifications are written in-app and pushed over SignalR at `/hubs/notification`, which requires a token. Each notification carries a category: `General`, `Applications`, `Attendance`, `Rewards` or `Account`. The dispatcher checks the receiver's preference for that category before writing anything, so a volunteer who turns a category off gets nothing from it. Preferences are read with `GET /Profile/notification-preferences` and changed with `PUT /Profile/notification-preferences`; in-app defaults to on and email to off.
+Notifications are written in-app and pushed over SignalR at `/hubs/notification`, which requires a token. They are raised by the domain event handlers, not by the services. A notification that the admin sends to one volunteer by hand is not a domain event; it is delivered through a channel, one class per notify type (`Notification` in-app, `Email`), picked by `INotificationChannelSelector`. Each notification carries a category: `General`, `Applications`, `Attendance`, `Rewards` or `Account`. The dispatcher checks the receiver's preference for that category before writing anything, so a volunteer who turns a category off gets nothing from it. Preferences are read with `GET /Profile/notification-preferences` and changed with `PUT /Profile/notification-preferences`; in-app defaults to on and email to off.
 
 ### Certificates and the verification code
 
@@ -188,7 +192,7 @@ Verification is public and needs no account:
 
 ### Health and documentation
 
-`GET /health` reports liveness. Swagger UI is served at `/` and the Scalar reference at `/scalar`, both split into `charity`, `volunteer` and `admin` documents.
+`GET /health` reports liveness. The OpenAPI document is generated by Swashbuckle and split into `charity`, `volunteer` and `admin` documents under `/swagger/{document}/swagger.json`; the UI over them is Scalar at `/scalar`. There is no Swagger UI.
 
 ## Seed data
 
