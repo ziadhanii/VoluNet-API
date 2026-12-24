@@ -2,7 +2,7 @@ using Mscc.GenerativeAI;
 
 namespace Infrastructure.Services;
 
-public class ChatbotService : IChatbotService
+public class ChatbotService(GoogleAI googleAI, IConfiguration configuration) : IChatbotService
 {
     private static readonly HashSet<string> VolunteerKeywords = new HashSet<string>
      {
@@ -30,17 +30,9 @@ public class ChatbotService : IChatbotService
          "تدريب الأطفال على المهارات الحياتية", "دعم مشاريع الشباب"
      };
 
-    private readonly string _apiKey;
-    private readonly GoogleAI _googleAI;
-    private readonly GenerativeModel _model;
+    private readonly string _apiKey = configuration["Chatbot:GeminiApiKey"] ?? string.Empty;
 
-    public ChatbotService(IConfiguration configuration)
-    {
-        _apiKey = configuration["Chatbot:GeminiApiKey"] ?? string.Empty;
-
-        _googleAI = new GoogleAI(apiKey: _apiKey);
-        _model = _googleAI.GenerativeModel(model: Model.Gemini20FlashExperimental);
-    }
+    private readonly GenerativeModel _model = googleAI.GenerativeModel(model: Model.Gemini20FlashExperimental);
 
     public async Task<Result<string>> GenerateResponseAsync(string message)
     {

@@ -244,20 +244,22 @@ public class DailyTaskService(
         return completedTasks.Select(vdt => vdt.DailyTaskId).ToHashSet();
     }
 
-    private async Task<Result<(Volunteer Volunteer, DailyTask Task)>> GetVolunteerAndTaskAsync(
+    private async Task<Result<VolunteerTask>> GetVolunteerAndTaskAsync(
         int taskId, string? volunteerEmail)
     {
         if (string.IsNullOrEmpty(volunteerEmail))
-            return Result.Failure<(Volunteer, DailyTask)>(AuthErrors.Unauthorized);
+            return Result.Failure<VolunteerTask>(AuthErrors.Unauthorized);
 
         var volunteer = await FindVolunteerAsync(volunteerEmail);
         if (volunteer == null)
-            return Result.Failure<(Volunteer, DailyTask)>(VolunteerErrors.NotFound);
+            return Result.Failure<VolunteerTask>(VolunteerErrors.NotFound);
 
         var task = await unitOfWork.Repository<DailyTask>().GetByIdAsync(taskId);
         if (task == null)
-            return Result.Failure<(Volunteer, DailyTask)>(DailyTaskErrors.NotFound);
+            return Result.Failure<VolunteerTask>(DailyTaskErrors.NotFound);
 
-        return Result.Success((volunteer, task));
+        return Result.Success(new VolunteerTask(volunteer, task));
     }
+
+    private sealed record VolunteerTask(Volunteer Volunteer, DailyTask Task);
 }
