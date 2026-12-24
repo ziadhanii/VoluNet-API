@@ -125,9 +125,6 @@ public class VolunteerApplicationService(
 
     public async Task<Result> SetRejectionReasonAsync(int id, RejectionReasonRequest request)
     {
-        if (string.IsNullOrEmpty(request.RejectionReason))
-            return Result.Failure(VolunteerApplicationErrors.EmptyRejectionReason);
-
         var specification = new VolunteerOpportunitySpecification(id);
         var volunteerApplication =
             await unitOfWork.Repository<VolunteerInOpportunity>().GetEntityByIdWithSpecAsync(specification);

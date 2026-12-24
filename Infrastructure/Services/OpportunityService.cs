@@ -242,9 +242,6 @@ public class OpportunityService(
         if (string.IsNullOrEmpty(volunteerId))
             return Result.Failure(AuthErrors.Unauthorized);
 
-        if (string.IsNullOrWhiteSpace(request.Reason))
-            return Result.Failure(OpportunityReportErrors.EmptyReason);
-
         var opportunity = await unitOfWork.Repository<Opportunity>().GetByIdAsync(opportunityId);
         if (opportunity is null)
             return Result.Failure(OpportunityErrors.NotFound);
