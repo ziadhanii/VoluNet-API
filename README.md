@@ -21,9 +21,9 @@ A RESTful backend API for **Taw3ny**, a volunteer and charity management platfor
 
 ## Project Structure
 
-- `API/` — Web API entry point: controllers, FluentValidation validators and the validation filter, middleware, hubs, caching attributes, `ResultExtensions`, Mapster configuration (`Mapping/`), and the Scalar/Swagger setup. Controllers only bind the request, call a service and map its `Result` to a response.
-- `Core/` — Domain and contracts: entities (`BaseEntity`, `ISoftDeletable`, `Volunteer`, `Charity`, `Opportunity`, `DailyTask`, `Reward`, `Attendance`, `Notification`), enums (`Enums/`), shared primitives (`Common/`: `Result`, `Error`, `PaginatedList`), service and repository contracts (`Interfaces/`), specifications, every request/response contract (`DTOs/`, one folder per feature), static error classes (`Errors/`), settings (`Settings/`) and constants
-- `Infrastructure/` — EF Core `Taw3nyContext`, entity configurations (`Data/Configurations/`), migrations, data seeding, generic repository with unit of work and specification evaluator (`Repositories/`), and the service implementations (`Services/`)
+- `API/` — Web API entry point: controllers, FluentValidation validators and the validation filter, the multipart form models that bind file uploads (`Contracts/Forms/`), middleware, hubs, caching attributes, `ResultExtensions`, the Mapster configuration (`Mapping/`), and the Scalar/Swagger setup. A controller action only takes the request, calls one service method and turns its `Result` into a response.
+- `Core/` — Domain and contracts, with no EF Core or ASP.NET dependency: the entities that map the tables (`Entities/`), every request and response contract (`Contracts/Requests/` and `Contracts/Responses/`, one folder per feature), service and repository interfaces (`Interfaces/`), enums, shared primitives (`Common/`: `Result`, `Error`, `PaginatedList`, `PagedResponse`), static error classes (`Errors/`), settings, constants, and the business rules that need no I/O (`Services/`)
+- `Infrastructure/` — EF Core `Taw3nyContext`, entity configurations (`Data/Configurations/`), migrations, data seeding, generic repository with unit of work and specification evaluator (`Repositories/`), and the service implementations that touch the database or an outside system (`Services/`)
 - `Taw3ny.slnx` — .NET solution file (the XML solution format)
 
 ## Getting Started
@@ -67,8 +67,8 @@ Routes have no `/api` prefix: a controller named `CertificatesController` is ser
 | Signed in | Password checked, JWT access token and refresh token issued | Volunteer | `POST /Auth/login` |
 | Profile complete | Any profile field filled in; every field is optional | Volunteer | `PUT /Profile/volunteer` |
 | Identity verified | A charity checks the 14-digit national ID; birth date, gender and governorate are written from it | Charity | `POST /Charities/volunteers/{volunteerId}/identity-verification` |
-| Applied | Application created against an open opportunity with space | Volunteer | `POST /VolunteerApplications/{opportunityId}` |
-| Approved or rejected | Charity decides, and the volunteer is notified | Charity | `POST /VolunteerApplications/{id}/approval`, `POST /VolunteerApplications/{id}/rejection` |
+| Applied | Application created against an open opportunity with space | Volunteer | `POST /Applications/{opportunityId}` |
+| Approved or rejected | Charity decides, and the volunteer is notified | Charity | `POST /Applications/{id}/approval`, `POST /Applications/{id}/rejection` |
 | Attended | The charity's QR is scanned; the first scan checks in, the next checks out | Volunteer | `POST /Attendance/scans`, `POST /Attendance/event-scans` |
 | Hours confirmed | Charity confirms the attendance with an hour count | Charity | `POST /Attendance/{attendanceId}/confirm` |
 | Certificate issued | The confirmed hours are snapshotted into a certificate with a code | Volunteer | `POST /Certificates` |
@@ -79,7 +79,7 @@ Rules that hold across those transitions:
 - Only an approved application lets a volunteer record attendance for a specific opportunity. `POST /Attendance/event-scans` refuses otherwise.
 - Confirming attendance requires the volunteer's identity to be verified, so the ID is demanded at the moment it matters rather than at registration.
 - Hours are the charity's number when it supplies one; otherwise they are the whole hours between the two scans, rounded down. An attendance with no departure scan is worth zero.
-- An application can be withdrawn by the volunteer at any point before the charity decides: `DELETE /VolunteerApplications/{id}`.
+- An application can be withdrawn by the volunteer at any point before the charity decides: `DELETE /Applications/{id}`.
 
 Around the main path, the volunteer also has: saved opportunities (`POST` and `DELETE /Opportunities/{id}/saves`, listed with `GET /Opportunities?savedByMe=true`), reporting (`POST /Opportunities/{id}/reports`), permanent charity membership (`POST` and `DELETE /Charities/{id}/membership`), points and rewards (`GET /Rewards/points`, `GET /Rewards`, `GET /Rewards?mine=true`, `POST /Rewards/redeem/{rewardId}`), daily tasks (`GET /DailyTasks`, `PUT /DailyTasks/{id}/completion`, `DELETE /DailyTasks/{id}/completion`), their own hours (`GET /Attendance/record`, `GET /VolunteerHours/my-hours`), notifications and their per-category preferences, and `GET /Dashboard/volunteer`.
 
@@ -103,7 +103,7 @@ Rules:
 - A charity may verify the identity of a volunteer who is a member of it, or who has an approved application for one of its opportunities.
 - Suspension is a soft delete: the account stays in the database, its token stays technically valid until it expires, and every query stops returning it.
 
-Operating endpoints: its own QR for check-in (`GET /Attendance/qr-code`, `GET /Attendance/qr-code/file` for a PDF), a per-event QR (`GET /Attendance/events/{opportunityId}/qr-code`), pending attendance for an event (`GET /Attendance/pending/{opportunityId}`), confirming or rejecting attendance with optional proof photos (`POST /Attendance/{attendanceId}/confirm`, `.../reject`, `.../proofs`), an attendance CSV (`GET /Attendance/reports?opportunityId=`), a volunteer's record before deciding (`GET /VolunteerApplications/{id}/volunteer-record`), its own dashboards (`GET /Dashboard/charity`), and its member list (`GET /Volunteer/charities`).
+Operating endpoints: its own QR for check-in (`GET /Attendance/qr-code`, `GET /Attendance/qr-code/file` for a PDF), a per-event QR (`GET /Attendance/events/{opportunityId}/qr-code`), pending attendance for an event (`GET /Attendance/pending/{opportunityId}`), confirming or rejecting attendance with optional proof photos (`POST /Attendance/{attendanceId}/confirm`, `.../reject`, `.../proofs`), an attendance CSV (`GET /Attendance/reports?opportunityId=`), a volunteer's record before deciding (`GET /Applications/{id}/volunteer-record`), its own dashboards (`GET /Dashboard/charity`), and its member list (`GET /CharityVolunteers/charities`).
 
 ### Admin
 
