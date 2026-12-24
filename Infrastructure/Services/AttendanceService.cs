@@ -4,7 +4,6 @@ using Core.Contracts.Requests.Attendance;
 namespace Infrastructure.Services;
 
 public class AttendanceService(
-    Taw3nyContext context,
     IUnitOfWork unitOfWork,
     IMapper mapper,
     IAttendanceQrService qrService,
@@ -19,8 +18,7 @@ public class AttendanceService(
         if (string.IsNullOrEmpty(charityId))
             return Result.Failure<byte[]>(AuthErrors.Unauthorized);
 
-        var opportunity = await context.Opportunities
-            .FirstOrDefaultAsync(o => o.Id == opportunityId);
+        var opportunity = await unitOfWork.Repository<Opportunity>().GetByIdAsync(opportunityId);
 
         if (opportunity is null)
             return Result.Failure<byte[]>(OpportunityErrors.NotFound);
@@ -28,12 +26,8 @@ public class AttendanceService(
         if (opportunity.CharityId != charityId)
             return Result.Failure<byte[]>(AttendanceErrors.NotYourEvent);
 
-        var records = await context.Attendances
-            .AsNoTracking()
-            .Where(a => a.OpportunityId == opportunityId)
-            .Include(a => a.Volunteer)
-            .OrderBy(a => a.CheckInTime)
-            .ToListAsync();
+        var records = await unitOfWork.Repository<Attendance>()
+            .GetAllWithSpecAsync(new AttendancesForOpportunitySpecification(opportunityId));
 
         var builder = new StringBuilder();
         builder.AppendLine("Volunteer,Email,Checked in,Checked out,Status,Confirmed hours,Confirmed at");
@@ -65,11 +59,11 @@ public class AttendanceService(
 
     public async Task<Result<AttendanceResponse>> CheckInAsync(string volunteerId, string charityId, string? notes = null)
     {
-        var volunteer = await context.Volunteers.FindAsync(volunteerId);
+        var volunteer = await unitOfWork.Repository<Volunteer>().GetByIdAsync(volunteerId);
         if (volunteer is null)
             return Result.Failure<AttendanceResponse>(VolunteerErrors.NotFound);
 
-        var charity = await context.Charities.FindAsync(charityId);
+        var charity = await unitOfWork.Repository<Charity>().GetByIdAsync(charityId);
         if (charity is null)
             return Result.Failure<AttendanceResponse>(CharityErrors.NotFound);
 
@@ -85,7 +79,7 @@ public class AttendanceService(
             Notes = notes
         };
 
-        context.Attendances.Add(attendance);
+        await unitOfWork.Repository<Attendance>().AddAsync(attendance);
         await unitOfWork.CompleteAsync();
 
         attendance.Volunteer = volunteer;
@@ -103,13 +97,8 @@ public class AttendanceService(
 
     public async Task<Result<AttendanceResponse>> CheckOutAsync(string volunteerId, string charityId, string? notes = null)
     {
-        var currentAttendance = await context.Attendances
-            .Include(a => a.Volunteer)
-            .Include(a => a.Charity)
-            .FirstOrDefaultAsync(a =>
-                a.VolunteerId == volunteerId &&
-                a.CharityId == charityId &&
-                a.CheckOutTime == null);
+        var currentAttendance = await unitOfWork.Repository<Attendance>()
+            .GetEntityByIdWithSpecAsync(new OpenAttendanceSpecification(volunteerId, charityId));
 
         if (currentAttendance is null)
             return Result.Failure<AttendanceResponse>(AttendanceErrors.NoActiveCheckIn);
@@ -131,12 +120,9 @@ public class AttendanceService(
         int page = 1,
         int pageSize = 10)
     {
-        var query = context.Attendances
-            .Include(a => a.Charity)
-            .Include(a => a.Volunteer)
-            .Where(a => a.VolunteerId == volunteerId);
+        var specification = new AttendancesByVolunteerSpecification(volunteerId, startDate, endDate);
 
-        return Result.Success(await GetPagedAttendanceAsync(query, startDate, endDate, page, pageSize));
+        return Result.Success(await GetPagedAttendanceAsync(specification, page, pageSize));
     }
 
     public async Task<Result<(IEnumerable<AttendanceResponse> Attendances, int TotalCount)>> GetCharityAttendanceAsync(
@@ -146,46 +132,29 @@ public class AttendanceService(
         int page = 1,
         int pageSize = 10)
     {
-        var query = context.Attendances
-            .Include(a => a.Volunteer)
-            .Include(a => a.Charity)
-            .Where(a => a.CharityId == charityId);
+        var specification = new AttendancesByCharityListingSpecification(charityId, startDate, endDate);
 
-        return Result.Success(await GetPagedAttendanceAsync(query, startDate, endDate, page, pageSize));
+        return Result.Success(await GetPagedAttendanceAsync(specification, page, pageSize));
     }
 
     private async Task<AttendanceResponse?> GetCurrentAttendanceAsync(string volunteerId, string charityId)
     {
-        var attendance = await context.Attendances
-            .Include(a => a.Volunteer)
-            .Include(a => a.Charity)
-            .FirstOrDefaultAsync(a =>
-                a.VolunteerId == volunteerId &&
-                a.CharityId == charityId &&
-                a.CheckOutTime == null);
+        var attendance = await unitOfWork.Repository<Attendance>()
+            .GetEntityByIdWithSpecAsync(new OpenAttendanceSpecification(volunteerId, charityId));
 
         return attendance is not null ? mapper.Map<AttendanceResponse>(attendance) : null;
     }
 
     private async Task<(IEnumerable<AttendanceResponse> Attendances, int TotalCount)> GetPagedAttendanceAsync(
-        IQueryable<Attendance> query,
-        DateTime? startDate,
-        DateTime? endDate,
+        BaseSpecifications<Attendance> specification,
         int page,
         int pageSize)
     {
-        if (startDate.HasValue)
-            query = query.Where(a => a.CheckInTime >= startDate.Value);
-        if (endDate.HasValue)
-            query = query.Where(a => a.CheckInTime <= endDate.Value);
+        var totalCount = await unitOfWork.Repository<Attendance>().GetCountWithSpecAsync(specification);
 
-        var totalCount = await query.CountAsync();
+        specification.ApplyPagination((page - 1) * pageSize, pageSize);
 
-        var attendances = await query
-            .OrderByDescending(a => a.CheckInTime)
-            .Skip((page - 1) * pageSize)
-            .Take(pageSize)
-            .ToListAsync();
+        var attendances = await unitOfWork.Repository<Attendance>().GetAllWithSpecAsync(specification);
 
         return (attendances.Select(attendance => mapper.Map<AttendanceResponse>(attendance)), totalCount);
     }
@@ -217,20 +186,14 @@ public class AttendanceService(
         if (opportunity is null)
             return Result.Failure<AttendanceResponse>(OpportunityErrors.NotFound);
 
-        var application = await context.VolunteersInOpportunities
-            .FirstOrDefaultAsync(a => a.OpportunityId == opportunityId
-                                      && a.VolunteerId == volunteerId
-                                      && a.Status == VolunteerOpportunityStatus.Approved);
+        var application = await unitOfWork.Repository<VolunteerInOpportunity>()
+            .GetEntityByIdWithSpecAsync(new ApprovedApplicationSpecification(volunteerId, opportunityId));
 
         if (application is null)
             return Result.Failure<AttendanceResponse>(AttendanceErrors.NotApprovedVolunteer);
 
-        var attendance = await context.Attendances
-            .Include(a => a.Volunteer)
-            .Include(a => a.Charity)
-            .FirstOrDefaultAsync(a => a.OpportunityId == opportunityId
-                                      && a.VolunteerId == volunteerId
-                                      && a.CheckOutTime == null);
+        var attendance = await unitOfWork.Repository<Attendance>()
+            .GetEntityByIdWithSpecAsync(new OpenEventAttendanceSpecification(opportunityId, volunteerId));
 
         if (attendance is null)
         {
@@ -244,7 +207,7 @@ public class AttendanceService(
                 VerificationStatus = AttendanceVerificationStatus.Pending
             };
 
-            context.Attendances.Add(attendance);
+            await unitOfWork.Repository<Attendance>().AddAsync(attendance);
         }
         else
         {
@@ -278,7 +241,8 @@ public class AttendanceService(
         if (record.CheckOutTime is null)
             return Result.Failure<AttendanceResponse>(AttendanceErrors.NotScanned);
 
-        var volunteer = await context.Volunteers.FirstOrDefaultAsync(v => v.Id == record.VolunteerId);
+        var volunteer = await unitOfWork.Repository<Volunteer>()
+            .GetEntityByIdWithSpecAsync(new VolunteerByIdSpecification(record.VolunteerId));
         if (volunteer is null)
             return Result.Failure<AttendanceResponse>(IdentityErrors.VolunteerNotFound);
 
@@ -334,9 +298,8 @@ public class AttendanceService(
         if (string.IsNullOrEmpty(volunteerId))
             return Result.Failure<VolunteerAttendanceRecordResponse>(AuthErrors.Unauthorized);
 
-        var attendances = await context.Attendances
-            .Where(a => a.VolunteerId == volunteerId && a.OpportunityId != null)
-            .ToListAsync();
+        var attendances = await unitOfWork.Repository<Attendance>()
+            .GetAllWithSpecAsync(new VolunteerAttendancesForRecordSpecification(volunteerId));
 
         var confirmed = attendances.Count(a => a.VerificationStatus == AttendanceVerificationStatus.Confirmed);
         var rejected = attendances.Count(a => a.VerificationStatus == AttendanceVerificationStatus.Rejected);
@@ -345,7 +308,8 @@ public class AttendanceService(
 
         var rate = attendances.Count == 0 ? 0 : Math.Round((double)confirmed / attendances.Count * 100, 1);
 
-        var volunteer = await context.Volunteers.FirstOrDefaultAsync(v => v.Id == volunteerId);
+        var volunteer = await unitOfWork.Repository<Volunteer>()
+            .GetEntityByIdWithSpecAsync(new VolunteerByIdSpecification(volunteerId));
 
         return Result.Success(new VolunteerAttendanceRecordResponse(
             volunteerId, attendances.Count, confirmed, rejected, pending, totalHours, rate,
@@ -354,10 +318,8 @@ public class AttendanceService(
 
     private async Task<Result<Attendance>> LoadForCharityAsync(int attendanceId, string charityId)
     {
-        var record = await context.Attendances
-            .Include(a => a.Volunteer)
-            .Include(a => a.Charity)
-            .FirstOrDefaultAsync(a => a.Id == attendanceId);
+        var record = await unitOfWork.Repository<Attendance>()
+            .GetEntityByIdWithSpecAsync(new AttendanceWithVolunteerAndCharityByIdSpecification(attendanceId));
 
         if (record is null)
             return Result.Failure<Attendance>(AttendanceErrors.NotFound);
@@ -380,13 +342,8 @@ public class AttendanceService(
         if (opportunity.CharityId != charityId)
             return Result.Failure<List<AttendanceResponse>>(OpportunityErrors.UnauthorizedAction);
 
-        var pending = await context.Attendances
-            .Include(a => a.Volunteer)
-            .Include(a => a.Charity)
-            .Where(a => a.OpportunityId == opportunityId
-                        && a.VerificationStatus == AttendanceVerificationStatus.Pending)
-            .OrderBy(a => a.CheckInTime)
-            .ToListAsync();
+        var pending = await unitOfWork.Repository<Attendance>()
+            .GetAllWithSpecAsync(new PendingAttendancesForOpportunitySpecification(opportunityId));
 
         return Result.Success(pending.Select(mapper.Map<AttendanceResponse>).ToList());
     }
@@ -399,14 +356,16 @@ public class AttendanceService(
 
         
         
-        var isConnected = await context.VolunteersInOpportunities
-                              .AnyAsync(a => a.VolunteerId == volunteerId &&
-                                             context.Opportunities.Any(o => o.Id == a.OpportunityId &&
-                                                                            o.CharityId == charityId))
-                          || await context.VolunteerInCharities
-                              .AnyAsync(m => m.VolunteerId == volunteerId && m.CharityId == charityId)
-                          || await context.Attendances
-                              .AnyAsync(a => a.VolunteerId == volunteerId && a.CharityId == charityId);
+        var isConnected = await unitOfWork.Repository<VolunteerInOpportunity>()
+                              .GetCountWithSpecAsync(
+                                  new VolunteerInOpportunityByCharitySpecification(volunteerId, charityId)) > 0
+                          || await unitOfWork.Repository<VolunteerInCharity>()
+                              .GetCountWithSpecAsync(
+                                  new MembershipByVolunteerAndCharitySpecification(volunteerId, charityId)) > 0
+                          || await unitOfWork.Repository<Attendance>()
+                              .GetCountWithSpecAsync(new CriteriaSpecification<Attendance>(attendance =>
+                                  attendance.VolunteerId == volunteerId
+                                  && attendance.CharityId == charityId)) > 0;
 
         if (!isConnected)
             return Result.Failure<VolunteerAttendanceRecordResponse>(AttendanceErrors.NotYourEvent);
@@ -423,11 +382,8 @@ public class AttendanceService(
         if (images.Count == 0)
             return Result.Failure<AttendanceResponse>(AttendanceErrors.NoProofsSupplied);
 
-        var attendance = await context.Attendances
-            .Include(a => a.Proofs)
-            .Include(a => a.Volunteer)
-            .Include(a => a.Charity)
-            .FirstOrDefaultAsync(a => a.Id == attendanceId);
+        var attendance = await unitOfWork.Repository<Attendance>()
+            .GetEntityByIdWithSpecAsync(new AttendanceWithProofsByIdSpecification(attendanceId));
 
         if (attendance is null)
             return Result.Failure<AttendanceResponse>(AttendanceErrors.NotFound);
