@@ -9,7 +9,7 @@ public class RewardService(
     INotificationDispatcher notificationDispatcher,
     IMapper mapper) : IRewardService
 {
-    public async Task<Result<int>> GetVolunteerPoints(string volunteerId)
+    public async Task<Result<int>> GetVolunteerPointsAsync(string volunteerId)
     {
         var volunteer = await unitOfWork.Repository<Volunteer>().GetByIdAsync(volunteerId);
         if (volunteer is null)
@@ -18,7 +18,7 @@ public class RewardService(
         return Result.Success(volunteer.TotalPoints);
     }
 
-    public async Task<Result> RedeemReward(string volunteerId, int rewardId)
+    public async Task<Result> RedeemRewardAsync(string volunteerId, int rewardId)
     {
         var volunteer = await unitOfWork.Repository<Volunteer>().GetByIdAsync(volunteerId);
         if (volunteer is null)
@@ -63,7 +63,7 @@ public class RewardService(
         return Result.Success();
     }
 
-    public async Task<Result<IEnumerable<RewardResponse>>> GetAvailableRewards(string volunteerId)
+    public async Task<Result<IEnumerable<RewardResponse>>> GetAvailableRewardsAsync(string volunteerId)
     {
         var volunteer = await unitOfWork.Repository<Volunteer>().GetByIdAsync(volunteerId);
         if (volunteer is null)
@@ -73,20 +73,20 @@ public class RewardService(
         var redeemedRewards = await unitOfWork.Repository<VolunteerReward>().GetAllWithSpecAsync(volunteerRewardSpec);
         var redeemedRewardIds = redeemedRewards.Select(r => r.RewardId).ToList();
 
-        var spec = new RewardSpecification(r => r.PointsRequired <= volunteer.TotalPoints && !redeemedRewardIds.Contains(r.Id));
-        var rewards = await unitOfWork.Repository<Reward>().GetAllWithSpecAsync(spec);
+        var specification = new RewardSpecification(r => r.PointsRequired <= volunteer.TotalPoints && !redeemedRewardIds.Contains(r.Id));
+        var rewards = await unitOfWork.Repository<Reward>().GetAllWithSpecAsync(specification);
 
         return Result.Success(mapper.Map<IEnumerable<RewardResponse>>(rewards));
     }
 
-    public async Task<Result<IEnumerable<VolunteerRewardResponse>>> GetVolunteerRewards(string volunteerId)
+    public async Task<Result<IEnumerable<VolunteerRewardResponse>>> GetVolunteerRewardsAsync(string volunteerId)
     {
-        var spec = new VolunteerRewardSpecification(vr => vr.VolunteerId == volunteerId);
-        var rewards = await unitOfWork.Repository<VolunteerReward>().GetAllWithSpecAsync(spec);
+        var specification = new VolunteerRewardSpecification(vr => vr.VolunteerId == volunteerId);
+        var rewards = await unitOfWork.Repository<VolunteerReward>().GetAllWithSpecAsync(specification);
         return Result.Success(mapper.Map<IEnumerable<VolunteerRewardResponse>>(rewards));
     }
 
-    public async Task<Result> CreateReward(CreateRewardRequest request)
+    public async Task<Result> CreateRewardAsync(CreateRewardRequest request)
     {
         var reward = mapper.Map<Reward>(request);
 
@@ -106,7 +106,7 @@ public class RewardService(
         return Result.Success();
     }
 
-    public async Task<Result> UpdateReward(UpdateRewardRequest request)
+    public async Task<Result> UpdateRewardAsync(UpdateRewardRequest request)
     {
         if (request.Id <= 0)
             return Result.Failure(RewardErrors.NotFound);
@@ -141,7 +141,7 @@ public class RewardService(
         return Result.Success();
     }
 
-    public async Task<Result> DeleteReward(int rewardId)
+    public async Task<Result> DeleteRewardAsync(int rewardId)
     {
         var reward = await unitOfWork.Repository<Reward>().GetByIdAsync(rewardId);
         if (reward is null)

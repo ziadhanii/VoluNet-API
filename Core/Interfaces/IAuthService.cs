@@ -23,7 +23,7 @@ public interface IAuthService
     Task<Result<AuthResponse>> GetCurrentUserAsync(string? email);
     Task<List<VolunteerResponse>> GetAllVolunteersAsync();
     Task<Result> ChangePasswordAsync(string? email, ChangePasswordRequest request);
-    Task<bool> DeleteAccount(string email);
+    Task<bool> DeleteAccountAsync(string email);
 
     
     Task<Result> RequestPasswordResetAsync(string email);

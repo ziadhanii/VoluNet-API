@@ -10,24 +10,24 @@ public class OpportunityService(
     : IOpportunityService
 {
     public async Task<Result<PaginatedList<OpportunityResponse>>> GetOpportunitiesAsync(
-        OpportunitySpecParams specParams, string? userEmail)
+        OpportunitySpecificationParams specificationParams, string? userEmail)
     {
-        var specResult = await GetOpportunitySpecForCurrentUserAsync(specParams, userEmail);
+        var specResult = await GetOpportunitySpecForCurrentUserAsync(specificationParams, userEmail);
         if (specResult.IsFailure)
             return Result.Failure<PaginatedList<OpportunityResponse>>(specResult.Error);
 
-        var spec = specResult.Value!;
-        var opportunities = await unitOfWork.Repository<Opportunity>().GetAllWithSpecAsync(spec);
-        var count = await unitOfWork.Repository<Opportunity>().GetCountWithSpecAsync(spec);
+        var specification = specResult.Value!;
+        var opportunities = await unitOfWork.Repository<Opportunity>().GetAllWithSpecAsync(specification);
+        var count = await unitOfWork.Repository<Opportunity>().GetCountWithSpecAsync(specification);
 
         var data = mapper.Map<List<OpportunityResponse>>(opportunities);
-        return Result.Success(new PaginatedList<OpportunityResponse>(data, specParams.Page, count,
-            specParams.PageSize));
+        return Result.Success(new PaginatedList<OpportunityResponse>(data, specificationParams.Page, count,
+            specificationParams.PageSize));
     }
 
     public async Task<Result<IReadOnlyList<OpportunityResponse>>> GetAllOpportunitiesAsync(string? userEmail)
     {
-        var specResult = await GetOpportunitySpecForCurrentUserAsync(new OpportunitySpecParams(), userEmail,
+        var specResult = await GetOpportunitySpecForCurrentUserAsync(new OpportunitySpecificationParams(), userEmail,
             applyPagination: false);
         if (specResult.IsFailure)
             return Result.Failure<IReadOnlyList<OpportunityResponse>>(specResult.Error);
@@ -41,8 +41,8 @@ public class OpportunityService(
 
     public async Task<Result<OpportunityResponse>> GetOpportunityAsync(int id)
     {
-        var spec = new OpportunityWithCharitySpecifications(id);
-        var opportunity = await unitOfWork.Repository<Opportunity>().GetEntityByIdWithSpecAsync(spec);
+        var specification = new OpportunityWithCharitySpecification(id);
+        var opportunity = await unitOfWork.Repository<Opportunity>().GetEntityByIdWithSpecAsync(specification);
 
         if (opportunity == null)
             return Result.Failure<OpportunityResponse>(OpportunityErrors.NotFound);
@@ -51,43 +51,43 @@ public class OpportunityService(
     }
 
     public async Task<Result<PaginatedList<OpportunityResponse>>> GetOpportunitiesByCharityNameAsync(
-        OpportunitySpecParams specParams, string? volunteerId)
+        OpportunitySpecificationParams specificationParams, string? volunteerId)
     {
         if (string.IsNullOrEmpty(volunteerId))
             return Result.Failure<PaginatedList<OpportunityResponse>>(AuthErrors.Unauthorized);
 
-        if (string.IsNullOrWhiteSpace(specParams.CharityName))
+        if (string.IsNullOrWhiteSpace(specificationParams.CharityName))
             return Result.Failure<PaginatedList<OpportunityResponse>>(OpportunityErrors.CharityNameRequired);
 
-        var spec = new OpportunityWithCharitySpecifications(specParams, volunteerId: volunteerId,
-            charityName: specParams.CharityName);
+        var specification = new OpportunityWithCharitySpecification(specificationParams, volunteerId: volunteerId,
+            charityName: specificationParams.CharityName);
 
-        var opportunities = await unitOfWork.Repository<Opportunity>().GetAllWithSpecAsync(spec);
+        var opportunities = await unitOfWork.Repository<Opportunity>().GetAllWithSpecAsync(specification);
         if (!opportunities.Any())
             return Result.Failure<PaginatedList<OpportunityResponse>>(OpportunityErrors.NotFound);
 
-        var count = await unitOfWork.Repository<Opportunity>().GetCountWithSpecAsync(spec);
+        var count = await unitOfWork.Repository<Opportunity>().GetCountWithSpecAsync(specification);
         var data = mapper.Map<List<OpportunityResponse>>(opportunities);
-        return Result.Success(new PaginatedList<OpportunityResponse>(data, specParams.Page, count,
-            specParams.PageSize));
+        return Result.Success(new PaginatedList<OpportunityResponse>(data, specificationParams.Page, count,
+            specificationParams.PageSize));
     }
 
     public async Task<Result<PaginatedList<OpportunityResponse>>> GetOpportunitiesByCharityIdAsync(
-        string charityId, OpportunitySpecParams specParams, string? volunteerId)
+        string charityId, OpportunitySpecificationParams specificationParams, string? volunteerId)
     {
         if (string.IsNullOrEmpty(volunteerId))
             return Result.Failure<PaginatedList<OpportunityResponse>>(AuthErrors.Unauthorized);
 
-        var spec = new OpportunityWithCharitySpecifications(specParams, volunteerId: volunteerId, charityId: charityId);
+        var specification = new OpportunityWithCharitySpecification(specificationParams, volunteerId: volunteerId, charityId: charityId);
 
-        var opportunities = await unitOfWork.Repository<Opportunity>().GetAllWithSpecAsync(spec);
+        var opportunities = await unitOfWork.Repository<Opportunity>().GetAllWithSpecAsync(specification);
         if (!opportunities.Any())
             return Result.Failure<PaginatedList<OpportunityResponse>>(OpportunityErrors.NotFound);
 
-        var count = await unitOfWork.Repository<Opportunity>().GetCountWithSpecAsync(spec);
+        var count = await unitOfWork.Repository<Opportunity>().GetCountWithSpecAsync(specification);
         var data = mapper.Map<List<OpportunityResponse>>(opportunities);
-        return Result.Success(new PaginatedList<OpportunityResponse>(data, specParams.Page, count,
-            specParams.PageSize));
+        return Result.Success(new PaginatedList<OpportunityResponse>(data, specificationParams.Page, count,
+            specificationParams.PageSize));
     }
 
     public async Task<IReadOnlyList<string>> GetCharityNamesAsync()
@@ -206,35 +206,35 @@ public class OpportunityService(
             ["createdAt"] = o => o.CreatedAt
         };
 
-    private async Task<Result<OpportunityWithCharitySpecifications>> GetOpportunitySpecForCurrentUserAsync(
-        OpportunitySpecParams specParams, string? userEmail, bool applyPagination = true)
+    private async Task<Result<OpportunityWithCharitySpecification>> GetOpportunitySpecForCurrentUserAsync(
+        OpportunitySpecificationParams specificationParams, string? userEmail, bool applyPagination = true)
     {
-        if (!Sorting.TryParse<Opportunity>(specParams.Sort, SortWhitelist, out var orderBy, out var descending))
-            return Result.Failure<OpportunityWithCharitySpecifications>(OpportunityErrors.InvalidSort);
+        if (!Sorting.TryParse<Opportunity>(specificationParams.Sort, SortWhitelist, out var orderBy, out var descending))
+            return Result.Failure<OpportunityWithCharitySpecification>(OpportunityErrors.InvalidSort);
 
         if (string.IsNullOrWhiteSpace(userEmail))
-            return Result.Failure<OpportunityWithCharitySpecifications>(AuthErrors.Unauthorized);
+            return Result.Failure<OpportunityWithCharitySpecification>(AuthErrors.Unauthorized);
 
         var user = await accountManager.FindByEmailAsync(userEmail);
         if (user == null)
-            return Result.Failure<OpportunityWithCharitySpecifications>(AuthErrors.UserNotFound);
+            return Result.Failure<OpportunityWithCharitySpecification>(AuthErrors.UserNotFound);
 
         var roles = await accountManager.GetRolesAsync(user);
 
         if (roles.Contains(Roles.Charity))
-            return Result.Success(new OpportunityWithCharitySpecifications(specParams, charityId: user.Id,
+            return Result.Success(new OpportunityWithCharitySpecification(specificationParams, charityId: user.Id,
                 applyPagination: applyPagination, orderBy: orderBy, descending: descending));
 
         if (roles.Contains(Roles.Volunteer))
         {
-            var savedBy = specParams.SavedByMe ? user.Id : null;
+            var savedBy = specificationParams.SavedByMe ? user.Id : null;
 
-            return Result.Success(new OpportunityWithCharitySpecifications(specParams, volunteerId: user.Id,
+            return Result.Success(new OpportunityWithCharitySpecification(specificationParams, volunteerId: user.Id,
                 applyPagination: applyPagination, savedByVolunteerId: savedBy, orderBy: orderBy,
                 descending: descending));
         }
 
-        return Result.Failure<OpportunityWithCharitySpecifications>(OpportunityErrors.UnsupportedAccountType);
+        return Result.Failure<OpportunityWithCharitySpecification>(OpportunityErrors.UnsupportedAccountType);
     }
 
     public async Task<Result> ReportAsync(int opportunityId, string? volunteerId, ReportOpportunityRequest request)

@@ -1,8 +1,8 @@
 
 namespace Infrastructure.Specifications;
 
-public class VolunteerOpportunitySpec : BaseSpecifications<VolunteerInOpportunity>
-{    public VolunteerOpportunitySpec(PagedRequest? specParams = null, string? volunteerId = null,
+public class VolunteerOpportunitySpecification : BaseSpecifications<VolunteerInOpportunity>
+{    public VolunteerOpportunitySpecification(PagedRequest? specificationParams = null, string? volunteerId = null,
         string? charityId = null, int? opportunityId = null, VolunteerOpportunityStatus? status = null,
         bool? isApprovedOrRejected = null)
         : base(v =>
@@ -17,11 +17,11 @@ public class VolunteerOpportunitySpec : BaseSpecifications<VolunteerInOpportunit
         Includes.Add(v => v.Opportunity);
         Includes.Add(vo => vo.Volunteer);
         Includes.Add(v => v.Opportunity.VolunteerOpportunities);
-        ApplyPagination((specParams?.Page - 1 ?? 0) * (specParams?.PageSize ?? 10), specParams?.PageSize ?? 10);
+        ApplyPagination((specificationParams?.Page - 1 ?? 0) * (specificationParams?.PageSize ?? 10), specificationParams?.PageSize ?? 10);
     }
 
     
-    public VolunteerOpportunitySpec(string charityId, VolunteerOpportunityStatus? status = null, 
+    public VolunteerOpportunitySpecification(string charityId, VolunteerOpportunityStatus? status = null, 
         bool? isApprovedOrRejected = null, bool withoutPagination = true)
         : base(v =>
             v.Opportunity.CharityId == charityId &&
@@ -35,7 +35,7 @@ public class VolunteerOpportunitySpec : BaseSpecifications<VolunteerInOpportunit
         
     }
 
-    public VolunteerOpportunitySpec(int id) : base(v => v.Id == id)
+    public VolunteerOpportunitySpecification(int id) : base(v => v.Id == id)
     {
         Includes.Add(v => v.Opportunity);
         Includes.Add(vo => vo.Volunteer);

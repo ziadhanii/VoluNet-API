@@ -4,17 +4,17 @@ namespace Core.Interfaces;
 public interface IOpportunityService
 {
     Task<Result<PaginatedList<OpportunityResponse>>> GetOpportunitiesAsync(
-        OpportunitySpecParams specParams, string? userEmail);
+        OpportunitySpecificationParams specificationParams, string? userEmail);
 
     Task<Result<IReadOnlyList<OpportunityResponse>>> GetAllOpportunitiesAsync(string? userEmail);
 
     Task<Result<OpportunityResponse>> GetOpportunityAsync(int id);
 
     Task<Result<PaginatedList<OpportunityResponse>>> GetOpportunitiesByCharityNameAsync(
-        OpportunitySpecParams specParams, string? volunteerId);
+        OpportunitySpecificationParams specificationParams, string? volunteerId);
 
     Task<Result<PaginatedList<OpportunityResponse>>> GetOpportunitiesByCharityIdAsync(
-        string charityId, OpportunitySpecParams specParams, string? volunteerId);
+        string charityId, OpportunitySpecificationParams specificationParams, string? volunteerId);
 
     Task<IReadOnlyList<string>> GetCharityNamesAsync();
 

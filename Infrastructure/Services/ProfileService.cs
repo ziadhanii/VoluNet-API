@@ -143,7 +143,7 @@ public class ProfileService(
         if (string.IsNullOrEmpty(email))
             return Result.Failure(AuthErrors.Unauthorized);
 
-        var deleted = await authService.DeleteAccount(email);
+        var deleted = await authService.DeleteAccountAsync(email);
         return deleted ? Result.Success() : Result.Failure(ProfileErrors.DeleteFailed);
     }
 

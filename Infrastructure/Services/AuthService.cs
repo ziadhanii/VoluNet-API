@@ -270,7 +270,7 @@ public class AuthService(
         return await emailService.SendOtpEmailAsync(user.Email, otp.Value);
     }
 
-    public async Task<bool> DeleteAccount(string email)
+    public async Task<bool> DeleteAccountAsync(string email)
     {
         var user = await accountManager.FindByEmailAsync(email);
         if (user == null) return false;

@@ -10,16 +10,16 @@ public class CharityService(
     IImageService imageService)
     : ICharityService
 {
-    public async Task<PaginatedList<CharityResponse>> GetCharitiesAsync(PagedRequest specParams)
+    public async Task<PaginatedList<CharityResponse>> GetCharitiesAsync(PagedRequest specificationParams)
     {
-        var spec = new CharitySpecification(specParams);
+        var specification = new CharitySpecification(specificationParams);
 
-        var charities = await unitOfWork.Repository<Charity>().GetAllWithSpecAsync(spec);
-        var totalCount = await unitOfWork.Repository<Charity>().GetCountWithSpecAsync(spec);
+        var charities = await unitOfWork.Repository<Charity>().GetAllWithSpecAsync(specification);
+        var totalCount = await unitOfWork.Repository<Charity>().GetCountWithSpecAsync(specification);
 
         var data = mapper.Map<List<CharityResponse>>(charities);
 
-        return new PaginatedList<CharityResponse>(data, specParams.Page, totalCount, specParams.PageSize);
+        return new PaginatedList<CharityResponse>(data, specificationParams.Page, totalCount, specificationParams.PageSize);
     }
 
     public async Task<Result<CharityResponse>> GetCharityAsync(string id)
@@ -101,8 +101,8 @@ public class CharityService(
         if (string.IsNullOrWhiteSpace(volunteerId))
             return Result.Failure<List<CharityResponse>>(AuthErrors.Unauthorized);
 
-        var spec = new CharitiesByVolunteerSpecification(volunteerId);
-        var charities = await unitOfWork.Repository<Charity>().GetAllWithSpecAsync(spec);
+        var specification = new CharitiesByVolunteerSpecification(volunteerId);
+        var charities = await unitOfWork.Repository<Charity>().GetAllWithSpecAsync(specification);
 
         return Result.Success(mapper.Map<List<CharityResponse>>(charities));
     }
@@ -124,8 +124,8 @@ public class CharityService(
 
         foreach (var charity in charities)
         {
-            var spec = new VolunteersByCharitySpecification(charity.Id);
-            var volunteerCount = await unitOfWork.Repository<VolunteerInCharity>().GetCountWithSpecAsync(spec);
+            var specification = new VolunteersByCharitySpecification(charity.Id);
+            var volunteerCount = await unitOfWork.Repository<VolunteerInCharity>().GetCountWithSpecAsync(specification);
 
             result.Add(new CharityVolunteerCountResponse(charity.Id, charity.User.FullName, volunteerCount));
         }

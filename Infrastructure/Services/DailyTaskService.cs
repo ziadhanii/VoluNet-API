@@ -207,9 +207,9 @@ public class DailyTaskService(
         if (volunteer == null)
             return Result.Failure<IEnumerable<DailyTaskResponse>>(VolunteerErrors.NotFound);
 
-        var spec = new VolunteerDailyTaskWithDailyTaskSpecification(volunteer.Id, true);
+        var specification = new VolunteerDailyTaskWithDailyTaskSpecification(volunteer.Id, true);
         var completedTasks = await unitOfWork.Repository<VolunteerDailyTask>()
-            .GetAllWithSpecAsync(spec);
+            .GetAllWithSpecAsync(specification);
 
         var tasks = completedTasks.Select(vdt => vdt.DailyTask).ToList();
         var taskDtos = mapper.Map<IEnumerable<DailyTaskResponse>>(tasks).ToList();
@@ -236,8 +236,8 @@ public class DailyTaskService(
 
     private async Task<HashSet<int>> GetCompletedTaskIdsForVolunteer(string volunteerId)
     {
-        var spec = new VolunteerCompletedTasksSpecification(volunteerId);
-        var completedTasks = await unitOfWork.Repository<VolunteerDailyTask>().GetAllWithSpecAsync(spec);
+        var specification = new VolunteerCompletedTasksSpecification(volunteerId);
+        var completedTasks = await unitOfWork.Repository<VolunteerDailyTask>().GetAllWithSpecAsync(specification);
         return completedTasks.Select(vdt => vdt.DailyTaskId).ToHashSet();
     }
 

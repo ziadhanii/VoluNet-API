@@ -20,19 +20,19 @@ public class GenericRepository<T> : IGenericRepository<T> where T : class
         return await _context.Set<T>().ToListAsync();
     }
 
-    public async Task<IReadOnlyList<T>> GetAllWithSpecAsync(ISpecifications<T> spec)
+    public async Task<IReadOnlyList<T>> GetAllWithSpecAsync(ISpecifications<T> specification)
     {
-        return await ApplySpecification(spec).ToListAsync();
+        return await ApplySpecification(specification).ToListAsync();
     }
 
-    public async Task<T?> GetEntityByIdWithSpecAsync(ISpecifications<T> spec)
+    public async Task<T?> GetEntityByIdWithSpecAsync(ISpecifications<T> specification)
     {
-        return await ApplySpecification(spec).SingleOrDefaultAsync();
+        return await ApplySpecification(specification).SingleOrDefaultAsync();
     }
 
-    public async Task<int> GetCountWithSpecAsync(ISpecifications<T> spec)
+    public async Task<int> GetCountWithSpecAsync(ISpecifications<T> specification)
     {
-        return await ApplySpecification(spec).CountAsync();
+        return await ApplySpecification(specification).CountAsync();
     }
 
     public async Task<int> GetCountAsync()
@@ -46,9 +46,9 @@ public class GenericRepository<T> : IGenericRepository<T> where T : class
 
     public void Delete(T entity) => _context.Remove(entity);
 
-    private IQueryable<T> ApplySpecification(ISpecifications<T> spec)
+    private IQueryable<T> ApplySpecification(ISpecifications<T> specification)
 
     {
-        return SpecificationsEvaluator<T>.GetQuery(_context.Set<T>().AsQueryable(), spec);
+        return SpecificationsEvaluator<T>.GetQuery(_context.Set<T>().AsQueryable(), specification);
     }
 }

@@ -40,10 +40,10 @@ public class CharitiesController(ICharityService charityService) : BaseApiContro
     
     
     [HttpGet]
-    public async Task<IActionResult> GetCharities([FromQuery] PagedRequest specParams, [FromQuery] bool mine = false)
+    public async Task<IActionResult> GetCharities([FromQuery] PagedRequest specificationParams, [FromQuery] bool mine = false)
     {
         if (!mine)
-            return Ok(await charityService.GetCharitiesAsync(specParams));
+            return Ok(await charityService.GetCharitiesAsync(specificationParams));
 
         var result = await charityService.GetMyPermanentCharitiesAsync(User.GetId());
 

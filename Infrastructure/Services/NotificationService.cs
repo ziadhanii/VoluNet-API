@@ -349,7 +349,7 @@ public class NotificationService(
         return new PaginatedList<NotificationResponse>(notifications, page, total, pageSize);
     }
 
-    public async Task<PaginatedList<NotificationResponse>> GetUserNotificationsHistory(string userId, int page,
+    public async Task<PaginatedList<NotificationResponse>> GetUserNotificationsHistoryAsync(string userId, int page,
         int pageSize)
     {
         var criteria = ReadFor(userId);
@@ -392,8 +392,8 @@ public class NotificationService(
         if (string.IsNullOrEmpty(userId))
             return;
 
-        var spec = new NotificationSpecification(n => n.ReceiverId == userId && !n.IsRead);
-        var userNotifications = await unitOfWork.Repository<Notification>().GetAllWithSpecAsync(spec);
+        var specification = new NotificationSpecification(n => n.ReceiverId == userId && !n.IsRead);
+        var userNotifications = await unitOfWork.Repository<Notification>().GetAllWithSpecAsync(specification);
 
         foreach (var notification in userNotifications)
         {
@@ -425,8 +425,8 @@ public class NotificationService(
         if (string.IsNullOrEmpty(userId))
             return false;
 
-        var spec = new NotificationSpecification(n => n.ReceiverId == userId && n.IsRead);
-        var readNotifications = await unitOfWork.Repository<Notification>().GetAllWithSpecAsync(spec);
+        var specification = new NotificationSpecification(n => n.ReceiverId == userId && n.IsRead);
+        var readNotifications = await unitOfWork.Repository<Notification>().GetAllWithSpecAsync(specification);
 
         if (readNotifications.Count == 0)
             return false;
@@ -446,8 +446,8 @@ public class NotificationService(
         if (string.IsNullOrEmpty(userId))
             return false;
 
-        var spec = new NotificationSpecification(n => n.ReceiverId == userId);
-        var userNotifications = await unitOfWork.Repository<Notification>().GetAllWithSpecAsync(spec);
+        var specification = new NotificationSpecification(n => n.ReceiverId == userId);
+        var userNotifications = await unitOfWork.Repository<Notification>().GetAllWithSpecAsync(specification);
 
         if (userNotifications.Count == 0)
             return false;

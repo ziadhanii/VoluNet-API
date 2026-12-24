@@ -1,7 +1,7 @@
 
 namespace Core.Contracts.Requests.Opportunity;
 
-public class OpportunitySpecParams : PagedRequest
+public class OpportunitySpecificationParams : PagedRequest
 {
     public string? Sort { get; set; }
 

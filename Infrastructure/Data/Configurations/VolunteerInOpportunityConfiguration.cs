@@ -1,7 +1,7 @@
 
 namespace Infrastructure.Data.Configurations;
 
-public class VolunteerOpportunityConfiguration : IEntityTypeConfiguration<VolunteerInOpportunity>
+public class VolunteerInOpportunityConfiguration : IEntityTypeConfiguration<VolunteerInOpportunity>
 {
     public void Configure(EntityTypeBuilder<VolunteerInOpportunity> builder)
     {

@@ -9,7 +9,7 @@ public interface IVolunteerApplicationService
         VolunteerApplicationFilterRequest request, string? charityId);
 
     Task<Result<PaginatedList<OpportunityApplicationResponse>>> GetVolunteerApplicationsAsync(
-        PagedRequest specParams, string? volunteerId);
+        PagedRequest specificationParams, string? volunteerId);
 
     Task<Result> SubmitApplicationAsync(int opportunityId, string? volunteerId, string? volunteerName);
 

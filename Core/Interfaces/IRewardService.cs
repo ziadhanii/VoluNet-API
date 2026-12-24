@@ -5,11 +5,11 @@ namespace Core.Interfaces;
 
 public interface IRewardService
 {
-    Task<Result<int>> GetVolunteerPoints(string volunteerId);
-    Task<Result> RedeemReward(string volunteerId, int rewardId);
-    Task<Result<IEnumerable<RewardResponse>>> GetAvailableRewards(string volunteerId);
-    Task<Result<IEnumerable<VolunteerRewardResponse>>> GetVolunteerRewards(string volunteerId);
-    Task<Result> CreateReward(CreateRewardRequest request);
-    Task<Result> UpdateReward(UpdateRewardRequest request);
-    Task<Result> DeleteReward(int rewardId);
+    Task<Result<int>> GetVolunteerPointsAsync(string volunteerId);
+    Task<Result> RedeemRewardAsync(string volunteerId, int rewardId);
+    Task<Result<IEnumerable<RewardResponse>>> GetAvailableRewardsAsync(string volunteerId);
+    Task<Result<IEnumerable<VolunteerRewardResponse>>> GetVolunteerRewardsAsync(string volunteerId);
+    Task<Result> CreateRewardAsync(CreateRewardRequest request);
+    Task<Result> UpdateRewardAsync(UpdateRewardRequest request);
+    Task<Result> DeleteRewardAsync(int rewardId);
 }

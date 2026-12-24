@@ -28,7 +28,7 @@ public class NotificationsController(INotificationService notificationService) :
         if (string.IsNullOrEmpty(userId))
             return Result.Failure(AuthErrors.Unauthorized).ToProblem();
 
-        var notifications = await notificationService.GetUserNotificationsHistory(userId, request.Page,
+        var notifications = await notificationService.GetUserNotificationsHistoryAsync(userId, request.Page,
             request.PageSize);
 
         return Ok(notifications);

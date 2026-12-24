@@ -10,9 +10,9 @@ public class OpportunitiesController(IOpportunityService opportunityService, IEn
     [HttpGet]
     [Authorize(Roles = $"{Roles.Volunteer},{Roles.Charity}")]
     public async Task<IActionResult> GetOpportunities(
-        [FromQuery] OpportunitySpecParams specParams)
+        [FromQuery] OpportunitySpecificationParams specificationParams)
     {
-        var result = await opportunityService.GetOpportunitiesAsync(specParams, User.GetEmail());
+        var result = await opportunityService.GetOpportunitiesAsync(specificationParams, User.GetEmail());
 
         return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
     }

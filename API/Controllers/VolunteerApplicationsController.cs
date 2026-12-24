@@ -28,9 +28,9 @@ public class VolunteerApplicationsController(IVolunteerApplicationService applic
     [Authorize(Roles = Roles.Volunteer)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
     public async Task<IActionResult> GetVolunteerApplications(
-        [FromQuery] PagedRequest specParams)
+        [FromQuery] PagedRequest specificationParams)
     {
-        var result = await applicationService.GetVolunteerApplicationsAsync(specParams, User.GetId());
+        var result = await applicationService.GetVolunteerApplicationsAsync(specificationParams, User.GetId());
 
         return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
     }

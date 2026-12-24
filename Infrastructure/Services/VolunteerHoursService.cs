@@ -8,8 +8,8 @@ public class VolunteerHoursService(IUnitOfWork unitOfWork, IMapper mapper) : IVo
         if (topCount <= 0)
             return Result.Failure<List<VolunteerHoursResponse>>(VolunteerHoursErrors.InvalidTopCount);
 
-        var spec = new TopVolunteersSpecification(topCount);
-        var topVolunteers = await unitOfWork.Repository<Volunteer>().GetAllWithSpecAsync(spec);
+        var specification = new TopVolunteersSpecification(topCount);
+        var topVolunteers = await unitOfWork.Repository<Volunteer>().GetAllWithSpecAsync(specification);
 
         if (topVolunteers.Count == 0)
             return Result.Failure<List<VolunteerHoursResponse>>(VolunteerHoursErrors.NotFound);

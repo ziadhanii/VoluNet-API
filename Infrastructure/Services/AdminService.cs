@@ -160,9 +160,9 @@ public class AdminService(
     public async Task<Result<PaginatedList<AdminOpportunityResponse>>> GetOpportunitiesAsync(
         AdminOpportunityFilterRequest request)
     {
-        var spec = new AdminOpportunitiesSpecification(request);
-        var opportunities = await unitOfWork.Repository<Opportunity>().GetAllWithSpecAsync(spec);
-        var total = await unitOfWork.Repository<Opportunity>().GetCountWithSpecAsync(spec);
+        var specification = new AdminOpportunitiesSpecification(request);
+        var opportunities = await unitOfWork.Repository<Opportunity>().GetAllWithSpecAsync(specification);
+        var total = await unitOfWork.Repository<Opportunity>().GetCountWithSpecAsync(specification);
 
         var data = opportunities
             .Select(o => new AdminOpportunityResponse(o.Id, o.Title, o.CharityId, o.Charity.User.FullName,
@@ -253,9 +253,9 @@ public class AdminService(
 
     public async Task<Result<PaginatedList<AuditEntryResponse>>> GetAuditTrailAsync(AuditFilterRequest request)
     {
-        var spec = new AuditEntriesSpecification(request);
-        var entries = await unitOfWork.Repository<AuditEntry>().GetAllWithSpecAsync(spec);
-        var total = await unitOfWork.Repository<AuditEntry>().GetCountWithSpecAsync(spec);
+        var specification = new AuditEntriesSpecification(request);
+        var entries = await unitOfWork.Repository<AuditEntry>().GetAllWithSpecAsync(specification);
+        var total = await unitOfWork.Repository<AuditEntry>().GetCountWithSpecAsync(specification);
 
         var data = entries
             .Select(e => new AuditEntryResponse(e.Id, e.EntityName, e.EntityKey, e.Action, e.UserId, e.Timestamp))

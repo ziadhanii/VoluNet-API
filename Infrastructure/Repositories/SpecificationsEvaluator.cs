@@ -2,25 +2,25 @@ namespace Infrastructure.Repositories;
 
 internal static class SpecificationsEvaluator<T> where T : class
 {
-    public static IQueryable<T> GetQuery(IQueryable<T> inputquery, ISpecifications<T> spec)
+    public static IQueryable<T> GetQuery(IQueryable<T> inputquery, ISpecifications<T> specification)
     {
-        var query = spec.IgnoreQueryFilters
+        var query = specification.IgnoreQueryFilters
             ? inputquery.IgnoreQueryFilters()
             : inputquery;
 
-        if (spec.Criteria != null)
-            query = query.Where(spec.Criteria);
+        if (specification.Criteria != null)
+            query = query.Where(specification.Criteria);
 
-        if (spec.OrderBy is not null)
-            query = query.OrderBy(spec.OrderBy);
+        if (specification.OrderBy is not null)
+            query = query.OrderBy(specification.OrderBy);
 
-        else if (spec.OrderByDescending is not null)
-            query = query.OrderByDescending(spec.OrderByDescending);
+        else if (specification.OrderByDescending is not null)
+            query = query.OrderByDescending(specification.OrderByDescending);
 
-        if (spec.IsPagingEnabled)
-            query = query.Skip(spec.Skip).Take(spec.Take);
+        if (specification.IsPagingEnabled)
+            query = query.Skip(specification.Skip).Take(specification.Take);
 
-        query = spec.Includes.Aggregate(query,
+        query = specification.Includes.Aggregate(query,
             (currentQuery, includeExpression) => currentQuery.Include(includeExpression));
 
         return query;

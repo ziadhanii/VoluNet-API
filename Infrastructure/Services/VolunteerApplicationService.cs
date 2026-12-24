@@ -19,31 +19,31 @@ public class VolunteerApplicationService(
         var status = request.Status ?? VolunteerOpportunityStatus.Pending;
 
         var repo = unitOfWork.Repository<VolunteerInOpportunity>();
-        var spec = new VolunteerOpportunitySpec(charityId: charityId, status: status, withoutPagination: true);
+        var specification = new VolunteerOpportunitySpecification(charityId: charityId, status: status, withoutPagination: true);
 
-        var applications = await repo.GetAllWithSpecAsync(spec);
+        var applications = await repo.GetAllWithSpecAsync(specification);
 
         return Result.Success(mapper.Map<IReadOnlyList<VolunteerOpportunityResponse>>(applications).ToList());
     }
 
     public async Task<Result<PaginatedList<OpportunityApplicationResponse>>> GetVolunteerApplicationsAsync(
-        PagedRequest specParams, string? volunteerId)
+        PagedRequest specificationParams, string? volunteerId)
     {
         if (string.IsNullOrEmpty(volunteerId))
             return Result.Failure<PaginatedList<OpportunityApplicationResponse>>(AuthErrors.Unauthorized);
 
-        var spec = new VolunteerOpportunitySpec(specParams, volunteerId: volunteerId,
+        var specification = new VolunteerOpportunitySpecification(specificationParams, volunteerId: volunteerId,
             status: VolunteerOpportunityStatus.Pending);
-        var volunteerOpportunities = await unitOfWork.Repository<VolunteerInOpportunity>().GetAllWithSpecAsync(spec);
+        var volunteerOpportunities = await unitOfWork.Repository<VolunteerInOpportunity>().GetAllWithSpecAsync(specification);
 
         if (!volunteerOpportunities.Any())
             return Result.Failure<PaginatedList<OpportunityApplicationResponse>>(VolunteerApplicationErrors.NoneFound);
 
         var opportunityDetails = mapper.Map<List<OpportunityApplicationResponse>>(volunteerOpportunities);
-        var totalCount = await unitOfWork.Repository<VolunteerInOpportunity>().GetCountWithSpecAsync(spec);
+        var totalCount = await unitOfWork.Repository<VolunteerInOpportunity>().GetCountWithSpecAsync(specification);
 
         return Result.Success(new PaginatedList<OpportunityApplicationResponse>(opportunityDetails,
-            specParams.Page, totalCount, specParams.PageSize));
+            specificationParams.Page, totalCount, specificationParams.PageSize));
     }
 
     public async Task<Result> SubmitApplicationAsync(int opportunityId, string? volunteerId, string? volunteerName)
@@ -68,9 +68,9 @@ public class VolunteerApplicationService(
         if (existingApplication != null)
             return Result.Failure(VolunteerApplicationErrors.AlreadyApplied);
 
-        var spec = new VolunteerOpportunitySpec(volunteerId: volunteerId, opportunityId: opportunityId);
+        var specification = new VolunteerOpportunitySpecification(volunteerId: volunteerId, opportunityId: opportunityId);
         var currentVolunteerCount = await unitOfWork.Repository<VolunteerInOpportunity>()
-            .GetCountWithSpecAsync(spec);
+            .GetCountWithSpecAsync(specification);
 
         if (currentVolunteerCount >= opportunity.MaxVolunteers)
             return Result.Failure(VolunteerApplicationErrors.OpportunityFull);
@@ -128,9 +128,9 @@ public class VolunteerApplicationService(
         if (string.IsNullOrEmpty(request.RejectionReason))
             return Result.Failure(VolunteerApplicationErrors.EmptyRejectionReason);
 
-        var spec = new VolunteerOpportunitySpec(id);
+        var specification = new VolunteerOpportunitySpecification(id);
         var volunteerApplication =
-            await unitOfWork.Repository<VolunteerInOpportunity>().GetEntityByIdWithSpecAsync(spec);
+            await unitOfWork.Repository<VolunteerInOpportunity>().GetEntityByIdWithSpecAsync(specification);
 
         if (volunteerApplication == null)
             return Result.Failure(VolunteerApplicationErrors.NotFound);
@@ -197,9 +197,9 @@ public class VolunteerApplicationService(
     {
         var rating = request.Rating;
 
-        var spec = new VolunteerOpportunitySpec(id);
+        var specification = new VolunteerOpportunitySpecification(id);
         var volunteerApplication =
-            await unitOfWork.Repository<VolunteerInOpportunity>().GetEntityByIdWithSpecAsync(spec);
+            await unitOfWork.Repository<VolunteerInOpportunity>().GetEntityByIdWithSpecAsync(specification);
 
         if (volunteerApplication == null)
             return Result.Failure(VolunteerApplicationErrors.NotFound);
@@ -246,9 +246,9 @@ public class VolunteerApplicationService(
         string notificationTitle,
         string messagePrefix)
     {
-        var spec = new VolunteerOpportunitySpec(id);
+        var specification = new VolunteerOpportunitySpecification(id);
         var volunteerApplication =
-            await unitOfWork.Repository<VolunteerInOpportunity>().GetEntityByIdWithSpecAsync(spec);
+            await unitOfWork.Repository<VolunteerInOpportunity>().GetEntityByIdWithSpecAsync(specification);
 
         if (volunteerApplication == null)
             return Result.Failure(VolunteerApplicationErrors.NotFound);
@@ -288,8 +288,8 @@ public class VolunteerApplicationService(
         if (string.IsNullOrEmpty(charityId))
             return Result.Failure<ApplicationVolunteerRecordResponse>(AuthErrors.Unauthorized);
 
-        var spec = new VolunteerOpportunitySpec(id);
-        var application = await unitOfWork.Repository<VolunteerInOpportunity>().GetEntityByIdWithSpecAsync(spec);
+        var specification = new VolunteerOpportunitySpecification(id);
+        var application = await unitOfWork.Repository<VolunteerInOpportunity>().GetEntityByIdWithSpecAsync(specification);
 
         if (application is null)
             return Result.Failure<ApplicationVolunteerRecordResponse>(VolunteerApplicationErrors.NotFound);
