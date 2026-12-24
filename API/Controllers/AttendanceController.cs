@@ -29,6 +29,7 @@ public class AttendanceController(IAttendanceService attendanceService, IQRCodeS
     [HttpPost("scans")]
     [Authorize(Roles = Roles.Volunteer)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
+    [InvalidateCache(CacheResource.Statistics)]
     public async Task<IActionResult> ScanQrCode([FromBody] QrCodeScanRequest request)
     {
         var result = await attendanceService.ScanCharityQrAsync(request, User.GetId());
@@ -49,6 +50,7 @@ public class AttendanceController(IAttendanceService attendanceService, IQRCodeS
     [HttpPost("event-scans")]
     [Authorize(Roles = Roles.Volunteer)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
+    [InvalidateCache(CacheResource.Statistics)]
     public async Task<IActionResult> ScanEvent([FromBody] QrCodeScanRequest request)
     {
         var result = await attendanceService.ScanEventAsync(request.QRCodeData, User.GetId(), request.Notes);
@@ -59,6 +61,7 @@ public class AttendanceController(IAttendanceService attendanceService, IQRCodeS
     [HttpPost("{attendanceId:int}/confirm")]
     [Authorize(Roles = Roles.Charity)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
+    [InvalidateCache(CacheResource.Statistics)]
     public async Task<IActionResult> ConfirmAttendance(int attendanceId, [FromBody] ConfirmAttendanceRequest request)
     {
         var result = await attendanceService.ConfirmAttendanceAsync(attendanceId, request.Hours, User.GetId());
@@ -69,6 +72,7 @@ public class AttendanceController(IAttendanceService attendanceService, IQRCodeS
     [HttpPost("{attendanceId:int}/reject")]
     [Authorize(Roles = Roles.Charity)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
+    [InvalidateCache(CacheResource.Statistics)]
     public async Task<IActionResult> RejectAttendance(int attendanceId, [FromBody] RejectAttendanceRequest request)
     {
         var result = await attendanceService.RejectAttendanceAsync(attendanceId, request.Reason, User.GetId());

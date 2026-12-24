@@ -69,6 +69,7 @@ public class CharitiesController(ICharityService charityService) : BaseApiContro
     
     [HttpPost("{id}/membership")]
     [Authorize(Roles = Roles.Volunteer)]
+    [InvalidateCache(CacheResource.Statistics)]
     public async Task<IActionResult> JoinAsPermanentMember(string id)
     {
         var result = await charityService.JoinAsPermanentMemberAsync(
@@ -82,6 +83,7 @@ public class CharitiesController(ICharityService charityService) : BaseApiContro
     
     [HttpDelete("{id}/membership")]
     [Authorize(Roles = Roles.Volunteer)]
+    [InvalidateCache(CacheResource.Statistics)]
     public async Task<IActionResult> LeaveCharity(string id)
     {
         var result = await charityService.LeaveCharityAsync(id, User.GetId());

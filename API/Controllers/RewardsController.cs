@@ -29,6 +29,7 @@ public class RewardsController(IRewardService rewardService) : BaseApiController
     [HttpPost("redeem/{rewardId:int}")]
     [Authorize(Roles = Roles.Volunteer)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
+    [InvalidateCache(CacheResource.Statistics)]
     public async Task<IActionResult> RedeemReward(int rewardId)
     {
         var result = await rewardService.RedeemRewardAsync(User.GetId()!, rewardId);

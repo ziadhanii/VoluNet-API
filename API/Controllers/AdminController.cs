@@ -27,6 +27,7 @@ public class AdminController(IAdminService adminService) : BaseApiController
     [HttpPost("charities/{charityId}/suspend")]
     [Authorize(Roles = Roles.Admin)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Admin)]
+    [InvalidateCache(CacheResource.Statistics)]
     public async Task<IActionResult> SuspendCharity(string charityId, [FromBody] SuspendAccountRequest request)
     {
         var result = await adminService.SuspendCharityAsync(charityId, request.Reason);
@@ -36,6 +37,7 @@ public class AdminController(IAdminService adminService) : BaseApiController
     [HttpPost("volunteers/{volunteerId}/suspend")]
     [Authorize(Roles = Roles.Admin)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Admin)]
+    [InvalidateCache(CacheResource.Statistics)]
     public async Task<IActionResult> SuspendVolunteer(string volunteerId, [FromBody] SuspendAccountRequest request)
     {
         var result = await adminService.SuspendVolunteerAsync(volunteerId, request.Reason);
@@ -55,6 +57,7 @@ public class AdminController(IAdminService adminService) : BaseApiController
     [HttpPost("charities/{charityId}/restore")]
     [Authorize(Roles = Roles.Admin)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Admin)]
+    [InvalidateCache(CacheResource.Statistics)]
     public async Task<IActionResult> RestoreCharity(string charityId)
     {
         var result = await adminService.RestoreCharityAsync(charityId);
@@ -75,6 +78,7 @@ public class AdminController(IAdminService adminService) : BaseApiController
     [HttpPost("volunteers/{volunteerId}/restore")]
     [Authorize(Roles = Roles.Admin)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Admin)]
+    [InvalidateCache(CacheResource.Statistics)]
     public async Task<IActionResult> RestoreVolunteer(string volunteerId)
     {
         var result = await adminService.RestoreVolunteerAsync(volunteerId);
@@ -95,6 +99,7 @@ public class AdminController(IAdminService adminService) : BaseApiController
     [HttpPost("opportunities/{opportunityId:int}/restore")]
     [Authorize(Roles = Roles.Admin)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Admin)]
+    [InvalidateCache(CacheResource.Statistics)]
     public async Task<IActionResult> RestoreOpportunity(int opportunityId)
     {
         var result = await adminService.RestoreOpportunityAsync(opportunityId);
@@ -145,6 +150,7 @@ public class AdminController(IAdminService adminService) : BaseApiController
     [HttpPost("charities/{charityId}/verification/approve")]
     [Authorize(Roles = Roles.Admin)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Admin)]
+    [InvalidateCache(CacheResource.Statistics)]
     public async Task<IActionResult> ApproveCharity(string charityId)
     {
         var result = await adminService.ApproveCharityAsync(charityId);
@@ -154,6 +160,7 @@ public class AdminController(IAdminService adminService) : BaseApiController
     [HttpPost("charities/{charityId}/verification/reject")]
     [Authorize(Roles = Roles.Admin)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Admin)]
+    [InvalidateCache(CacheResource.Statistics)]
     public async Task<IActionResult> RejectCharity(string charityId,
         [FromBody] RejectCharityVerificationRequest request)
     {
@@ -164,6 +171,7 @@ public class AdminController(IAdminService adminService) : BaseApiController
     [HttpDelete("opportunities/{opportunityId:int}")]
     [Authorize(Roles = Roles.Admin)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Admin)]
+    [InvalidateCache(CacheResource.Statistics)]
     public async Task<IActionResult> RemoveOpportunity(int opportunityId, [FromQuery] string reason)
     {
         var result = await adminService.RemoveOpportunityAsync(opportunityId, reason);

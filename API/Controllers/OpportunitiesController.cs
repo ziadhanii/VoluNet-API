@@ -64,6 +64,7 @@ public class OpportunitiesController(IOpportunityService opportunityService)
     [Authorize(Roles = Roles.Charity)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
     [ProducesResponseType(typeof(OpportunityResponse), StatusCodes.Status201Created)]
+    [InvalidateCache(CacheResource.Statistics)]
     public async Task<IActionResult> CreateOpportunity([FromForm] CreateOpportunityForm request)
     {
         var result = await opportunityService.CreateOpportunityAsync(request.ToRequest(), User.GetId());
@@ -75,6 +76,7 @@ public class OpportunitiesController(IOpportunityService opportunityService)
     [HttpPut("{id:int}")]
     [Authorize(Roles = Roles.Charity)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
+    [InvalidateCache(CacheResource.Statistics)]
     public async Task<IActionResult> UpdateOpportunity(int id,
         [FromForm] UpdateOpportunityForm updateOpportunityForm)
     {
@@ -89,6 +91,7 @@ public class OpportunitiesController(IOpportunityService opportunityService)
     [HttpDelete("{id:int}")]
     [Authorize(Roles = Roles.Charity)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
+    [InvalidateCache(CacheResource.Statistics)]
     public async Task<IActionResult> DeleteOpportunity(int id)
     {
         var result = await opportunityService.DeleteOpportunityAsync(id, User.GetId());

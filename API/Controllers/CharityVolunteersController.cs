@@ -50,6 +50,7 @@ public class CharityVolunteersController(IVolunteerService volunteerService) : B
     }
 
     [HttpDelete("{volunteerId}")]
+    [InvalidateCache(CacheResource.Statistics)]
     public async Task<IActionResult> DeleteVolunteer(string volunteerId)
     {
         var result = await volunteerService.DeleteVolunteerAsync(volunteerId, User.GetId());

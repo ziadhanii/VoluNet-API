@@ -38,6 +38,7 @@ public class ApplicationsController(IVolunteerApplicationService applicationServ
     [HttpPost("{opportunityId:int}")]
     [Authorize(Roles = Roles.Volunteer)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
+    [InvalidateCache(CacheResource.Statistics)]
     public async Task<IActionResult> SubmitApplication(int opportunityId)
     {
         var result = await applicationService.SubmitApplicationAsync(
@@ -63,6 +64,7 @@ public class ApplicationsController(IVolunteerApplicationService applicationServ
     [HttpPost("{id:int}/approval")]
     [Authorize(Roles = Roles.Charity)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
+    [InvalidateCache(CacheResource.Statistics)]
     public async Task<IActionResult> ApproveApplication(int id)
     {
         var result = await applicationService.ApproveApplicationAsync(id, User.GetId());
@@ -76,6 +78,7 @@ public class ApplicationsController(IVolunteerApplicationService applicationServ
     [HttpPost("{id:int}/rejection")]
     [Authorize(Roles = Roles.Charity)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
+    [InvalidateCache(CacheResource.Statistics)]
     public async Task<IActionResult> RejectApplication(int id)
     {
         var result = await applicationService.RejectApplicationAsync(id, User.GetId());
@@ -102,6 +105,7 @@ public class ApplicationsController(IVolunteerApplicationService applicationServ
     [HttpDelete("{id:int}")]
     [Authorize(Roles = Roles.Volunteer)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
+    [InvalidateCache(CacheResource.Statistics)]
     public async Task<IActionResult> CancelApplication(int id)
     {
         var result = await applicationService.CancelApplicationAsync(
