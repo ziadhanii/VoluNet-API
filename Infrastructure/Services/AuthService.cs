@@ -21,7 +21,7 @@ public class AuthService(
         if (!model.HasAcceptedTerms)
             return Result.Failure<AuthResponse>(AuthErrors.TermsNotAccepted);
 
-        var user = mapper.Map<AppUser>(model);
+        var user = AppUser.Register(model.DisplayName, model.Email, model.PhoneNumber, model.HasAcceptedTerms);
 
         var result = await accountManager.CreateAsync(user, model.Password);
         if (!result.Succeeded)
@@ -50,7 +50,7 @@ public class AuthService(
         if (!model.HasAcceptedTerms)
             return Result.Failure<AuthResponse>(AuthErrors.TermsNotAccepted);
 
-        var user = mapper.Map<AppUser>(model);
+        var user = AppUser.Register(model.CharityName, model.Email, model.PhoneNumber, model.HasAcceptedTerms);
         var result = await accountManager.CreateAsync(user, model.Password);
 
         if (!result.Succeeded)
@@ -264,14 +264,8 @@ public class AuthService(
         var account = await accountManager.FindByEmailAsync(email);
         if (account != null) return account;
 
-        account = new AppUser
-        {
-            FullName = fullName,
-            UserName = email.Split('@')[0],
-            Email = email,
-            PictureUrl = profileImageUrl,
-            HasAcceptedTerms = true
-        };
+        account = AppUser.Register(fullName, email, null, true);
+        account.ChangePicture(profileImageUrl);
         await accountManager.CreateAsync(account);
         await accountManager.AddToRoleAsync(account, Roles.Volunteer);
 

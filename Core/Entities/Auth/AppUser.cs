@@ -5,10 +5,10 @@ public class AppUser : IdentityUser, ISoftDeletable, IAuditable, IHasDomainEvent
 {
     public DomainEventCollection DomainEvents { get; } = new();
 
-    public string FullName { get; set; } = string.Empty;
-    public string? PictureUrl { get; set; } = string.Empty;
-    public string? Description { get; set; } = string.Empty;
-    public string? Address { get; set; } = string.Empty;
+    public string FullName { get; private set; } = string.Empty;
+    public string? PictureUrl { get; private set; } = string.Empty;
+    public string? Description { get; private set; } = string.Empty;
+    public string? Address { get; private set; } = string.Empty;
     public bool HasAcceptedTerms { get; set; }
     public bool IsDeleted { get; set; }
     public DateTime? DeletedAt { get; set; }
@@ -22,4 +22,29 @@ public class AppUser : IdentityUser, ISoftDeletable, IAuditable, IHasDomainEvent
 
     public Volunteer? Volunteer { get; set; }
     public Charity? Charity { get; set; }
+
+    public static AppUser Register(string fullName, string email, string? phoneNumber, bool hasAcceptedTerms)
+        => new()
+        {
+            FullName = fullName,
+            Email = email,
+            UserName = email.Split('@')[0],
+            PhoneNumber = phoneNumber,
+            HasAcceptedTerms = hasAcceptedTerms
+        };
+
+    public void UpdateProfile(UserProfileDetails details)
+    {
+        FullName = details.FullName ?? FullName;
+        UserName = details.UserName ?? UserName;
+        Email = details.Email ?? Email;
+        PhoneNumber = details.PhoneNumber ?? PhoneNumber;
+        Address = details.Address ?? Address;
+        Description = details.Description ?? Description;
+    }
+
+    public void ChangePicture(string? pictureUrl) => PictureUrl = pictureUrl;
+
+    public void KeepOnlyActiveRefreshTokens()
+        => RefreshTokens = RefreshTokens.Where(token => token.IsActive).ToList();
 }

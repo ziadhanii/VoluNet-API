@@ -6,9 +6,7 @@ public class TokenService(UserManager<AppUser> accountManager, IOptions<JwtSetti
 
     public async Task<AuthResponse> IssueAsync(AppUser account)
     {
-        account.RefreshTokens = account.RefreshTokens
-            .Where(token => token.IsActive)
-            .ToList();
+        account.KeepOnlyActiveRefreshTokens();
 
         var accessToken = await CreateJwtTokenAsync(account);
         var refreshToken = GenerateRefreshToken();

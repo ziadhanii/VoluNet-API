@@ -225,15 +225,10 @@ public static class DatabaseSeeder
     private static async Task<AppUser> CreateUserAsync(UserManager<AppUser> userManager, string fullName,
         string email, string role)
     {
-        var user = new AppUser
-        {
-            UserName = email,
-            Email = email,
-            EmailConfirmed = true,
-            FullName = fullName,
-            HasAcceptedTerms = true,
-            CreatedAt = DateTime.UtcNow
-        };
+        var user = AppUser.Register(fullName, email, null, true);
+        user.UserName = email;
+        user.EmailConfirmed = true;
+        user.CreatedAt = DateTime.UtcNow;
 
         var created = await userManager.CreateAsync(user, SeedPassword);
         if (!created.Succeeded)

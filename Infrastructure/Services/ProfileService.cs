@@ -63,7 +63,8 @@ public class ProfileService(
             request.City, request.Bio, request.FacebookProfile, request.WhatsAppNumber, request.Education,
             request.AvailableVolunteeringHours, request.Interests));
 
-        mapper.Map(request, user);
+        user.UpdateProfile(new UserProfileDetails(request.FullName, request.UserName, request.Email,
+            request.PhoneNumber, request.Address, request.Description));
 
         if (request.PictureImage != null)
         {
@@ -71,7 +72,7 @@ public class ProfileService(
             if (saved.IsFailure)
                 return Result.Failure<VolunteerProfileResponse>(saved.Error);
 
-            user.PictureUrl = saved.Value;
+            user.ChangePicture(saved.Value);
         }
 
         await unitOfWork.CompleteAsync();
@@ -95,7 +96,8 @@ public class ProfileService(
             return Result.Failure<CharityProfileResponse>(CharityErrors.NotFound);
 
         mapper.Map(request, charity);
-        mapper.Map(request, user);
+        user.UpdateProfile(new UserProfileDetails(request.FullName, request.UserName, request.Email,
+            request.PhoneNumber, request.Address, request.Description));
 
         if (request.PictureImage != null)
         {
@@ -103,7 +105,7 @@ public class ProfileService(
             if (saved.IsFailure)
                 return Result.Failure<CharityProfileResponse>(saved.Error);
 
-            user.PictureUrl = saved.Value;
+            user.ChangePicture(saved.Value);
         }
 
         await unitOfWork.CompleteAsync();
@@ -131,7 +133,7 @@ public class ProfileService(
 
             if (user.PictureUrl != picturePath)
             {
-                user.PictureUrl = picturePath;
+                user.ChangePicture(picturePath);
                 isUpdated = true;
             }
         }
