@@ -1,6 +1,5 @@
 using System.Text;
 
-using System.Text;
 namespace API.Caching;
 
 [AttributeUsage(AttributeTargets.Method)]

@@ -1,6 +1,5 @@
 using Core.Contracts.Requests.DailyTask;
 
-using Core.Contracts.Requests.DailyTask;
 namespace Infrastructure.Services;
 
 public class DailyTaskService(

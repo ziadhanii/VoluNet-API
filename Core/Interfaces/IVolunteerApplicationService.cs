@@ -1,6 +1,5 @@
 using Core.Contracts.Requests.VolunteerOpportunity;
 
-using Core.Contracts.Requests.VolunteerOpportunity;
 namespace Core.Interfaces;
 
 public interface IVolunteerApplicationService

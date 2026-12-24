@@ -1,6 +1,5 @@
 using Core.Notifications;
 
-using Core.Notifications;
 namespace Core.Interfaces;
 
 public interface INotificationDispatcher

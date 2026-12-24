@@ -1,6 +1,5 @@
 using Core.Settings;
 
-using Core.Settings;
 namespace Infrastructure.Services;
 
 public class ImageService : IImageService

@@ -1,6 +1,5 @@
 using Core.Enums;
 
-using Core.Enums;
 namespace API.Controllers;
 
 public class ApplicationsController(IVolunteerApplicationService applicationService)

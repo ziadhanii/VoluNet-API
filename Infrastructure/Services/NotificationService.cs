@@ -1,6 +1,5 @@
 using Core.Contracts.Requests.Notification;
 
-using Core.Contracts.Requests.Notification;
 namespace Infrastructure.Services;
 
 public class NotificationService(

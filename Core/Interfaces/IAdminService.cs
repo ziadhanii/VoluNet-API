@@ -1,6 +1,5 @@
 using Core.Contracts.Requests.Admin;
 
-using Core.Contracts.Requests.Admin;
 namespace Core.Interfaces;
 
 public interface IAdminService

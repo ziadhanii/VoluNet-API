@@ -1,6 +1,5 @@
 using Core.Contracts.Requests.Profile;
 
-using Core.Contracts.Requests.Profile;
 namespace Infrastructure.Services;
 
 public class ProfileService(

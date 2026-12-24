@@ -1,6 +1,5 @@
 using Core.Contracts.Requests.Reward;
 
-using Core.Contracts.Requests.Reward;
 namespace Infrastructure.Services;
 
 public class RewardService(

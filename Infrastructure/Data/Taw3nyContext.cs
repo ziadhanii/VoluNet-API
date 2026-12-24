@@ -1,7 +1,6 @@
 
 using Core.Entities.Auth;
 
-using Core.Entities.Auth;
 namespace Infrastructure.Data;
 
 public class Taw3nyContext : IdentityDbContext<AppUser>

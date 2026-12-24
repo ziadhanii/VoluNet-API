@@ -2,9 +2,6 @@ using Microsoft.Extensions.Caching.Memory;
 using System.Collections.Concurrent;
 using System.Text.Json;
 
-using Microsoft.Extensions.Caching.Memory;
-using System.Collections.Concurrent;
-using System.Text.Json;
 namespace Infrastructure.Services;
 
 public class CacheService(IMemoryCache memoryCache, ILogger<CacheService> logger) : ICacheService

@@ -1,6 +1,5 @@
 using Microsoft.EntityFrameworkCore.Diagnostics;
 
-using Microsoft.EntityFrameworkCore.Diagnostics;
 namespace Infrastructure.Data;
 
 public class AuditingSaveChangesInterceptor(

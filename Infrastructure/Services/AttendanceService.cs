@@ -1,7 +1,6 @@
 using System.Text;
 using Core.Contracts.Requests.Attendance;
 
-using Core.Contracts.Requests.Attendance;
 namespace Infrastructure.Services;
 
 public class AttendanceService(

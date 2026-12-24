@@ -1,6 +1,5 @@
 using Mscc.GenerativeAI;
 
-using Mscc.GenerativeAI;
 namespace Infrastructure.Services;
 
 public class ChatbotService : IChatbotService

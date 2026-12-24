@@ -1,8 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
 
-using System.Security.Cryptography;
-using System.Text;
 namespace Infrastructure.Services;
 
 public class AttendanceQrService(IConfiguration configuration) : IAttendanceQrService
