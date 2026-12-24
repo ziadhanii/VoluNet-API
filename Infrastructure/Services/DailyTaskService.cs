@@ -6,7 +6,6 @@ public class DailyTaskService(
     IUnitOfWork unitOfWork,
     IMapper mapper,
     UserManager<AppUser> userManager,
-    Taw3nyContext dbContext,
     IImageService imageService,
     INotificationDispatcher notificationDispatcher)
     : IDailyTaskService
@@ -238,7 +237,8 @@ public class DailyTaskService(
         if (user == null)
             return null;
 
-        return await dbContext.Volunteers.FirstOrDefaultAsync(v => v.Id == user.Id);
+        return await unitOfWork.Repository<Volunteer>()
+            .GetEntityByIdWithSpecAsync(new VolunteerByIdSpecification(user.Id));
     }
 
     private async Task<HashSet<int>> GetCompletedTaskIdsForVolunteer(string volunteerId)
