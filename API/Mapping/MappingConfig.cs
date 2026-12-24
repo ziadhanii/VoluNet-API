@@ -122,7 +122,7 @@ public static class MappingConfig
             .Map(d => d.FullName, s => s.CharityName)
             .Map(d => d.UserName, s => s.Email.Split('@')[0]);
 
-        config.NewConfig<Attendance, AttendanceDto>()
+        config.NewConfig<Attendance, AttendanceResponse>()
             .Map(d => d.VolunteerName, s => s.Volunteer.User.FullName)
             .Map(d => d.CharityName, s => s.Charity.User.FullName)
             .Map(d => d.Notes, s => s.Notes ?? string.Empty)

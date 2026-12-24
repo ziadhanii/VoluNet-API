@@ -208,7 +208,7 @@ public class AttendanceController(IAttendanceService attendanceService, IQRCodeS
                 userId, request.StartDate, request.EndDate, request.Page, request.PageSize);
 
             return volunteerResult.IsSuccess
-                ? Ok(new PagedResponse<AttendanceDto>(volunteerResult.Value.Attendances,
+                ? Ok(new PagedResponse<AttendanceResponse>(volunteerResult.Value.Attendances,
                     volunteerResult.Value.TotalCount))
                 : volunteerResult.ToProblem();
         }
@@ -217,7 +217,7 @@ public class AttendanceController(IAttendanceService attendanceService, IQRCodeS
             userId, request.StartDate, request.EndDate, request.Page, request.PageSize);
 
         return charityResult.IsSuccess
-            ? Ok(new PagedResponse<AttendanceDto>(charityResult.Value.Attendances, charityResult.Value.TotalCount))
+            ? Ok(new PagedResponse<AttendanceResponse>(charityResult.Value.Attendances, charityResult.Value.TotalCount))
             : charityResult.ToProblem();
     }
 }

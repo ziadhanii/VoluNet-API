@@ -178,10 +178,10 @@ public class ProfileService(
         return Result.Success();
     }
 
-    public async Task<Result<List<NotificationPreferenceDto>>> GetNotificationPreferencesAsync(string? userId)
+    public async Task<Result<List<NotificationPreferenceResponse>>> GetNotificationPreferencesAsync(string? userId)
     {
         if (string.IsNullOrEmpty(userId))
-            return Result.Failure<List<NotificationPreferenceDto>>(AuthErrors.Unauthorized);
+            return Result.Failure<List<NotificationPreferenceResponse>>(AuthErrors.Unauthorized);
 
         var stored = await unitOfWork.Repository<NotificationPreference>()
             .GetAllWithSpecAsync(new NotificationPreferencesForUserSpecification(userId));
@@ -191,7 +191,7 @@ public class ProfileService(
             {
                 var match = stored.FirstOrDefault(p => p.Category == category);
 
-                return new NotificationPreferenceDto(category, match?.InApp ?? true, match?.Email ?? false);
+                return new NotificationPreferenceResponse(category, match?.InApp ?? true, match?.Email ?? false);
             })
             .ToList();
 

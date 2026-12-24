@@ -1,7 +1,7 @@
 
 namespace Core.Contracts.Responses.Attendance;
 
-public class AttendanceDto
+public class AttendanceResponse
 {
     public int Id { get; set; }
     
