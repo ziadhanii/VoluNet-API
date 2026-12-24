@@ -1,7 +1,7 @@
 
 namespace API.Controllers;
 
-public class OpportunitiesController(IOpportunityService opportunityService, IEnumService enumService)
+public class OpportunitiesController(IOpportunityService opportunityService)
     : BaseApiController
 {
     

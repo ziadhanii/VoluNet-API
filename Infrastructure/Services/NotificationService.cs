@@ -5,9 +5,7 @@ public class NotificationService(
     IUnitOfWork unitOfWork,
     IRealTimeNotifier realTimeNotifier,
     UserManager<AppUser> userManager,
-    IEmailService emailService,
-    IMapper mapper,
-    ILogger<NotificationService> logger)
+    IMapper mapper)
     : INotificationService
 {
     private async Task EnrichNotificationAsync(Notification notification)
