@@ -1,8 +1,10 @@
 
 namespace Core.Entities;
 
-public class Charity : ISoftDeletable, IAuditable
+public class Charity : ISoftDeletable, IAuditable, IHasDomainEvents
 {
+    public DomainEventCollection DomainEvents { get; } = new();
+
     
     
     

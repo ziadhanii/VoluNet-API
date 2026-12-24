@@ -35,6 +35,7 @@ global using Core.Enums;
 global using Core.Constants;
 global using Core.Errors;
 global using Core.Notifications;
+global using Core.Events;
 global using MapsterMapper;
 global using Microsoft.EntityFrameworkCore.Infrastructure;
 global using Microsoft.EntityFrameworkCore.Metadata;

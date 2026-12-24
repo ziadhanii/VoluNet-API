@@ -1,8 +1,10 @@
 
 namespace Core.Entities.Auth;
 
-public class AppUser : IdentityUser, ISoftDeletable, IAuditable
+public class AppUser : IdentityUser, ISoftDeletable, IAuditable, IHasDomainEvents
 {
+    public DomainEventCollection DomainEvents { get; } = new();
+
     public string FullName { get; set; } = string.Empty;
     public string? PictureUrl { get; set; } = string.Empty;
     public string? Description { get; set; } = string.Empty;

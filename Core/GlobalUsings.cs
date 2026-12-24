@@ -9,6 +9,7 @@ global using Core.Common;
 global using Core.Constants;
 global using System.Linq.Expressions;
 global using Core.Notifications;
+global using Core.Events;
 
 global using Core.Contracts.Requests.Admin;
 global using Core.Contracts.Requests.Attendance;

@@ -1,4 +1,5 @@
 using Mscc.GenerativeAI;
+using Infrastructure.Handlers;
 using StackExchange.Redis;
 
 namespace API.Extensions;
@@ -27,6 +28,24 @@ public static class ApplicationServicesExtensions
         services.AddSingleton<IEmailTemplateRenderer, EmailTemplateRenderer>();
         services.AddScoped<INotificationService, NotificationService>();
         services.AddScoped<INotificationDispatcher, NotificationDispatcher>();
+        services.AddScoped<IDomainEventDispatcher, DomainEventDispatcher>();
+        services.AddScoped<IDomainEventHandler<VolunteerRegisteredEvent>, VolunteerRegisteredEventHandler>();
+        services.AddScoped<IDomainEventHandler<CharityRegisteredEvent>, CharityRegisteredEventHandler>();
+        services.AddScoped<IDomainEventHandler<OpportunitySuspendedEvent>, OpportunitySuspendedEventHandler>();
+        services.AddScoped<IDomainEventHandler<OpportunityRestoredEvent>, OpportunityRestoredEventHandler>();
+        services.AddScoped<IDomainEventHandler<AccountSuspendedEvent>, AccountSuspendedEventHandler>();
+        services.AddScoped<IDomainEventHandler<AccountReactivatedEvent>, AccountReactivatedEventHandler>();
+        services.AddScoped<IDomainEventHandler<CharityVerificationDecidedEvent>, CharityVerificationDecidedEventHandler>();
+        services.AddScoped<IDomainEventHandler<ApplicationSubmittedEvent>, ApplicationSubmittedEventHandler>();
+        services.AddScoped<IDomainEventHandler<ApplicationCancelledEvent>, ApplicationCancelledEventHandler>();
+        services.AddScoped<IDomainEventHandler<ApplicationRejectionReasonSetEvent>, ApplicationRejectionReasonSetEventHandler>();
+        services.AddScoped<IDomainEventHandler<VolunteerRatedEvent>, VolunteerRatedEventHandler>();
+        services.AddScoped<IDomainEventHandler<ApplicationStatusChangedEvent>, ApplicationStatusChangedEventHandler>();
+        services.AddScoped<IDomainEventHandler<DailyTaskCompletedEvent>, DailyTaskCompletedEventHandler>();
+        services.AddScoped<IDomainEventHandler<RewardRedeemedEvent>, RewardRedeemedEventHandler>();
+        services.AddScoped<IDomainEventHandler<VolunteerJoinedCharityEvent>, VolunteerJoinedCharityEventHandler>();
+        services.AddScoped<IDomainEventHandler<VolunteerLeftCharityEvent>, VolunteerLeftCharityEventHandler>();
+        services.AddScoped<IDomainEventHandler<AttendanceCheckedInEvent>, AttendanceCheckedInEventHandler>();
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<ITokenService, TokenService>();
         services.AddScoped<IAccountDeletionService, AccountDeletionService>();

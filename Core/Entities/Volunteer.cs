@@ -1,8 +1,10 @@
 
 namespace Core.Entities;
 
-public class Volunteer : ISoftDeletable, IAuditable
+public class Volunteer : ISoftDeletable, IAuditable, IHasDomainEvents
 {
+    public DomainEventCollection DomainEvents { get; } = new();
+
     
     
     

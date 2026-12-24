@@ -33,6 +33,7 @@ global using API.Hubs;
 global using Infrastructure.Services;
 global using Microsoft.AspNetCore.Http.Connections;
 global using Core.Common;
+global using Core.Events;
 global using Core.Constants;
 global using API.Abstractions;
 global using Core.Caching;

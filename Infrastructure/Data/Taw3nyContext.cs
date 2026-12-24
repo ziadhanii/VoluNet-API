@@ -1,6 +1,8 @@
 namespace Infrastructure.Data;
 
-public class Taw3nyContext(DbContextOptions<Taw3nyContext> options) : IdentityDbContext<AppUser>(options)
+public class Taw3nyContext(
+    DbContextOptions<Taw3nyContext> options,
+    IDomainEventDispatcher domainEventDispatcher) : IdentityDbContext<AppUser>(options)
 {
     public DbSet<Volunteer> Volunteers { get; set; }
     public DbSet<Charity> Charities { get; set; }
@@ -27,5 +29,40 @@ public class Taw3nyContext(DbContextOptions<Taw3nyContext> options) : IdentityDb
         builder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
 
         SoftDeleteQueryFilter.Apply(builder);
+        DomainEventConvention.Apply(builder);
+    }
+
+    public override int SaveChanges()
+    {
+        var domainEvents = CollectDomainEvents();
+
+        var result = base.SaveChanges();
+
+        domainEventDispatcher.DispatchAsync(domainEvents).GetAwaiter().GetResult();
+
+        return result;
+    }
+
+    public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+    {
+        var domainEvents = CollectDomainEvents();
+
+        var result = await base.SaveChangesAsync(cancellationToken);
+
+        await domainEventDispatcher.DispatchAsync(domainEvents, cancellationToken);
+
+        return result;
+    }
+
+    private IReadOnlyCollection<IDomainEvent> CollectDomainEvents()
+    {
+        var domainEvents = ChangeTracker.Entries<IHasDomainEvents>()
+            .SelectMany(entry => entry.Entity.DomainEvents.DomainEvents)
+            .ToList();
+
+        foreach (var entry in ChangeTracker.Entries<IHasDomainEvents>())
+            entry.Entity.DomainEvents.Clear();
+
+        return domainEvents;
     }
 }
