@@ -21,7 +21,7 @@ public interface IAuthService
 
     
     Task<Result<AuthResponse>> GetCurrentUserAsync(string? email);
-    Task<List<Volunteer>> GetAllVolunteersAsync();
+    Task<List<VolunteerResponse>> GetAllVolunteersAsync();
     Task<Result> ChangePasswordAsync(string? email, ChangePasswordRequest request);
     Task<bool> DeleteAccount(string email);
 

@@ -296,12 +296,12 @@ public class NotificationService(
         };
     }
 
-    public async Task<Notification> AddNotificationAsync(Notification notification)
+    public async Task<NotificationResponse> AddNotificationAsync(Notification notification)
     {
         await EnrichNotificationAsync(notification);
 
         if (string.IsNullOrEmpty(notification.ReceiverId))
-            return notification;
+            return mapper.Map<NotificationResponse>(notification);
 
         
         
@@ -328,7 +328,7 @@ public class NotificationService(
         }
 
 
-        return notification;
+        return mapper.Map<NotificationResponse>(notification);
     }
 
     public async Task<PaginatedList<NotificationResponse>> GetUserNotificationsAsync(string userId, int page,

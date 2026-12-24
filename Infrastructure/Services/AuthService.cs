@@ -171,9 +171,13 @@ public class AuthService(
         return Result.Success(await GenerateAuthModel(user));
     }
 
-    public async Task<List<Volunteer>> GetAllVolunteersAsync()
+    public async Task<List<VolunteerResponse>> GetAllVolunteersAsync()
     {
-        return await dbContext.Volunteers.ToListAsync();
+        var volunteers = await dbContext.Volunteers
+            .Include(v => v.User)
+            .ToListAsync();
+
+        return mapper.Map<List<VolunteerResponse>>(volunteers);
     }
 
     public async Task<Result> ChangePasswordAsync(string? email, ChangePasswordRequest request)
