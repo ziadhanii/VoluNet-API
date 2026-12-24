@@ -3,7 +3,6 @@ using Mapster;
 namespace Infrastructure.Services;
 
 public class VolunteerService(
-    Taw3nyContext context,
     IUnitOfWork unitOfWork,
     IEmailService emailService,
     INotificationDispatcher notificationDispatcher,
@@ -15,12 +14,8 @@ public class VolunteerService(
         if (string.IsNullOrEmpty(charityId))
             return Result.Failure<List<VolunteerResponse>>(AuthErrors.Unauthorized);
 
-        var volunteers = await context.VolunteersInOpportunities
-            .Where(v => v.Opportunity.CharityId == charityId)
-            .Select(v => v.Volunteer)
-            .Distinct()
-            .ProjectToType<VolunteerResponse>(mapperConfig)
-            .ToListAsync();
+        var volunteers = await unitOfWork.Repository<VolunteerInOpportunity>()
+            .GetListAsync(new VolunteersInOpportunitiesByCharitySpecification(charityId, mapperConfig));
 
         if (volunteers.Count == 0)
             return Result.Failure<List<VolunteerResponse>>(VolunteerErrors.NoneFound);
@@ -33,11 +28,8 @@ public class VolunteerService(
         if (string.IsNullOrEmpty(charityId))
             return Result.Failure<List<VolunteerResponse>>(AuthErrors.Unauthorized);
 
-        var volunteers = await context.VolunteerInCharities
-            .Where(v => v.CharityId == charityId)
-            .Select(v => v.Volunteer)
-            .ProjectToType<VolunteerResponse>(mapperConfig)
-            .ToListAsync();
+        var volunteers = await unitOfWork.Repository<VolunteerInCharity>()
+            .GetListAsync(new VolunteersInCharitySpecification(charityId, mapperConfig));
 
         if (volunteers.Count == 0)
             return Result.Failure<List<VolunteerResponse>>(VolunteerErrors.NoneFound);
@@ -50,8 +42,8 @@ public class VolunteerService(
         if (string.IsNullOrEmpty(charityId))
             return Result.Failure(AuthErrors.Unauthorized);
 
-        var volunteer = await context.Volunteers
-            .FirstOrDefaultAsync(v => v.Id == request.VolunteerId);
+        var volunteer = await unitOfWork.Repository<Volunteer>()
+            .GetEntityByIdWithSpecAsync(new VolunteerWithUserByIdSpecification(request.VolunteerId));
 
         if (volunteer == null)
             return Result.Failure(VolunteerErrors.NotFound);
@@ -64,13 +56,14 @@ public class VolunteerService(
                     request.Title,
                     request.Message,
                     SenderId: charityId,
-                    ReceiverName: volunteer.User.FullName));
+                    ReceiverName: volunteer.User?.FullName));
 
                 return Result.Success();
 
             case NotifyType.Email:
-                var sent = await emailService.SendEmailAsync(volunteer.User.Email ?? string.Empty, request.Title,
+                var sent = await emailService.SendEmailAsync(volunteer.User?.Email ?? string.Empty, request.Title,
                     request.Message);
+
                 return sent.IsFailure ? Result.Failure(sent.Error) : Result.Success();
 
             default:
@@ -86,10 +79,8 @@ public class VolunteerService(
         if (!await IsVolunteerAssociatedWithCharityAsync(volunteerId, charityId))
             return Result.Failure<VolunteerResponse>(VolunteerErrors.NotAssociatedWithCharity);
 
-        var volunteer = await context.Volunteers
-            .Where(v => v.Id == volunteerId)
-            .ProjectToType<VolunteerResponse>(mapperConfig)
-            .FirstOrDefaultAsync();
+        var volunteer = await unitOfWork.Repository<Volunteer>()
+            .GetSingleAsync(new VolunteerByIdQuerySpecification(volunteerId, mapperConfig));
 
         if (volunteer == null)
             return Result.Failure<VolunteerResponse>(VolunteerErrors.NotFound);
@@ -105,28 +96,49 @@ public class VolunteerService(
         if (!await IsVolunteerAssociatedWithCharityAsync(volunteerId, charityId))
             return Result.Failure(VolunteerErrors.NotAssociatedWithCharity);
 
-        var volunteer = await context.Volunteers.FindAsync(volunteerId);
+        var volunteer = await unitOfWork.Repository<Volunteer>()
+            .GetEntityByIdWithSpecAsync(new VolunteerByIdSpecification(volunteerId));
+
         if (volunteer == null)
             return Result.Failure(VolunteerErrors.NotFound);
 
-        context.VolunteersInOpportunities.RemoveRange(
-            context.VolunteersInOpportunities.Where(vo => vo.VolunteerId == volunteerId));
-        context.VolunteerInCharities.RemoveRange(
-            context.VolunteerInCharities.Where(vc => vc.VolunteerId == volunteerId));
-        context.Notifications.RemoveRange(
-            context.Notifications.Where(n => n.ReceiverId == volunteerId));
-        context.VolunteerDailyTasks.RemoveRange(
-            context.VolunteerDailyTasks.Where(vdt => vdt.VolunteerId == volunteerId));
+        await unitOfWork.ExecuteInTransactionAsync(async () =>
+        {
+            unitOfWork.Repository<VolunteerInOpportunity>().RemoveRange(
+                await unitOfWork.Repository<VolunteerInOpportunity>()
+                    .GetAllWithSpecAsync(new VolunteerInOpportunityByVolunteerSpecification(volunteerId)));
 
-        context.Volunteers.Remove(volunteer);
-        await unitOfWork.CompleteAsync();
+            unitOfWork.Repository<VolunteerInCharity>().RemoveRange(
+                await unitOfWork.Repository<VolunteerInCharity>()
+                    .GetAllWithSpecAsync(new VolunteerInCharityByVolunteerSpecification(volunteerId)));
+
+            unitOfWork.Repository<Notification>().RemoveRange(
+                await unitOfWork.Repository<Notification>()
+                    .GetAllWithSpecAsync(new NotificationsByReceiverSpecification(volunteerId)));
+
+            unitOfWork.Repository<VolunteerDailyTask>().RemoveRange(
+                await unitOfWork.Repository<VolunteerDailyTask>()
+                    .GetAllWithSpecAsync(new VolunteerDailyTasksByVolunteerSpecification(volunteerId)));
+
+            unitOfWork.Repository<Volunteer>().Delete(volunteer);
+
+            await unitOfWork.CompleteAsync();
+        });
 
         return Result.Success();
     }
 
     private async Task<bool> IsVolunteerAssociatedWithCharityAsync(string volunteerId, string charityId)
-        => await context.VolunteerInCharities
-               .AnyAsync(v => v.VolunteerId == volunteerId && v.CharityId == charityId)
-           || await context.VolunteersInOpportunities
-               .AnyAsync(v => v.VolunteerId == volunteerId && v.Opportunity.CharityId == charityId);
+    {
+        var membership = await unitOfWork.Repository<VolunteerInCharity>()
+            .GetCountWithSpecAsync(new MembershipByVolunteerAndCharitySpecification(volunteerId, charityId));
+
+        if (membership > 0)
+            return true;
+
+        var application = await unitOfWork.Repository<VolunteerInOpportunity>()
+            .GetCountWithSpecAsync(new VolunteerInOpportunityByCharitySpecification(volunteerId, charityId));
+
+        return application > 0;
+    }
 }
