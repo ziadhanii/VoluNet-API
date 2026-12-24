@@ -6,14 +6,14 @@ using QuestPDF.Infrastructure;
 using System.IO;
 namespace Infrastructure.Services;
 
-public class QrCodeService(Taw3nyContext context) : IQRCodeService
+public class QrCodeService(IUnitOfWork unitOfWork) : IQRCodeService
 {
     public async Task<Result<byte[]>> GenerateQRCodeAsync(string? charityId)
     {
         if (string.IsNullOrEmpty(charityId))
             return Result.Failure<byte[]>(AuthErrors.Unauthorized);
 
-        var charity = await context.Charities.FindAsync(charityId);
+        var charity = await unitOfWork.Repository<Charity>().GetByIdAsync(charityId);
         if (charity == null)
             return Result.Failure<byte[]>(QrCodeErrors.CharityNotFound);
 
@@ -31,7 +31,7 @@ public class QrCodeService(Taw3nyContext context) : IQRCodeService
         if (string.IsNullOrEmpty(charityId))
             return Result.Failure<byte[]>(AuthErrors.Unauthorized);
 
-        var charity = await context.Charities.FindAsync(charityId);
+        var charity = await unitOfWork.Repository<Charity>().GetByIdAsync(charityId);
         if (charity == null)
             return Result.Failure<byte[]>(QrCodeErrors.CharityNotFound);
 
@@ -83,12 +83,12 @@ public class QrCodeService(Taw3nyContext context) : IQRCodeService
                 return false;
 
             
-            var charity = await context.Charities.FindAsync(charityId);
+            var charity = await unitOfWork.Repository<Charity>().GetByIdAsync(charityId);
             if (charity == null)
                 return false;
 
             
-            var volunteer = await context.Volunteers.FindAsync(volunteerId);
+            var volunteer = await unitOfWork.Repository<Volunteer>().GetByIdAsync(volunteerId);
             return volunteer != null;
         }
         catch
