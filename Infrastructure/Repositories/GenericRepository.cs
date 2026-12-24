@@ -1,23 +1,17 @@
 
 namespace Infrastructure.Repositories;
 
-public class GenericRepository<T> : IGenericRepository<T> where T : class
+public class GenericRepository<T>(Taw3nyContext context) : IGenericRepository<T> where T : class
 {
-    private readonly Taw3nyContext _context;
-
-    public GenericRepository(Taw3nyContext context)
-    {
-        _context = context;
-    }
 
     public async Task<T?> GetByIdAsync<TKey>(TKey id)
     {
-        return await _context.Set<T>().FindAsync(id);
+        return await context.Set<T>().FindAsync(id);
     }
 
     public async Task<IReadOnlyList<T>> GetAllAsync()
     {
-        return await _context.Set<T>().ToListAsync();
+        return await context.Set<T>().ToListAsync();
     }
 
     public async Task<IReadOnlyList<T>> GetAllWithSpecAsync(ISpecifications<T> specification)
@@ -42,14 +36,14 @@ public class GenericRepository<T> : IGenericRepository<T> where T : class
 
     public async Task<int> GetCountAsync()
     {
-        return await _context.Set<T>().CountAsync();
+        return await context.Set<T>().CountAsync();
     }
 
     public async Task<List<TResult>> GetListAsync<TResult>(IQuerySpecification<T, TResult> specification)
-        => await specification.Query(_context.Set<T>().AsQueryable()).ToListAsync();
+        => await specification.Query(context.Set<T>().AsQueryable()).ToListAsync();
 
     public async Task<TResult?> GetSingleAsync<TResult>(IQuerySpecification<T, TResult> specification)
-        => await specification.Query(_context.Set<T>().AsQueryable()).FirstOrDefaultAsync();
+        => await specification.Query(context.Set<T>().AsQueryable()).FirstOrDefaultAsync();
 
     public async Task<int> SumAsync(ISpecifications<T> specification, Expression<Func<T, int>> selector)
         => await ApplySpecification(specification).SumAsync(selector);
@@ -57,17 +51,17 @@ public class GenericRepository<T> : IGenericRepository<T> where T : class
     public async Task<decimal> SumAsync(ISpecifications<T> specification, Expression<Func<T, decimal>> selector)
         => await ApplySpecification(specification).SumAsync(selector);
 
-    public async Task AddAsync(T entity) => await _context.AddAsync(entity);
+    public async Task AddAsync(T entity) => await context.AddAsync(entity);
 
-    public void Update(T entity) => _context.Update(entity);
+    public void Update(T entity) => context.Update(entity);
 
-    public void Delete(T entity) => _context.Remove(entity);
+    public void Delete(T entity) => context.Remove(entity);
 
-    public void RemoveRange(IEnumerable<T> entities) => _context.Set<T>().RemoveRange(entities);
+    public void RemoveRange(IEnumerable<T> entities) => context.Set<T>().RemoveRange(entities);
 
     private IQueryable<T> ApplySpecification(ISpecifications<T> specification)
 
     {
-        return SpecificationsEvaluator<T>.GetQuery(_context.Set<T>().AsQueryable(), specification);
+        return SpecificationsEvaluator<T>.GetQuery(context.Set<T>().AsQueryable(), specification);
     }
 }

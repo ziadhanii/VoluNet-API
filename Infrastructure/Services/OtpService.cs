@@ -1,18 +1,12 @@
 
 namespace Infrastructure.Services;
 
-public class OtpService : IOTPService
+public class OtpService(
+    IOtpStore store,
+    IOptions<OtpSettings> otpSettings,
+    ILogger<OtpService> logger) : IOTPService
 {
-    private readonly IOtpStore _store;
-    private readonly OtpSettings _otpSettings;
-    private readonly ILogger<OtpService> _logger;
-
-    public OtpService(IOtpStore store, IOptions<OtpSettings> otpSettings, ILogger<OtpService> logger)
-    {
-        _store = store;
-        _otpSettings = otpSettings.Value;
-        _logger = logger;
-    }
+    private readonly OtpSettings _otpSettings = otpSettings.Value;
 
     public async Task<Result<string>> GenerateOtpAsync(string email)
     {
@@ -21,12 +15,12 @@ public class OtpService : IOTPService
 
         try
         {
-            await _store.SetAsync(email, otp, expirationTime);
-            _logger.LogInformation("OTP generated and stored successfully for email: {Email}", email);
+            await store.SetAsync(email, otp, expirationTime);
+            logger.LogInformation("OTP generated and stored successfully for email: {Email}", email);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Failed to store OTP for email: {Email}", email);
+            logger.LogError(ex, "Failed to store OTP for email: {Email}", email);
             return Result.Failure<string>(OtpErrors.StoreUnavailable);
         }
 
@@ -37,20 +31,20 @@ public class OtpService : IOTPService
     {
         try
         {
-            var storedOtp = await _store.GetAsync(email);
+            var storedOtp = await store.GetAsync(email);
             if (storedOtp is null || storedOtp != otp)
             {
-                _logger.LogWarning("OTP verification failed for email: {Email}", email);
+                logger.LogWarning("OTP verification failed for email: {Email}", email);
                 return Result.Failure(AuthErrors.InvalidOtp);
             }
 
-            await _store.RemoveAsync(email);
-            _logger.LogInformation("OTP verified successfully for email: {Email}", email);
+            await store.RemoveAsync(email);
+            logger.LogInformation("OTP verified successfully for email: {Email}", email);
             return Result.Success();
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Failed to verify OTP for email: {Email}", email);
+            logger.LogError(ex, "Failed to verify OTP for email: {Email}", email);
             return Result.Failure(OtpErrors.StoreUnavailable);
         }
     }
