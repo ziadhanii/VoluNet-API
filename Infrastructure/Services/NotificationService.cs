@@ -331,12 +331,13 @@ public class NotificationService(
         return mapper.Map<NotificationResponse>(notification);
     }
 
-    public async Task<PaginatedList<NotificationResponse>> GetUserNotificationsAsync(string userId, int page,
+    public async Task<Result<PaginatedList<NotificationResponse>>> GetUserNotificationsAsync(string? userId, int page,
         int pageSize)
     {
+        if (string.IsNullOrEmpty(userId))
+            return Result.Failure<PaginatedList<NotificationResponse>>(AuthErrors.Unauthorized);
+
         var criteria = UnreadFor(userId);
-        if (criteria is null)
-            return new PaginatedList<NotificationResponse>([], page, 0, pageSize);
 
         var repository = unitOfWork.Repository<Notification>();
         var unread = await repository.GetAllWithSpecAsync(new NotificationSpecification(criteria, page, pageSize));
@@ -346,15 +347,16 @@ public class NotificationService(
 
         await realTimeNotifier.SendToUserAsync(userId, "UpdateNotifications", notifications);
 
-        return new PaginatedList<NotificationResponse>(notifications, page, total, pageSize);
+        return Result.Success(new PaginatedList<NotificationResponse>(notifications, page, total, pageSize));
     }
 
-    public async Task<PaginatedList<NotificationResponse>> GetUserNotificationsHistoryAsync(string userId, int page,
-        int pageSize)
+    public async Task<Result<PaginatedList<NotificationResponse>>> GetUserNotificationsHistoryAsync(string? userId,
+        int page, int pageSize)
     {
+        if (string.IsNullOrEmpty(userId))
+            return Result.Failure<PaginatedList<NotificationResponse>>(AuthErrors.Unauthorized);
+
         var criteria = ReadFor(userId);
-        if (criteria is null)
-            return new PaginatedList<NotificationResponse>([], page, 0, pageSize);
 
         var repository = unitOfWork.Repository<Notification>();
         var read = await repository.GetAllWithSpecAsync(new NotificationSpecification(criteria, page, pageSize));
@@ -364,7 +366,7 @@ public class NotificationService(
 
         await realTimeNotifier.SendToUserAsync(userId, "UpdateNotificationsHistory", notifications);
 
-        return new PaginatedList<NotificationResponse>(notifications, page, total, pageSize);
+        return Result.Success(new PaginatedList<NotificationResponse>(notifications, page, total, pageSize));
     }
 
     private static Expression<Func<Notification, bool>>? UnreadFor(string userId)
@@ -373,24 +375,27 @@ public class NotificationService(
     private static Expression<Func<Notification, bool>>? ReadFor(string userId)
         => string.IsNullOrEmpty(userId) ? null : n => n.ReceiverId == userId && n.IsRead;
 
-    public async Task<bool> MarkNotificationAsReadAsync(int notificationId, string userId)
+    public async Task<Result> MarkNotificationAsReadAsync(int notificationId, string? userId)
     {
+        if (string.IsNullOrEmpty(userId))
+            return Result.Failure(AuthErrors.Unauthorized);
+
         var notification = await unitOfWork.Repository<Notification>().GetByIdAsync(notificationId);
         if (notification == null || notification.ReceiverId != userId)
-            return false;
+            return Result.Failure(NotificationErrors.NotFound);
 
         notification.IsRead = true;
         unitOfWork.Repository<Notification>().Update(notification);
         await unitOfWork.CompleteAsync();
 
         await realTimeNotifier.SendToUserAsync(notification.ReceiverId, "NotificationRead", notificationId);
-        return true;
+        return Result.Success();
     }
 
-    public async Task MarkAllNotificationsAsReadAsync(string userId)
+    public async Task<Result> MarkAllNotificationsAsReadAsync(string? userId)
     {
         if (string.IsNullOrEmpty(userId))
-            return;
+            return Result.Failure(AuthErrors.Unauthorized);
 
         var specification = new NotificationSpecification(n => n.ReceiverId == userId && !n.IsRead);
         var userNotifications = await unitOfWork.Repository<Notification>().GetAllWithSpecAsync(specification);
@@ -403,33 +408,35 @@ public class NotificationService(
 
         await unitOfWork.CompleteAsync();
         await realTimeNotifier.SendToUserAsync(userId, "AllNotificationsRead");
+
+        return Result.Success();
     }
 
-    public async Task<bool> DeleteNotificationAsync(int notificationId, string userId)
+    public async Task<Result> DeleteNotificationAsync(int notificationId, string? userId)
     {
         if (string.IsNullOrEmpty(userId))
-            return false;
+            return Result.Failure(AuthErrors.Unauthorized);
 
         var notification = await unitOfWork.Repository<Notification>().GetByIdAsync(notificationId);
         if (notification == null || notification.ReceiverId != userId)
-            return false;
+            return Result.Failure(NotificationErrors.NotFound);
 
         unitOfWork.Repository<Notification>().Delete(notification);
         await unitOfWork.CompleteAsync();
         await realTimeNotifier.SendToUserAsync(userId, "NotificationDeleted", notificationId);
-        return true;
+        return Result.Success();
     }
 
-    public async Task<bool> DeleteReadNotificationsAsync(string userId)
+    public async Task<Result> DeleteReadNotificationsAsync(string? userId)
     {
         if (string.IsNullOrEmpty(userId))
-            return false;
+            return Result.Failure(AuthErrors.Unauthorized);
 
         var specification = new NotificationSpecification(n => n.ReceiverId == userId && n.IsRead);
         var readNotifications = await unitOfWork.Repository<Notification>().GetAllWithSpecAsync(specification);
 
         if (readNotifications.Count == 0)
-            return false;
+            return Result.Failure(NotificationErrors.NoneReadFound);
 
         foreach (var notification in readNotifications)
         {
@@ -438,19 +445,19 @@ public class NotificationService(
 
         await unitOfWork.CompleteAsync();
         await realTimeNotifier.SendToUserAsync(userId, "ReadNotificationsDeleted");
-        return true;
+        return Result.Success();
     }
 
-    public async Task<bool> DeleteAllNotificationsAsync(string userId)
+    public async Task<Result> DeleteAllNotificationsAsync(string? userId)
     {
         if (string.IsNullOrEmpty(userId))
-            return false;
+            return Result.Failure(AuthErrors.Unauthorized);
 
         var specification = new NotificationSpecification(n => n.ReceiverId == userId);
         var userNotifications = await unitOfWork.Repository<Notification>().GetAllWithSpecAsync(specification);
 
         if (userNotifications.Count == 0)
-            return false;
+            return Result.Failure(NotificationErrors.NoneFound);
 
         foreach (var notification in userNotifications)
         {
@@ -459,6 +466,6 @@ public class NotificationService(
 
         await unitOfWork.CompleteAsync();
         await realTimeNotifier.SendToUserAsync(userId, "AllNotificationsDeleted");
-        return true;
+        return Result.Success();
     }
 }

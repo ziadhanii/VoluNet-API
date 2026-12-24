@@ -24,8 +24,10 @@ public class NotificationHub(INotificationService notificationService) : Hub
     private async Task SendPendingNotificationsAsync(string userId)
     {
         var page = await notificationService.GetUserNotificationsAsync(userId, 1, PendingPageSize);
+        if (page.IsFailure)
+            return;
 
-        foreach (var notification in page.Items)
+        foreach (var notification in page.Value!.Items)
         {
             try
             {

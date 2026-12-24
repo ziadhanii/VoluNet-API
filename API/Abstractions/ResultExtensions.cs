@@ -27,4 +27,17 @@ public static class ResultExtensions
             StatusCode = result.Error.StatusCode
         };
     }
+
+    public static IActionResult ToOkOrNoContent<TItem>(this Result<List<TItem>> result)
+        => result.IsSuccess
+            ? result.Value!.Count > 0 ? new OkObjectResult(result.Value) : new NoContentResult()
+            : result.ToProblem();
+
+    public static IActionResult ToOkOrNoContent<TItem>(this Result<IEnumerable<TItem>> result)
+        => result.IsSuccess
+            ? result.Value!.Any() ? new OkObjectResult(result.Value) : new NoContentResult()
+            : result.ToProblem();
+
+    public static IActionResult ToOkOrNoContent<TItem>(this IEnumerable<TItem> items)
+        => items.Any() ? new OkObjectResult(items) : new NoContentResult();
 }

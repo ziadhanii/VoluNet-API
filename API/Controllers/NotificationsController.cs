@@ -1,121 +1,62 @@
-
 namespace API.Controllers;
 
 [Authorize]
 public class NotificationsController(INotificationService notificationService) : BaseApiController
 {
-    
-    
-    
-    
     [HttpGet]
     public async Task<IActionResult> GetUserNotifications([FromQuery] NotificationFilterRequest request)
     {
-        var userId = User.GetId();
-        if (string.IsNullOrEmpty(userId))
-            return Result.Failure(AuthErrors.Unauthorized).ToProblem();
+        var result = await notificationService.GetUserNotificationsAsync(User.GetId(), request.Page, request.PageSize);
 
-        var notifications = await notificationService.GetUserNotificationsAsync(userId, request.Page,
-            request.PageSize);
-
-        return Ok(notifications);
+        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
     }
 
     [HttpGet("history")]
     public async Task<IActionResult> GetNotificationsHistory([FromQuery] NotificationFilterRequest request)
     {
-        var userId = User.GetId();
-        if (string.IsNullOrEmpty(userId))
-            return Result.Failure(AuthErrors.Unauthorized).ToProblem();
-
-        var notifications = await notificationService.GetUserNotificationsHistoryAsync(userId, request.Page,
+        var result = await notificationService.GetUserNotificationsHistoryAsync(User.GetId(), request.Page,
             request.PageSize);
 
-        return Ok(notifications);
+        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
     }
 
-    
-    
-    
-    
-    
     [HttpPut("{id:int}/read")]
     public async Task<IActionResult> MarkNotificationAsRead(int id)
     {
-        var userId = User.GetId();
-        if (string.IsNullOrEmpty(userId))
-            return Result.Failure(AuthErrors.Unauthorized).ToProblem();
+        var result = await notificationService.MarkNotificationAsReadAsync(id, User.GetId());
 
-        var isMarked = await notificationService.MarkNotificationAsReadAsync(id, userId);
-        return isMarked
-            ? Ok()
-            : Result.Failure(NotificationErrors.NotFound).ToProblem();
+        return result.IsSuccess ? Ok() : result.ToProblem();
     }
 
-    
-    
-    
-    
     [HttpPut("read")]
     public async Task<IActionResult> MarkAllNotificationsAsRead()
     {
-        var userId = User.GetId();
-        if (string.IsNullOrEmpty(userId))
-            return Result.Failure(AuthErrors.Unauthorized).ToProblem();
+        var result = await notificationService.MarkAllNotificationsAsReadAsync(User.GetId());
 
-        await notificationService.MarkAllNotificationsAsReadAsync(userId);
-        return Ok();
+        return result.IsSuccess ? Ok() : result.ToProblem();
     }
 
-    
-    
-    
-    
-    
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> DeleteNotification(int id)
     {
-        var userId = User.GetId();
-        if (string.IsNullOrEmpty(userId))
-            return Result.Failure(AuthErrors.Unauthorized).ToProblem();
+        var result = await notificationService.DeleteNotificationAsync(id, User.GetId());
 
-        var isDeleted = await notificationService.DeleteNotificationAsync(id, userId);
-        return isDeleted
-            ? Ok()
-            : Result.Failure(NotificationErrors.NotFound).ToProblem();
+        return result.IsSuccess ? Ok() : result.ToProblem();
     }
 
-    
-    
-    
-    
     [HttpDelete("read")]
     public async Task<IActionResult> DeleteReadNotifications()
     {
-        var userId = User.GetId();
-        if (string.IsNullOrEmpty(userId))
-            return Result.Failure(AuthErrors.Unauthorized).ToProblem();
+        var result = await notificationService.DeleteReadNotificationsAsync(User.GetId());
 
-        var isDeleted = await notificationService.DeleteReadNotificationsAsync(userId);
-        return isDeleted
-            ? Ok()
-            : Result.Failure(NotificationErrors.NoneReadFound).ToProblem();
+        return result.IsSuccess ? Ok() : result.ToProblem();
     }
 
-    
-    
-    
-    
     [HttpDelete]
     public async Task<IActionResult> DeleteAllNotifications()
     {
-        var userId = User.GetId();
-        if (string.IsNullOrEmpty(userId))
-            return Result.Failure(AuthErrors.Unauthorized).ToProblem();
+        var result = await notificationService.DeleteAllNotificationsAsync(User.GetId());
 
-        var isDeleted = await notificationService.DeleteAllNotificationsAsync(userId);
-        return isDeleted
-            ? Ok()
-            : Result.Failure(NotificationErrors.NoneFound).ToProblem();
+        return result.IsSuccess ? Ok() : result.ToProblem();
     }
 }
