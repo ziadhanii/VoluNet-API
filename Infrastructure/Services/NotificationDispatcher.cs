@@ -5,7 +5,8 @@ public class NotificationDispatcher(
     INotificationService notificationService,
     UserManager<AppUser> userManager,
     IUnitOfWork unitOfWork,
-    IEmailService emailService) : INotificationDispatcher
+    IEmailService emailService,
+    ILogger<NotificationDispatcher> logger) : INotificationDispatcher
 {
     public async Task<Result> DispatchAsync(NotificationEvent notificationEvent,
         CancellationToken cancellationToken = default)
@@ -70,11 +71,24 @@ public class NotificationDispatcher(
 
     private async Task EmailAsync(NotificationEvent notificationEvent)
     {
-        var receiver = await userManager.FindByIdAsync(notificationEvent.ReceiverId);
-        if (receiver?.Email is null)
-            return;
+        try
+        {
+            var receiver = await userManager.FindByIdAsync(notificationEvent.ReceiverId);
+            if (receiver?.Email is null)
+                return;
 
-        await emailService.SendEmailAsync(receiver.Email, notificationEvent.Title, notificationEvent.Message);
+            var email = await emailService.SendEmailAsync(receiver.Email, notificationEvent.Title,
+                notificationEvent.Message);
+
+            if (email.IsFailure)
+                logger.LogWarning("The notification email to {ReceiverId} was not sent: {Code} {Description}",
+                    notificationEvent.ReceiverId, email.Error.Code, email.Error.Description);
+        }
+        catch (Exception exception)
+        {
+            logger.LogError(exception, "The notification email to {ReceiverId} could not be sent.",
+                notificationEvent.ReceiverId);
+        }
     }
 
     private async Task<string?> DisplayNameAsync(string userId)
