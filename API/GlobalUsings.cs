@@ -15,7 +15,7 @@ global using Core;
 global using Core.Entities;
 global using Core.Interfaces;
 global using Core.Settings;
-global using API.Middleware;
+global using API.Errors;
 global using Infrastructure;
 global using Infrastructure.Data;
 global using Infrastructure.Repositories;
