@@ -30,7 +30,6 @@ global using API.Mapping;
 global using StackExchange.Redis;
 global using Core.Entities.Auth;
 global using API.Hubs;
-global using DotnetGeminiSDK;
 global using Infrastructure.Services;
 global using Microsoft.AspNetCore.Http.Connections;
 global using Core.Common;

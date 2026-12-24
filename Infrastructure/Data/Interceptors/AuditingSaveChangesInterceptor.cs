@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore.Diagnostics;
 
-namespace Infrastructure.Data;
+namespace Infrastructure.Data.Interceptors;
 
 public class AuditingSaveChangesInterceptor(
     ICurrentUser currentUser,

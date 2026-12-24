@@ -11,6 +11,8 @@ global using Core.Entities.Auth;
 global using Core.Interfaces;
 global using Core.Settings;
 global using Infrastructure.Data;
+global using Infrastructure.Data.Interceptors;
+global using Infrastructure.Data.Conventions;
 global using Infrastructure.Repositories;
 global using Microsoft.EntityFrameworkCore;
 global using Microsoft.EntityFrameworkCore.Metadata.Builders;

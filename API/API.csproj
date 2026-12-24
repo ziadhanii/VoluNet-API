@@ -14,7 +14,6 @@
     <ItemGroup>
         <PackageReference Include="Mapster" Version="7.4.0" />
         <PackageReference Include="Mapster.DependencyInjection" Version="1.0.1" />
-        <PackageReference Include="DotnetGeminiSDK" Version="1.0.14" />
         <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="11.11.0" />
         <PackageReference Include="Scalar.AspNetCore" Version="2.1.1" />
         <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.3">
