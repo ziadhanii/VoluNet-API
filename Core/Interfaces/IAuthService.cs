@@ -15,14 +15,10 @@ public interface IAuthService
     Task<Result<AuthResponse>> LoginWithTwitterAsync(string AccessToken, string AccessTokenSecret);
 
     
-    Task<Result<AuthResponse>> RefreshTokenAsync(string? token);
-    Task<Result> RevokeTokenAsync(string? token);
-
     
     Task<Result<AuthResponse>> GetCurrentUserAsync(string? email);
     Task<Result<List<VolunteerResponse>>> GetAllVolunteersAsync();
     Task<Result> ChangePasswordAsync(string? email, ChangePasswordRequest request);
-    Task<Result> DeleteAccountAsync(string? email);
 
     
     Task<Result> RequestPasswordResetAsync(string email);

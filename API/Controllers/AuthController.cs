@@ -1,6 +1,6 @@
 namespace API.Controllers;
 
-public class AuthController(IAuthService authService) : BaseApiController
+public class AuthController(IAuthService authService, ITokenService tokenService) : BaseApiController
 {
     [HttpPost("register-volunteer")]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
@@ -59,14 +59,14 @@ public class AuthController(IAuthService authService) : BaseApiController
 
     [HttpGet("refresh-token")]
     public async Task<IActionResult> RefreshToken()
-        => this.WithRefreshTokenCookie(await authService.RefreshTokenAsync(Request.Cookies["refreshToken"]));
+        => this.WithRefreshTokenCookie(await tokenService.RefreshAsync(Request.Cookies["refreshToken"]));
 
     [HttpPost("refresh-token")]
     public async Task<IActionResult> RefreshToken([FromBody] RefreshTokenRequest model)
-        => this.WithRefreshTokenCookie(await authService.RefreshTokenAsync(model.RefreshToken));
+        => this.WithRefreshTokenCookie(await tokenService.RefreshAsync(model.RefreshToken));
 
     [HttpPost("revoke-token")]
     public async Task<IActionResult> RevokeToken([FromBody] RevokeTokenRequest model)
-        => (await authService.RevokeTokenAsync(model.Token ?? Request.Cookies["refreshToken"]))
+        => (await tokenService.RevokeAsync(model.Token ?? Request.Cookies["refreshToken"]))
             .ToNoContentOrProblem();
 }

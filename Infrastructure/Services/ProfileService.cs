@@ -3,7 +3,7 @@ using Core.Contracts.Requests.Profile;
 namespace Infrastructure.Services;
 
 public class ProfileService(
-    IAuthService authService,
+    IAccountDeletionService accountDeletionService,
     UserManager<AppUser> accountManager,
     IUnitOfWork unitOfWork,
     IImageService imageService,
@@ -145,7 +145,7 @@ public class ProfileService(
         if (string.IsNullOrEmpty(email))
             return Result.Failure(AuthErrors.Unauthorized);
 
-        var deletion = await authService.DeleteAccountAsync(email);
+        var deletion = await accountDeletionService.DeleteAccountAsync(email);
         return deletion.IsSuccess ? Result.Success() : Result.Failure(ProfileErrors.DeleteFailed);
     }
 
