@@ -142,8 +142,8 @@ public class ProfileService(
         if (string.IsNullOrEmpty(email))
             return Result.Failure(AuthErrors.Unauthorized);
 
-        var deleted = await authService.DeleteAccountAsync(email);
-        return deleted ? Result.Success() : Result.Failure(ProfileErrors.DeleteFailed);
+        var deletion = await authService.DeleteAccountAsync(email);
+        return deletion.IsSuccess ? Result.Success() : Result.Failure(ProfileErrors.DeleteFailed);
     }
 
     public async Task<Result> ChangeEmailAsync(ChangeEmailRequest request, string? currentEmail)

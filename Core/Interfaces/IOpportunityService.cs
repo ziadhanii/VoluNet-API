@@ -16,7 +16,7 @@ public interface IOpportunityService
     Task<Result<PaginatedList<OpportunityResponse>>> GetOpportunitiesByCharityIdAsync(
         string charityId, OpportunitySpecificationParams specificationParams, string? volunteerId);
 
-    Task<IReadOnlyList<string>> GetCharityNamesAsync();
+    Task<Result<IReadOnlyList<string>>> GetCharityNamesAsync();
 
     Task<Result<OpportunityResponse>> CreateOpportunityAsync(CreateOpportunityRequest request, string? userId);
 

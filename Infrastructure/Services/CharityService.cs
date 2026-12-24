@@ -8,7 +8,7 @@ public class CharityService(
     IImageService imageService)
     : ICharityService
 {
-    public async Task<PaginatedList<CharityResponse>> GetCharitiesAsync(PagedRequest specificationParams)
+    public async Task<Result<PaginatedList<CharityResponse>>> GetCharitiesAsync(PagedRequest specificationParams)
     {
         var specification = new CharitySpecification(specificationParams);
 
@@ -17,7 +17,8 @@ public class CharityService(
 
         var data = mapper.Map<List<CharityResponse>>(charities);
 
-        return new PaginatedList<CharityResponse>(data, specificationParams.Page, totalCount, specificationParams.PageSize);
+        return Result.Success(new PaginatedList<CharityResponse>(data, specificationParams.Page, totalCount,
+            specificationParams.PageSize));
     }
 
     public async Task<Result<CharityResponse>> GetCharityAsync(string id)
@@ -105,16 +106,16 @@ public class CharityService(
         return Result.Success(mapper.Map<List<CharityResponse>>(charities));
     }
 
-    public async Task<SystemStatisticsResponse> GetStatisticsAsync()
+    public async Task<Result<SystemStatisticsResponse>> GetStatisticsAsync()
     {
         var charitiesCount = await unitOfWork.Repository<Charity>().GetCountAsync();
         var volunteersCount = await unitOfWork.Repository<Volunteer>().GetCountAsync();
         var opportunitiesCount = await unitOfWork.Repository<Opportunity>().GetCountAsync();
 
-        return new SystemStatisticsResponse(charitiesCount, volunteersCount, opportunitiesCount);
+        return Result.Success(new SystemStatisticsResponse(charitiesCount, volunteersCount, opportunitiesCount));
     }
 
-    public async Task<List<CharityVolunteerCountResponse>> GetCharitiesWithVolunteerCountAsync()
+    public async Task<Result<List<CharityVolunteerCountResponse>>> GetCharitiesWithVolunteerCountAsync()
     {
         var charities = await unitOfWork.Repository<Charity>().GetAllAsync();
 
@@ -128,7 +129,7 @@ public class CharityService(
             result.Add(new CharityVolunteerCountResponse(charity.Id, charity.User.FullName, volunteerCount));
         }
 
-        return result;
+        return Result.Success(result);
     }
 
     public async Task<Result<CharityVerificationResponse>> SubmitVerificationAsync(ImageUpload? document,

@@ -90,10 +90,10 @@ public class OpportunityService(
             specificationParams.PageSize));
     }
 
-    public async Task<IReadOnlyList<string>> GetCharityNamesAsync()
+    public async Task<Result<IReadOnlyList<string>>> GetCharityNamesAsync()
     {
         var charities = await unitOfWork.Repository<Charity>().GetAllAsync();
-        return charities.Select(c => c.User.FullName).Distinct().ToList();
+        return Result.Success<IReadOnlyList<string>>(charities.Select(c => c.User.FullName).Distinct().ToList());
     }
 
     public async Task<Result<OpportunityResponse>> CreateOpportunityAsync(CreateOpportunityRequest request,

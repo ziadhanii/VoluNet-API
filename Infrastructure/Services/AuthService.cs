@@ -170,13 +170,13 @@ public class AuthService(
         return Result.Success(await GenerateAuthModel(user));
     }
 
-    public async Task<List<VolunteerResponse>> GetAllVolunteersAsync()
+    public async Task<Result<List<VolunteerResponse>>> GetAllVolunteersAsync()
     {
         var volunteers = await dbContext.Volunteers
             .Include(v => v.User)
             .ToListAsync();
 
-        return mapper.Map<List<VolunteerResponse>>(volunteers);
+        return Result.Success(mapper.Map<List<VolunteerResponse>>(volunteers));
     }
 
     public async Task<Result> ChangePasswordAsync(string? email, ChangePasswordRequest request)
@@ -269,10 +269,13 @@ public class AuthService(
         return await emailService.SendOtpEmailAsync(user.Email, otp.Value);
     }
 
-    public async Task<bool> DeleteAccountAsync(string email)
+    public async Task<Result> DeleteAccountAsync(string? email)
     {
+        if (string.IsNullOrEmpty(email))
+            return Result.Failure(AuthErrors.Unauthorized);
+
         var user = await accountManager.FindByEmailAsync(email);
-        if (user == null) return false;
+        if (user == null) return Result.Failure(AuthErrors.UserNotFound);
 
         
         
@@ -295,7 +298,7 @@ public class AuthService(
         }
 
         await accountManager.DeleteAsync(user);
-        return true;
+        return Result.Success();
     }
 
     private async Task DeleteVolunteerRelatedData(string volunteerId)

@@ -43,7 +43,11 @@ public class CharitiesController(ICharityService charityService) : BaseApiContro
     public async Task<IActionResult> GetCharities([FromQuery] PagedRequest specificationParams, [FromQuery] bool mine = false)
     {
         if (!mine)
-            return Ok(await charityService.GetCharitiesAsync(specificationParams));
+        {
+            var all = await charityService.GetCharitiesAsync(specificationParams);
+
+            return all.IsSuccess ? Ok(all.Value) : all.ToProblem();
+        }
 
         var result = await charityService.GetMyPermanentCharitiesAsync(User.GetId());
 
@@ -101,8 +105,12 @@ public class CharitiesController(ICharityService charityService) : BaseApiContro
     [HttpGet("statistics")]
     [ProducesResponseType(typeof(SystemStatisticsResponse), StatusCodes.Status200OK)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
-    public async Task<ActionResult<SystemStatisticsResponse>> GetStatistics()
-        => Ok(await charityService.GetStatisticsAsync());
+    public async Task<IActionResult> GetStatistics()
+    {
+        var result = await charityService.GetStatisticsAsync();
+
+        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
+    }
 
     
     

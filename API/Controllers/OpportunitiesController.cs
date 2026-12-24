@@ -46,8 +46,12 @@ public class OpportunitiesController(IOpportunityService opportunityService, IEn
     [Authorize(Roles = Roles.Volunteer)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
     [HttpGet("charity-names")]
-    public async Task<IActionResult> GetCharitiesNames()
-        => Ok(await opportunityService.GetCharityNamesAsync());
+    public async Task<IActionResult> GetCharityNames()
+    {
+        var result = await opportunityService.GetCharityNamesAsync();
+
+        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
+    }
 
     
     

@@ -11,13 +11,13 @@ public class DailyTaskService(
     INotificationDispatcher notificationDispatcher)
     : IDailyTaskService
 {
-    public async Task<IEnumerable<DailyTaskResponse>> GetDailyTasksAsync(string? volunteerEmail)
+    public async Task<Result<IEnumerable<DailyTaskResponse>>> GetDailyTasksAsync(string? volunteerEmail)
     {
         const int tasksCount = 10;
 
         var tasks = await unitOfWork.Repository<DailyTask>().GetAllAsync();
         if (tasks.Count == 0)
-            return Enumerable.Empty<DailyTaskResponse>();
+            return Result.Success(Enumerable.Empty<DailyTaskResponse>());
 
         var random = new Random(DateTime.UtcNow.Date.GetHashCode());
         var randomTasks = tasks.OrderBy(_ => random.Next()).Take(tasksCount).ToList();
@@ -26,7 +26,7 @@ public class DailyTaskService(
 
         var volunteer = await FindVolunteerAsync(volunteerEmail);
         if (volunteer == null)
-            return taskDtos;
+            return Result.Success<IEnumerable<DailyTaskResponse>>(taskDtos);
 
         var completedTaskIds = await GetCompletedTaskIdsForVolunteer(volunteer.Id);
         foreach (var taskDto in taskDtos)
@@ -34,7 +34,7 @@ public class DailyTaskService(
             taskDto.IsCompletedByCurrentUser = completedTaskIds.Contains(taskDto.Id);
         }
 
-        return taskDtos;
+        return Result.Success<IEnumerable<DailyTaskResponse>>(taskDtos);
     }
 
     public async Task<Result<DailyTaskResponse>> GetDailyTaskAsync(int id, string? volunteerEmail)

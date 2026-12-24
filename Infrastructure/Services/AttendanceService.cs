@@ -154,7 +154,7 @@ public class AttendanceService(
         return Result.Success(await GetPagedAttendanceAsync(query, startDate, endDate, page, pageSize));
     }
 
-    public async Task<AttendanceResponse?> GetCurrentAttendanceAsync(string volunteerId, string charityId)
+    private async Task<AttendanceResponse?> GetCurrentAttendanceAsync(string volunteerId, string charityId)
     {
         var attendance = await context.Attendances
             .Include(a => a.Volunteer)

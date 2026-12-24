@@ -20,7 +20,6 @@ public interface IAttendanceService
         DateTime? endDate = null,
         int page = 1,
         int pageSize = 10);
-    Task<AttendanceResponse?> GetCurrentAttendanceAsync(string volunteerId, string charityId);
 
     
     
