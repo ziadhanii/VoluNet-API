@@ -16,16 +16,7 @@ public class NotificationService(
         var senderUser = await userManager.FindByIdAsync(notification.SenderId);
         var receiverUser = await userManager.FindByIdAsync(notification.ReceiverId);
 
-        if (senderUser != null)
-        {
-            notification.SenderName = senderUser.FullName;
-            notification.SenderPictureUrl = senderUser.PictureUrl;
-        }
-
-        if (receiverUser != null)
-        {
-            notification.ReceiverName = receiverUser.FullName;
-        }
+        notification.Enrich(senderUser?.FullName, senderUser?.PictureUrl, receiverUser?.FullName);
     }
 
 
@@ -117,7 +108,7 @@ public class NotificationService(
         if (notification == null || notification.ReceiverId != userId)
             return Result.Failure(NotificationErrors.NotFound);
 
-        notification.IsRead = true;
+        notification.MarkAsRead();
         unitOfWork.Repository<Notification>().Update(notification);
         await unitOfWork.CompleteAsync();
 
@@ -135,7 +126,7 @@ public class NotificationService(
 
         foreach (var notification in userNotifications)
         {
-            notification.IsRead = true;
+            notification.MarkAsRead();
             unitOfWork.Repository<Notification>().Update(notification);
         }
 

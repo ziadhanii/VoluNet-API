@@ -231,28 +231,12 @@ public static class DatabaseSeeder
         });
 
         await context.Notifications.AddRangeAsync(
-            new Notification
-            {
-                ReceiverId = volunteer.Id,
-                ReceiverName = volunteerUser.FullName,
-                SenderId = charity.Id,
-                SenderName = charityUser.FullName,
-                Title = "تم تأكيد ساعاتك",
-                Message = "تم تأكيد 8 ساعات لحضورك في حملة تنظيف الشاطئ.",
-                Category = NotificationCategory.Attendance,
-                CreatedAt = now.AddDays(-6)
-            },
-            new Notification
-            {
-                ReceiverId = volunteer.Id,
-                ReceiverName = volunteerUser.FullName,
-                SenderId = admin.Id,
-                SenderName = admin.FullName,
-                Title = "أهلاً بك في تطوعي",
-                Message = "حسابك جاهز. ابدأ بالتقديم على الفرص القريبة منك.",
-                Category = NotificationCategory.Account,
-                CreatedAt = now.AddDays(-20)
-            });
+            Notification.Seed(volunteer.Id, volunteerUser.FullName, charity.Id, charityUser.FullName,
+                "تم تأكيد ساعاتك", "تم تأكيد 8 ساعات لحضورك في حملة تنظيف الشاطئ.",
+                NotificationCategory.Attendance, now.AddDays(-6)),
+            Notification.Seed(volunteer.Id, volunteerUser.FullName, admin.Id, admin.FullName,
+                "أهلاً بك في تطوعي", "حسابك جاهز. ابدأ بالتقديم على الفرص القريبة منك.",
+                NotificationCategory.Account, now.AddDays(-20)));
 
         await context.SaveChangesAsync();
 

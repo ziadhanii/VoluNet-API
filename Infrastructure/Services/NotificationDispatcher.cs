@@ -50,19 +50,9 @@ public class NotificationDispatcher(
             senderPictureUrl ??= sender?.PictureUrl;
         }
 
-        return new Notification
-        {
-            ReceiverId = notificationEvent.ReceiverId,
-            ReceiverName = receiverName ?? string.Empty,
-            SenderId = notificationEvent.SenderId ?? string.Empty,
-            SenderName = senderName ?? string.Empty,
-            SenderPictureUrl = senderPictureUrl ?? string.Empty,
-            Title = notificationEvent.Title,
-            Message = notificationEvent.Message,
-            IsRead = false,
-            Category = notificationEvent.Category,
-            CreatedAt = DateTime.UtcNow
-        };
+        return Notification.Create(notificationEvent.ReceiverId, receiverName ?? string.Empty,
+            notificationEvent.SenderId ?? string.Empty, senderName ?? string.Empty, senderPictureUrl ?? string.Empty,
+            notificationEvent.Title, notificationEvent.Message, notificationEvent.Category, DateTime.UtcNow);
     }
 
     private async Task<NotificationPreference?> PreferenceAsync(string userId, NotificationCategory category)
