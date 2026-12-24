@@ -10,7 +10,7 @@ A RESTful backend API for **Taw3ny**, a volunteer and charity management platfor
 - **Patterns & Abstractions:**
   - **Result Pattern:** `Result`, `Result<T>`, `Error`, and `ResultExtensions.ToProblem()` (`ProblemDetails`) with centralized static error classes under `Core/Errors/`
   - **Pagination:** `PaginatedList<T>` under `Core/Common/`
-  - **Repository & Unit of Work:** Generic repository with Specifications (`SpecificationsEvaluator`)
+  - **Repository & Unit of Work:** Generic repository with specifications and query specifications (`SpecificationsEvaluator`), a transaction pass-through on the unit of work for multi-table deletes, and aggregate helpers (`SumAsync`, `GetCountWithSpecAsync`) so no service needs a `DbContext`
 - **Validation:** FluentValidation (`ValidationFilter` + request contracts)
 - **Object Mapping:** Mapster (`Mapster` + `Mapster.DependencyInjection`) with unified `PictureUrlHelper`
 - **Authentication & Authorization:** ASP.NET Core Identity & JWT Bearer Authentication
@@ -199,4 +199,4 @@ It runs only when `SeedData` is true, which defaults to the environment being `D
 ## Known issues
 
 - **The old Google Gemini key is still in the repository history.** The chatbot now reads its key from `Chatbot:GeminiApiKey` (configuration, user secrets or the environment) instead of the source, but the key that used to be committed was in a public repository and must be revoked in Google AI Studio. A missing key makes the chatbot answer 500 instead of calling Gemini with an empty key.
-- **Mixed data access.** Most services read through `IUnitOfWork` and specifications; `AttendanceService`, `AuthService`, `VolunteerService`, `DashboardService` and `StatisticsService` still query `Taw3nyContext` directly. Their queries use bulk `RemoveRange`, explicit transactions, `IgnoreQueryFilters`, correlated subqueries and aggregate projections, which the current repository and specification API cannot express without changing the result sets.
+- **None open for data access.** Every service now reads and writes through `IUnitOfWork`, specifications and query specifications; no service holds a `DbContext`.
