@@ -6,7 +6,7 @@ public class VolunteerApplicationService(
     IUnitOfWork unitOfWork,
     IMapper mapper,
     INotificationDispatcher notificationDispatcher,
-    IAttendanceService attendanceService)
+    IAttendanceRecordService attendanceRecordService)
     : IVolunteerApplicationService
 {
     public async Task<Result<List<VolunteerOpportunityResponse>>> GetCharityApplicationsAsync(
@@ -293,7 +293,7 @@ public class VolunteerApplicationService(
         if (application.Opportunity.CharityId != charityId)
             return Result.Failure<ApplicationVolunteerRecordResponse>(VolunteerApplicationErrors.NotYourApplication);
 
-        var record = await attendanceService.GetVolunteerRecordAsync(application.VolunteerId);
+        var record = await attendanceRecordService.GetVolunteerRecordAsync(application.VolunteerId);
         if (record.IsFailure)
             return Result.Failure<ApplicationVolunteerRecordResponse>(record.Error);
 

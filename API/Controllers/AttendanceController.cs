@@ -1,6 +1,10 @@
 namespace API.Controllers;
 
-public class AttendanceController(IAttendanceService attendanceService, IQRCodeService qrCodeService)
+public class AttendanceController(
+    IAttendanceCheckInService checkInService,
+    IAttendanceVerificationService verificationService,
+    IAttendanceRecordService recordService,
+    IQRCodeService qrCodeService)
     : BaseApiController
 {
     [HttpGet("qr-code")]
@@ -32,7 +36,7 @@ public class AttendanceController(IAttendanceService attendanceService, IQRCodeS
     [InvalidateCache(CacheResource.Statistics)]
     public async Task<IActionResult> ScanQrCode([FromBody] QrCodeScanRequest request)
     {
-        var result = await attendanceService.ScanCharityQrAsync(request, User.GetId());
+        var result = await checkInService.ScanCharityQrAsync(request, User.GetId());
 
         return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
     }
@@ -42,7 +46,7 @@ public class AttendanceController(IAttendanceService attendanceService, IQRCodeS
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
     public async Task<IActionResult> GetEventQrCode(int opportunityId)
     {
-        var result = await attendanceService.CreateEventQrAsync(opportunityId, User.GetId());
+        var result = await checkInService.CreateEventQrAsync(opportunityId, User.GetId());
 
         return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
     }
@@ -53,7 +57,7 @@ public class AttendanceController(IAttendanceService attendanceService, IQRCodeS
     [InvalidateCache(CacheResource.Statistics)]
     public async Task<IActionResult> ScanEvent([FromBody] QrCodeScanRequest request)
     {
-        var result = await attendanceService.ScanEventAsync(request.QRCodeData, User.GetId(), request.Notes);
+        var result = await checkInService.ScanEventAsync(request.QRCodeData, User.GetId(), request.Notes);
 
         return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
     }
@@ -64,7 +68,7 @@ public class AttendanceController(IAttendanceService attendanceService, IQRCodeS
     [InvalidateCache(CacheResource.Statistics)]
     public async Task<IActionResult> ConfirmAttendance(int attendanceId, [FromBody] ConfirmAttendanceRequest request)
     {
-        var result = await attendanceService.ConfirmAttendanceAsync(attendanceId, request.Hours, User.GetId());
+        var result = await verificationService.ConfirmAttendanceAsync(attendanceId, request.Hours, User.GetId());
 
         return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
     }
@@ -75,7 +79,7 @@ public class AttendanceController(IAttendanceService attendanceService, IQRCodeS
     [InvalidateCache(CacheResource.Statistics)]
     public async Task<IActionResult> RejectAttendance(int attendanceId, [FromBody] RejectAttendanceRequest request)
     {
-        var result = await attendanceService.RejectAttendanceAsync(attendanceId, request.Reason, User.GetId());
+        var result = await verificationService.RejectAttendanceAsync(attendanceId, request.Reason, User.GetId());
 
         return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
     }
@@ -85,7 +89,7 @@ public class AttendanceController(IAttendanceService attendanceService, IQRCodeS
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
     public async Task<IActionResult> AddProofs(int attendanceId, [FromForm] AttendanceProofForm request)
     {
-        var result = await attendanceService.AddProofsAsync(attendanceId, request.ToRequest().Images, User.GetId());
+        var result = await verificationService.AddProofsAsync(attendanceId, request.ToRequest().Images, User.GetId());
 
         return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
     }
@@ -96,7 +100,7 @@ public class AttendanceController(IAttendanceService attendanceService, IQRCodeS
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> ExportReport([FromQuery] int opportunityId)
     {
-        var result = await attendanceService.ExportOpportunityReportAsync(opportunityId, User.GetId());
+        var result = await recordService.ExportOpportunityReportAsync(opportunityId, User.GetId());
 
         return result.IsSuccess
             ? File(result.Value!, "text/csv", $"attendance-{opportunityId}.csv")
@@ -108,7 +112,7 @@ public class AttendanceController(IAttendanceService attendanceService, IQRCodeS
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
     public async Task<IActionResult> GetPendingAttendance(int opportunityId)
     {
-        var result = await attendanceService.GetPendingAttendanceAsync(opportunityId, User.GetId());
+        var result = await verificationService.GetPendingAttendanceAsync(opportunityId, User.GetId());
 
         return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
     }
@@ -118,7 +122,7 @@ public class AttendanceController(IAttendanceService attendanceService, IQRCodeS
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
     public async Task<IActionResult> GetVolunteerRecordForCharity(string volunteerId)
     {
-        var result = await attendanceService.GetVolunteerRecordForCharityAsync(volunteerId, User.GetId());
+        var result = await recordService.GetVolunteerRecordForCharityAsync(volunteerId, User.GetId());
 
         return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
     }
@@ -128,7 +132,7 @@ public class AttendanceController(IAttendanceService attendanceService, IQRCodeS
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
     public async Task<IActionResult> GetVolunteerRecord()
     {
-        var result = await attendanceService.GetVolunteerRecordAsync(User.GetId());
+        var result = await recordService.GetVolunteerRecordAsync(User.GetId());
 
         return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
     }
@@ -138,7 +142,7 @@ public class AttendanceController(IAttendanceService attendanceService, IQRCodeS
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
     public async Task<IActionResult> GetAttendance([FromQuery] AttendanceFilterRequest request)
     {
-        var result = await attendanceService.GetAttendanceAsync(request, User.GetId(), User.IsInRole(Roles.Volunteer));
+        var result = await recordService.GetAttendanceAsync(request, User.GetId(), User.IsInRole(Roles.Volunteer));
 
         return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
     }
