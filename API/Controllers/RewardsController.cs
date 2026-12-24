@@ -58,10 +58,8 @@ public class RewardsController(IRewardService rewardService) : BaseApiController
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Admin)]
     public async Task<IActionResult> UpdateReward(int id, [FromForm] UpdateRewardForm updateRewardForm)
     {
-        if (id != updateRewardForm.Id)
-            return Result.Failure(RewardErrors.IdMismatch).ToProblem();
+        var result = await rewardService.UpdateRewardAsync(id, updateRewardForm.ToRequest());
 
-        var result = await rewardService.UpdateRewardAsync(updateRewardForm.ToRequest());
         return result.IsSuccess ? NoContent() : result.ToProblem();
     }
 

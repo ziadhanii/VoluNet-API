@@ -9,6 +9,6 @@ public interface IRewardService
     Task<Result<IEnumerable<RewardResponse>>> GetAvailableRewardsAsync(string volunteerId);
     Task<Result<IEnumerable<VolunteerRewardResponse>>> GetVolunteerRewardsAsync(string volunteerId);
     Task<Result> CreateRewardAsync(CreateRewardRequest request);
-    Task<Result> UpdateRewardAsync(UpdateRewardRequest request);
+    Task<Result> UpdateRewardAsync(int id, UpdateRewardRequest request);
     Task<Result> DeleteRewardAsync(int rewardId);
 }

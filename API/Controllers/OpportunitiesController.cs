@@ -76,9 +76,9 @@ public class OpportunitiesController(IOpportunityService opportunityService, IEn
     [Authorize(Roles = Roles.Charity)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
     public async Task<IActionResult> UpdateOpportunity(int id,
-        [FromForm] UpdateOpportunityForm updateOpportunityDto)
+        [FromForm] UpdateOpportunityForm updateOpportunityForm)
     {
-        var result = await opportunityService.UpdateOpportunityAsync(id, updateOpportunityDto.ToRequest(), User.GetId());
+        var result = await opportunityService.UpdateOpportunityAsync(id, updateOpportunityForm.ToRequest(), User.GetId());
 
         return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
     }

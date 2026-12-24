@@ -105,8 +105,11 @@ public class RewardService(
         return Result.Success();
     }
 
-    public async Task<Result> UpdateRewardAsync(UpdateRewardRequest request)
+    public async Task<Result> UpdateRewardAsync(int id, UpdateRewardRequest request)
     {
+        if (id != request.Id)
+            return Result.Failure(RewardErrors.IdMismatch);
+
         if (request.Id <= 0)
             return Result.Failure(RewardErrors.NotFound);
 
