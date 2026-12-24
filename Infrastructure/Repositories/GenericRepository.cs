@@ -46,6 +46,9 @@ public class GenericRepository<T> : IGenericRepository<T> where T : class
     public async Task<TResult?> GetSingleAsync<TResult>(IQuerySpecification<T, TResult> specification)
         => await specification.Query(_context.Set<T>().AsQueryable()).FirstOrDefaultAsync();
 
+    public async Task<int> SumAsync(ISpecifications<T> specification, Expression<Func<T, int>> selector)
+        => await ApplySpecification(specification).SumAsync(selector);
+
     public async Task<decimal> SumAsync(ISpecifications<T> specification, Expression<Func<T, decimal>> selector)
         => await ApplySpecification(specification).SumAsync(selector);
 

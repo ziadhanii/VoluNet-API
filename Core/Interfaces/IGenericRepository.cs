@@ -13,6 +13,7 @@ public interface IGenericRepository<T> where T : class
 
     Task<List<TResult>> GetListAsync<TResult>(IQuerySpecification<T, TResult> specification);
     Task<TResult?> GetSingleAsync<TResult>(IQuerySpecification<T, TResult> specification);
+    Task<int> SumAsync(ISpecifications<T> specification, Expression<Func<T, int>> selector);
     Task<decimal> SumAsync(ISpecifications<T> specification, Expression<Func<T, decimal>> selector);
 
     Task AddAsync(T entity);

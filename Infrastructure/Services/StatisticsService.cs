@@ -1,14 +1,11 @@
-
-
-
 namespace Infrastructure.Services;
 
-public class StatisticsService(Taw3nyContext context) : IStatisticsService
+public class StatisticsService(IUnitOfWork unitOfWork) : IStatisticsService
 {
     public async Task<Result<TotalVolunteerHoursResponse>> GetTotalVolunteerHoursAsync()
     {
-        var totalVolunteerHours = await context.Volunteers
-            .SumAsync(v => v.TotalVolunteerHours);
+        var totalVolunteerHours = await unitOfWork.Repository<Volunteer>()
+            .SumAsync(new AllVolunteersSpecification(), volunteer => volunteer.TotalVolunteerHours);
 
         if (totalVolunteerHours == 0)
             return Result.Failure<TotalVolunteerHoursResponse>(StatisticsErrors.NoVolunteers);
@@ -18,52 +15,45 @@ public class StatisticsService(Taw3nyContext context) : IStatisticsService
 
     public async Task<Result<IEnumerable<CategoryPercentageResponse>>> GetCategoryHoursPercentagesAsync()
     {
-        var totalHours = await context.Opportunities
-            .SumAsync(o => o.TotalHours);
+        var totalHours = await unitOfWork.Repository<Opportunity>()
+            .SumAsync(new AllOpportunitiesSpecification(), opportunity => opportunity.TotalHours);
 
         if (totalHours == 0)
             return Result.Failure<IEnumerable<CategoryPercentageResponse>>(StatisticsErrors.NoOpportunities);
 
-        var categoryHourPercentages = await context.Opportunities
-            .GroupBy(o => o.Category)
-            .Select(g => new CategoryPercentageResponse
-            {
-                Category = g.Key.ToString(),
-                Percentage = totalHours > 0 ? (int)Math.Round((double)g.Sum(o => o.TotalHours) / totalHours * 100) : 0
-            })
-            .ToListAsync();
+        var categoryHourPercentages = await unitOfWork.Repository<Opportunity>()
+            .GetListAsync(new CategoryHoursPercentagesQuerySpecification(totalHours));
 
         return Result.Success<IEnumerable<CategoryPercentageResponse>>(categoryHourPercentages);
     }
 
     public async Task<Result<IEnumerable<CategoryPercentageResponse>>> GetCategoryVolunteerCompletionPercentagesAsync()
     {
-        var allOpportunities = await context.Opportunities
-            .Include(o => o.VolunteerOpportunities)
-            .ThenInclude(vo => vo.Volunteer)
-            .ToListAsync();
+        var allOpportunities = await unitOfWork.Repository<Opportunity>()
+            .GetListAsync(new OpportunitiesWithVolunteersQuerySpecification());
 
         if (allOpportunities.Count == 0)
             return Result.Failure<IEnumerable<CategoryPercentageResponse>>(StatisticsErrors.NoOpportunities);
 
         var totalCompletedHours = allOpportunities
-            .Sum(o => o.VolunteerOpportunities
-                .Where(vo => vo.Status == VolunteerOpportunityStatus.Approved)
-                .Sum(vo => Math.Min(vo.Volunteer.TotalVolunteerHours, o.TotalHours)));
+            .Sum(opportunity => opportunity.VolunteerOpportunities
+                .Where(application => application.Status == VolunteerOpportunityStatus.Approved)
+                .Sum(application => Math.Min(application.Volunteer.TotalVolunteerHours, opportunity.TotalHours)));
 
         if (totalCompletedHours == 0)
             return Result.Success<IEnumerable<CategoryPercentageResponse>>(new List<CategoryPercentageResponse>());
 
         var categoryCompletionPercentages = allOpportunities
-            .GroupBy(o => o.Category)
-            .Select(g => new CategoryPercentageResponse
+            .GroupBy(opportunity => opportunity.Category)
+            .Select(group => new CategoryPercentageResponse
             {
-                Category = g.Key.ToString(),
+                Category = group.Key.ToString(),
                 Percentage = totalCompletedHours > 0
                     ? (int)Math.Round(
-                        g.Sum(o => o.VolunteerOpportunities
-                            .Where(vo => vo.Status == VolunteerOpportunityStatus.Approved)
-                            .Sum(vo => Math.Min(vo.Volunteer.TotalVolunteerHours, o.TotalHours)))
+                        group.Sum(opportunity => opportunity.VolunteerOpportunities
+                            .Where(application => application.Status == VolunteerOpportunityStatus.Approved)
+                            .Sum(application => Math.Min(application.Volunteer.TotalVolunteerHours,
+                                opportunity.TotalHours)))
                         / (double)totalCompletedHours * 100)
                     : 0
             })
@@ -74,27 +64,12 @@ public class StatisticsService(Taw3nyContext context) : IStatisticsService
 
     public async Task<Result<IEnumerable<VolunteerHoursPerYearResponse>>> GetVolunteerHoursPerYearAsync()
     {
-        var volunteerHoursPerYear = await context.VolunteersInOpportunities
-            .Include(vo => vo.Opportunity)
-            .Include(vo => vo.Volunteer)
-            .GroupBy(vo => vo.Opportunity.StartDate.Year)
-            .Select(group => new
-            {
-                Year = group.Key,
-                TotalVolunteerHours = group.Sum(vo => vo.Volunteer.TotalVolunteerHours)
-            })
-            .OrderBy(stat => stat.Year)
-            .ToListAsync();
+        var volunteerHoursPerYear = await unitOfWork.Repository<VolunteerInOpportunity>()
+            .GetListAsync(new VolunteerHoursPerYearQuerySpecification());
 
         if (volunteerHoursPerYear.Count == 0)
             return Result.Failure<IEnumerable<VolunteerHoursPerYearResponse>>(StatisticsErrors.NoVolunteerHoursData);
 
-        var result = volunteerHoursPerYear.Select(v => new VolunteerHoursPerYearResponse
-        {
-            Year = v.Year,
-            TotalVolunteerHours = v.TotalVolunteerHours
-        }).ToList();
-
-        return Result.Success<IEnumerable<VolunteerHoursPerYearResponse>>(result);
+        return Result.Success<IEnumerable<VolunteerHoursPerYearResponse>>(volunteerHoursPerYear);
     }
 }
