@@ -11,7 +11,6 @@ public class AuthService(
     ILogger<AuthService> logger,
     INotificationDispatcher notificationDispatcher,
     IImageService imageService,
-    Taw3nyContext dbContext,
     IUnitOfWork unitOfWork,
     IMapper mapper)
     : IAuthService
@@ -37,7 +36,7 @@ public class AuthService(
 
         await accountManager.AddToRoleAsync(user, Roles.Volunteer);
 
-        dbContext.Volunteers.Add(new Volunteer { Id = user.Id, Governorate = model.Governorate });
+        await unitOfWork.Repository<Volunteer>().AddAsync(new Volunteer { Id = user.Id, Governorate = model.Governorate });
         await unitOfWork.CompleteAsync();
 
         await notificationDispatcher.DispatchAsync(new NotificationEvent(
@@ -70,7 +69,7 @@ public class AuthService(
 
         await accountManager.AddToRoleAsync(user, Roles.Charity);
 
-        dbContext.Charities.Add(new Charity
+        await unitOfWork.Repository<Charity>().AddAsync(new Charity
         {
             Id = user.Id,
             FacebookLink = model.FacebookLink,
@@ -172,9 +171,8 @@ public class AuthService(
 
     public async Task<Result<List<VolunteerResponse>>> GetAllVolunteersAsync()
     {
-        var volunteers = await dbContext.Volunteers
-            .Include(v => v.User)
-            .ToListAsync();
+        var volunteers = await unitOfWork.Repository<Volunteer>()
+            .GetAllWithSpecAsync(new VolunteersWithUserSpecification());
 
         return Result.Success(mapper.Map<List<VolunteerResponse>>(volunteers));
     }
@@ -284,17 +282,21 @@ public class AuthService(
         {
             await DeleteVolunteerRelatedData(user.Id);
 
-            var volunteer = await dbContext.Volunteers.FirstOrDefaultAsync(v => v.Id == user.Id);
+            var volunteer = await unitOfWork.Repository<Volunteer>()
+                .GetEntityByIdWithSpecAsync(new VolunteerByIdSpecification(user.Id));
+
             if (volunteer != null)
-                dbContext.Volunteers.Remove(volunteer);
+                unitOfWork.Repository<Volunteer>().Delete(volunteer);
         }
         else if (roles.Contains(Roles.Charity))
         {
             await DeleteCharityRelatedData(user.Id);
 
-            var charity = await dbContext.Charities.FirstOrDefaultAsync(c => c.Id == user.Id);
+            var charity = await unitOfWork.Repository<Charity>()
+                .GetEntityByIdWithSpecAsync(new CharityByIdSpecification(user.Id));
+
             if (charity != null)
-                dbContext.Charities.Remove(charity);
+                unitOfWork.Repository<Charity>().Delete(charity);
         }
 
         await accountManager.DeleteAsync(user);
@@ -303,101 +305,71 @@ public class AuthService(
 
     private async Task DeleteVolunteerRelatedData(string volunteerId)
     {
-        using var transaction = await dbContext.Database.BeginTransactionAsync();
-        try
+        await unitOfWork.ExecuteInTransactionAsync(async () =>
         {
-            
-            var notifications = dbContext.Notifications
-                .Where(n => n.ReceiverId == volunteerId);
-            dbContext.Notifications.RemoveRange(notifications);
-            
+            unitOfWork.Repository<Notification>().RemoveRange(
+                await unitOfWork.Repository<Notification>()
+                    .GetAllWithSpecAsync(new NotificationsByReceiverSpecification(volunteerId)));
 
-            
-            var volunteerDailyTasks = dbContext.VolunteerDailyTasks
-                .Where(vdt => vdt.VolunteerId == volunteerId);
-            dbContext.VolunteerDailyTasks.RemoveRange(volunteerDailyTasks);
+            unitOfWork.Repository<VolunteerDailyTask>().RemoveRange(
+                await unitOfWork.Repository<VolunteerDailyTask>()
+                    .GetAllWithSpecAsync(new VolunteerDailyTasksByVolunteerSpecification(volunteerId)));
 
-            
-            var volunteerRewards = dbContext.Set<VolunteerReward>()
-                .Where(vr => vr.VolunteerId == volunteerId);
-            dbContext.Set<VolunteerReward>()
-                .RemoveRange(volunteerRewards); 
-            
-            
-            var volunteerInCharities = dbContext.VolunteerInCharities
-                .Where(vic => vic.VolunteerId == volunteerId);
-            dbContext.VolunteerInCharities.RemoveRange(volunteerInCharities);
+            unitOfWork.Repository<VolunteerReward>().RemoveRange(
+                await unitOfWork.Repository<VolunteerReward>()
+                    .GetAllWithSpecAsync(new VolunteerRewardsByVolunteerSpecification(volunteerId)));
 
-            
-            var volunteersInOpportunities = dbContext.VolunteersInOpportunities
-                .Where(vio => vio.VolunteerId == volunteerId);
-            dbContext.VolunteersInOpportunities.RemoveRange(volunteersInOpportunities); 
-            var attendances = dbContext.Attendances
-                .Include(a => a.Proofs)
-                .Where(a => a.VolunteerId == volunteerId)
-                .ToList();
+            unitOfWork.Repository<VolunteerInCharity>().RemoveRange(
+                await unitOfWork.Repository<VolunteerInCharity>()
+                    .GetAllWithSpecAsync(new VolunteerInCharityByVolunteerSpecification(volunteerId)));
 
-            foreach (var proof in attendances.SelectMany(a => a.Proofs))
+            unitOfWork.Repository<VolunteerInOpportunity>().RemoveRange(
+                await unitOfWork.Repository<VolunteerInOpportunity>()
+                    .GetAllWithSpecAsync(new VolunteerInOpportunityByVolunteerSpecification(volunteerId)));
+
+            var attendances = await unitOfWork.Repository<Attendance>()
+                .GetAllWithSpecAsync(new AttendancesWithProofsByVolunteerSpecification(volunteerId));
+
+            foreach (var proof in attendances.SelectMany(attendance => attendance.Proofs))
                 await imageService.DeleteAsync(proof.ImageUrl);
 
-            dbContext.Attendances.RemoveRange(attendances);
+            unitOfWork.Repository<Attendance>().RemoveRange(attendances);
 
-            
             await unitOfWork.CompleteAsync();
-            await transaction.CommitAsync();
-        }
-        catch
-        {
-            await transaction.RollbackAsync();
-            throw;
-        }
+        });
     }
 
     private async Task DeleteCharityRelatedData(string charityId)
     {
-        using var transaction = await dbContext.Database.BeginTransactionAsync();
-        try
+        await unitOfWork.ExecuteInTransactionAsync(async () =>
         {
+            unitOfWork.Repository<Notification>().RemoveRange(
+                await unitOfWork.Repository<Notification>()
+                    .GetAllWithSpecAsync(new NotificationsBySenderSpecification(charityId)));
 
-            
-            var notifications = dbContext.Notifications
-                .Where(n => n.SenderId == charityId);
-            dbContext.Notifications.RemoveRange(notifications);
-
-            
-            var opportunities = dbContext.Opportunities
-                .Where(o => o.CharityId == charityId).ToList();
+            var opportunities = await unitOfWork.Repository<Opportunity>()
+                .GetAllWithSpecAsync(new OpportunitiesByCharitySpecification(charityId));
 
             foreach (var opportunity in opportunities)
             {
-                
-                var volunteersInOpportunities = dbContext.VolunteersInOpportunities
-                    .Where(vio => vio.OpportunityId == opportunity.Id);
-                dbContext.VolunteersInOpportunities.RemoveRange(volunteersInOpportunities);
+                unitOfWork.Repository<VolunteerInOpportunity>().RemoveRange(
+                    await unitOfWork.Repository<VolunteerInOpportunity>()
+                        .GetAllWithSpecAsync(
+                            new VolunteerInOpportunityByOpportunitySpecification(opportunity.Id)));
             }
 
-            
-            dbContext.Opportunities.RemoveRange(opportunities);
+            unitOfWork.Repository<Opportunity>().RemoveRange(opportunities);
 
-            
-            var volunteerInCharities = dbContext.VolunteerInCharities
-                .Where(vic => vic.CharityId == charityId);
-            dbContext.VolunteerInCharities.RemoveRange(volunteerInCharities);
+            unitOfWork.Repository<VolunteerInCharity>().RemoveRange(
+                await unitOfWork.Repository<VolunteerInCharity>()
+                    .GetAllWithSpecAsync(new VolunteerInCharityByCharitySpecification(charityId)));
 
-            
-            var attendances = dbContext.Attendances
-                .Where(a => a.CharityId == charityId);
-            dbContext.Attendances.RemoveRange(attendances);
+            unitOfWork.Repository<Attendance>().RemoveRange(
+                await unitOfWork.Repository<Attendance>()
+                    .GetAllWithSpecAsync(new AttendancesByCharitySpecification(charityId)));
 
-            
             await unitOfWork.CompleteAsync();
-            await transaction.CommitAsync();
-        }
-        catch
-        {
-            await transaction.RollbackAsync();
-            throw;
-        }
+        });
     }
 
     public async Task<Result<AuthResponse>> RefreshTokenAsync(string? token)
@@ -539,7 +511,8 @@ public class AuthService(
     
     
     private async Task<bool> EmailIsTakenAsync(string email)
-        => await dbContext.Users.IgnoreQueryFilters().AnyAsync(u => u.Email == email);
+        => await unitOfWork.Repository<AppUser>()
+               .GetCountWithSpecAsync(new UserByEmailIgnoringFiltersSpecification(email)) > 0;
 
     private async Task<AppUser> FindOrCreateAccountAsync(string email, string fullName, string profileImageUrl = null)
     {
@@ -557,7 +530,7 @@ public class AuthService(
         await accountManager.CreateAsync(account);
         await accountManager.AddToRoleAsync(account, Roles.Volunteer);
 
-        dbContext.Volunteers.Add(new Volunteer { Id = account.Id });
+        await unitOfWork.Repository<Volunteer>().AddAsync(new Volunteer { Id = account.Id });
         await unitOfWork.CompleteAsync();
 
         return account;
