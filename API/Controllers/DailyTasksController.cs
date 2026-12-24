@@ -11,18 +11,11 @@ public class DailyTasksController(IDailyTaskService dailyTaskService) : BaseApiC
     public async Task<IActionResult> GetDailyTasks([FromQuery] bool completedByMe = false)
     {
         if (!completedByMe)
-        {
-            var tasks = await dailyTaskService.GetDailyTasksAsync(CurrentVolunteerEmail());
-
-            return tasks.Any() ? Ok(tasks) : NoContent();
-        }
+            return (await dailyTaskService.GetDailyTasksAsync(User.GetVolunteerEmail())).ToOkOrNoContent();
 
         var result = await dailyTaskService.GetVolunteerCompletedTasksAsync(User.GetEmail());
 
-        if (result.IsFailure)
-            return result.ToProblem();
-
-        return result.Value!.Any() ? Ok(result.Value) : NoContent();
+        return result.ToOkOrNoContent();
     }
 
     
@@ -33,7 +26,7 @@ public class DailyTasksController(IDailyTaskService dailyTaskService) : BaseApiC
     [HttpGet("{id:int}")]
     public async Task<IActionResult> GetDailyTask(int id)
     {
-        var result = await dailyTaskService.GetDailyTaskAsync(id, CurrentVolunteerEmail());
+        var result = await dailyTaskService.GetDailyTaskAsync(id, User.GetVolunteerEmail());
 
         return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
     }
@@ -113,13 +106,4 @@ public class DailyTasksController(IDailyTaskService dailyTaskService) : BaseApiC
 
         return result.IsSuccess ? NoContent() : result.ToProblem();
     }
-
-    
-    
-    
-    
-    private string? CurrentVolunteerEmail()
-        => User.Identity?.IsAuthenticated == true && User.IsInRole(Roles.Volunteer)
-            ? User.GetEmail()
-            : null;
 }

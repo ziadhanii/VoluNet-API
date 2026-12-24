@@ -47,10 +47,7 @@ public class CharitiesController(ICharityService charityService) : BaseApiContro
 
         var result = await charityService.GetMyPermanentCharitiesAsync(User.GetId());
 
-        if (result.IsFailure)
-            return result.ToProblem();
-
-        return result.Value!.Any() ? Ok(result.Value) : NoContent();
+        return result.ToOkOrNoContent();
     }
 
     
@@ -117,11 +114,11 @@ public class CharitiesController(ICharityService charityService) : BaseApiContro
     [ProducesResponseType(typeof(List<CharityVolunteerCountResponse>), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
-    public async Task<ActionResult<List<CharityVolunteerCountResponse>>> GetCharitiesWithVolunteerCount()
+    public async Task<IActionResult> GetCharitiesWithVolunteerCount()
     {
         var charities = await charityService.GetCharitiesWithVolunteerCountAsync();
 
-        return charities.Any() ? Ok(charities) : NoContent();
+        return charities.ToOkOrNoContent();
     }
 
     [HttpPost("volunteers/{volunteerId}/identity-verification")]

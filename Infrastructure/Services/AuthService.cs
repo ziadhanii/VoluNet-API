@@ -398,8 +398,11 @@ public class AuthService(
         }
     }
 
-    public async Task<Result<AuthResponse>> RefreshTokenAsync(string token)
+    public async Task<Result<AuthResponse>> RefreshTokenAsync(string? token)
     {
+        if (string.IsNullOrEmpty(token))
+            return Result.Failure<AuthResponse>(AuthErrors.InvalidToken);
+
         var authModel = new AuthResponse();
 
         var user = await accountManager.Users.SingleOrDefaultAsync(u => u.RefreshTokens.Any(t => t.Token == token));
@@ -433,23 +436,26 @@ public class AuthService(
         return Result.Success(authModel);
     }
 
-    public async Task<bool> RevokeTokenAsync(string token)
+    public async Task<Result> RevokeTokenAsync(string? token)
     {
+        if (string.IsNullOrEmpty(token))
+            return Result.Failure(AuthErrors.InvalidToken);
+
         var user = await accountManager.Users.SingleOrDefaultAsync(u => u.RefreshTokens.Any(t => t.Token == token));
 
         if (user == null)
-            return false;
+            return Result.Failure(AuthErrors.InvalidToken);
 
         var refreshToken = user.RefreshTokens.Single(t => t.Token == token);
 
         if (!refreshToken.IsActive)
-            return false;
+            return Result.Failure(AuthErrors.InvalidToken);
 
         refreshToken.RevokedOn = DateTime.UtcNow;
 
         await accountManager.UpdateAsync(user);
 
-        return true;
+        return Result.Success();
     }
 
     private async Task<JwtSecurityToken> CreateJwtToken(AppUser account)

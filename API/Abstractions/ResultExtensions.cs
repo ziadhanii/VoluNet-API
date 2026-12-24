@@ -40,4 +40,7 @@ public static class ResultExtensions
 
     public static IActionResult ToOkOrNoContent<TItem>(this IEnumerable<TItem> items)
         => items.Any() ? new OkObjectResult(items) : new NoContentResult();
+
+    public static IActionResult ToNoContentOrProblem(this Result result)
+        => result.IsSuccess ? new NoContentResult() : result.ToProblem();
 }
