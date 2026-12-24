@@ -1,41 +1,41 @@
 namespace API.Controllers;
 
-public class BuggyController : BaseApiController
+public class ErrorDemoController : BaseApiController
 {
     
     
     
     
     [HttpGet("unauthorized-401")]
-    public IActionResult GetUnauthorized() => Problem(statusCode: StatusCodes.Status401Unauthorized);
+    public IActionResult TriggerUnauthorized() => Problem(statusCode: StatusCodes.Status401Unauthorized);
 
     
     
     
     
     [HttpGet("bad-request-400")]
-    public IActionResult GetBadRequest() => Problem(statusCode: StatusCodes.Status400BadRequest);
+    public IActionResult TriggerBadRequest() => Problem(statusCode: StatusCodes.Status400BadRequest);
 
     
     
     
     
     [HttpGet("not-found-404")]
-    public IActionResult GetNotFound() => Problem(statusCode: StatusCodes.Status404NotFound);
+    public IActionResult TriggerNotFound() => Problem(statusCode: StatusCodes.Status404NotFound);
 
     
     
     
     
     [HttpGet("internal-error-500")]
-    public IActionResult GetInternalError() => throw new Exception("This is a test exception.");
+    public IActionResult TriggerInternalError() => throw new Exception("This is a test exception.");
 
     
     
     
     
     [HttpGet("server-error-500")]
-    public IActionResult GetServerError()
+    public IActionResult TriggerServerError()
     {
         try
         {
@@ -53,7 +53,7 @@ public class BuggyController : BaseApiController
     
     
     [HttpPost("validation-error")]
-    public IActionResult GetValidationError(RegisterVolunteerRequest volunteerModel)
+    public IActionResult TriggerValidationError(RegisterVolunteerRequest volunteerModel)
     {
         return Ok();
     }

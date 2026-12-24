@@ -54,7 +54,7 @@ public class AuthController(IAuthService authService) : BaseApiController
 
     [Authorize]
     [HttpGet("secret")]
-    public IActionResult GetSecret()
+    public IActionResult GetAuthorizedSecret()
         => Ok(new { message = User.ToAuthorizedSecretMessage() });
 
     [HttpGet("refresh-token")]

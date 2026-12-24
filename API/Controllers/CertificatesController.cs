@@ -6,7 +6,7 @@ public class CertificatesController(ICertificateService certificateService) : Ba
     [Authorize(Roles = Roles.Volunteer)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
     [ProducesResponseType(typeof(HoursCertificateResponse), StatusCodes.Status200OK)]
-    public async Task<IActionResult> Issue()
+    public async Task<IActionResult> IssueCertificate()
     {
         var result = await certificateService.IssueAsync(User.GetId(), BaseUrl());
 
@@ -17,7 +17,7 @@ public class CertificatesController(ICertificateService certificateService) : Ba
     [Authorize(Roles = Roles.Volunteer)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
     [ProducesResponseType(typeof(List<HoursCertificateResponse>), StatusCodes.Status200OK)]
-    public async Task<IActionResult> GetMine()
+    public async Task<IActionResult> GetMyCertificates()
     {
         var result = await certificateService.GetMineAsync(User.GetId(), BaseUrl());
 
@@ -29,7 +29,7 @@ public class CertificatesController(ICertificateService certificateService) : Ba
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
     [ProducesResponseType(typeof(CertificateVerificationResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> Verify(string code)
+    public async Task<IActionResult> VerifyCertificate(string code)
     {
         var result = await certificateService.VerifyAsync(code);
 
@@ -40,7 +40,7 @@ public class CertificatesController(ICertificateService certificateService) : Ba
     [AllowAnonymous]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    public async Task<IActionResult> Download(string code)
+    public async Task<IActionResult> DownloadCertificate(string code)
     {
         var result = await certificateService.GeneratePdfAsync(code, BaseUrl());
 

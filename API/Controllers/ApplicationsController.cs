@@ -3,8 +3,7 @@ using Core.Enums;
 using Core.Enums;
 namespace API.Controllers;
 
-[Route("applications")]
-public class VolunteerApplicationsController(IVolunteerApplicationService applicationService)
+public class ApplicationsController(IVolunteerApplicationService applicationService)
     : BaseApiController
 {
     

@@ -70,7 +70,7 @@ public class DailyTasksController(IDailyTaskService dailyTaskService) : BaseApiC
     [HttpPut("{id:int}/completion")]
     [Authorize(Roles = Roles.Volunteer)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
-    public async Task<IActionResult> MakeDailyTaskComplete(int id)
+    public async Task<IActionResult> CompleteDailyTask(int id)
     {
         var result = await dailyTaskService.CompleteDailyTaskAsync(id, User.GetEmail());
 
@@ -85,7 +85,7 @@ public class DailyTasksController(IDailyTaskService dailyTaskService) : BaseApiC
     [HttpDelete("{id:int}/completion")]
     [Authorize(Roles = Roles.Volunteer)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
-    public async Task<IActionResult> MakeDailyTaskUnComplete(int id)
+    public async Task<IActionResult> UncompleteDailyTask(int id)
     {
         var result = await dailyTaskService.UncompleteDailyTaskAsync(id, User.GetEmail());
 

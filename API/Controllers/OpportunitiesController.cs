@@ -95,7 +95,7 @@ public class OpportunitiesController(IOpportunityService opportunityService, IEn
     [HttpPost("{id:int}/reports")]
     [Authorize(Roles = Roles.Volunteer)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
-    public async Task<IActionResult> Report(int id, ReportOpportunityRequest request)
+    public async Task<IActionResult> ReportOpportunity(int id, ReportOpportunityRequest request)
     {
         var result = await opportunityService.ReportAsync(id, User.GetId(), request);
 
@@ -105,7 +105,7 @@ public class OpportunitiesController(IOpportunityService opportunityService, IEn
     [HttpPost("{id:int}/saves")]
     [Authorize(Roles = Roles.Volunteer)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
-    public async Task<IActionResult> Save(int id)
+    public async Task<IActionResult> SaveOpportunity(int id)
     {
         var result = await opportunityService.SaveAsync(id, User.GetId());
 
@@ -115,7 +115,7 @@ public class OpportunitiesController(IOpportunityService opportunityService, IEn
     [HttpDelete("{id:int}/saves")]
     [Authorize(Roles = Roles.Volunteer)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
-    public async Task<IActionResult> Unsave(int id)
+    public async Task<IActionResult> UnsaveOpportunity(int id)
     {
         var result = await opportunityService.UnsaveAsync(id, User.GetId());
 

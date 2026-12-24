@@ -39,7 +39,7 @@ public class AttendanceController(IAttendanceService attendanceService, IQRCodeS
     [HttpGet("events/{opportunityId:int}/qr-code")]
     [Authorize(Roles = Roles.Charity)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
-    public async Task<IActionResult> GetEventQr(int opportunityId)
+    public async Task<IActionResult> GetEventQrCode(int opportunityId)
     {
         var result = await attendanceService.CreateEventQrAsync(opportunityId, User.GetId());
 

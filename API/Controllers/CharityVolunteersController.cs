@@ -3,13 +3,13 @@ namespace API.Controllers;
 
 [Authorize(Roles = Roles.Charity)]
 [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
-public class VolunteerController(IVolunteerService volunteerService) : BaseApiController
+public class CharityVolunteersController(IVolunteerService volunteerService) : BaseApiController
 {
     
     
     
     [HttpGet("opportunities")]
-    public async Task<IActionResult> GetVolunteersInOpportunitiesByCharity()
+    public async Task<IActionResult> GetVolunteersInMyOpportunities()
     {
         var result = await volunteerService.GetVolunteersInOpportunitiesByCharityAsync(User.GetId());
 
@@ -20,7 +20,7 @@ public class VolunteerController(IVolunteerService volunteerService) : BaseApiCo
     
     
     [HttpGet("charities")]
-    public async Task<IActionResult> GetVolunteersInCharityByCharity()
+    public async Task<IActionResult> GetVolunteersInMyCharity()
     {
         var result = await volunteerService.GetVolunteersInCharityByCharityAsync(User.GetId());
 

@@ -21,7 +21,7 @@ public class ProfileController(IProfileService profileService) : BaseApiControll
     [HttpPut("volunteer")]
     [Authorize]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
-    public async Task<IActionResult> UpdateVolunteerProfileRequest([FromForm] UpdateVolunteerProfileForm profileInfo)
+    public async Task<IActionResult> UpdateVolunteerProfile([FromForm] UpdateVolunteerProfileForm profileInfo)
     {
         var result = await profileService.UpdateVolunteerProfileAsync(profileInfo.ToRequest(), User.GetEmail());
 
@@ -34,7 +34,7 @@ public class ProfileController(IProfileService profileService) : BaseApiControll
     [HttpPut("charity")]
     [Authorize]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Charity)]
-    public async Task<IActionResult> UpdateCharityProfileRequest([FromForm] UpdateCharityProfileForm profileInfo)
+    public async Task<IActionResult> UpdateCharityProfile([FromForm] UpdateCharityProfileForm profileInfo)
     {
         var result = await profileService.UpdateCharityProfileAsync(profileInfo.ToRequest(), User.GetEmail());
 

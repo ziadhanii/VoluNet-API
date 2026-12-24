@@ -36,7 +36,7 @@ public class RewardsController(IRewardService rewardService) : BaseApiController
     [HttpPost("redeem/{rewardId:int}")]
     [Authorize(Roles = Roles.Volunteer)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Volunteer)]
-    public async Task<IActionResult> RedeemRewardAsync(int rewardId)
+    public async Task<IActionResult> RedeemReward(int rewardId)
     {
         var result = await rewardService.RedeemRewardAsync(User.GetId()!, rewardId);
 
@@ -46,7 +46,7 @@ public class RewardsController(IRewardService rewardService) : BaseApiController
     [HttpPost]
     [Authorize(Roles = Roles.Admin)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Admin)]
-    public async Task<IActionResult> CreateRewardAsync([FromForm] CreateRewardForm createRewardDto)
+    public async Task<IActionResult> CreateReward([FromForm] CreateRewardForm createRewardDto)
     {
         var result = await rewardService.CreateRewardAsync(createRewardDto.ToRequest());
 
@@ -56,7 +56,7 @@ public class RewardsController(IRewardService rewardService) : BaseApiController
     [HttpPut("{id:int}")]
     [Authorize(Roles = Roles.Admin)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Admin)]
-    public async Task<IActionResult> UpdateRewardAsync(int id, [FromForm] UpdateRewardForm updateRewardDto)
+    public async Task<IActionResult> UpdateReward(int id, [FromForm] UpdateRewardForm updateRewardDto)
     {
         if (id != updateRewardDto.Id)
             return Result.Failure(RewardErrors.IdMismatch).ToProblem();
@@ -68,7 +68,7 @@ public class RewardsController(IRewardService rewardService) : BaseApiController
     [HttpDelete("{id:int}")]
     [Authorize(Roles = Roles.Admin)]
     [ApiExplorerSettings(GroupName = SwaggerDocsConstant.Admin)]
-    public async Task<IActionResult> DeleteRewardAsync(int id)
+    public async Task<IActionResult> DeleteReward(int id)
     {
         var result = await rewardService.DeleteRewardAsync(id);
 
