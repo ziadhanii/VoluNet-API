@@ -3,7 +3,7 @@ using Core.Enums;
 
 namespace Infrastructure.Services;
 
-public class DashboardService(Taw3nyContext context) : IDashboardService
+public class DashboardService(IUnitOfWork unitOfWork) : IDashboardService
 {
     public async Task<Result<CharityDashboardResponse>> GetCharityDashboardAsync(string? charityId,
         DashboardFilterRequest filter)
@@ -14,42 +14,36 @@ public class DashboardService(Taw3nyContext context) : IDashboardService
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
         var from = DateTime.UtcNow.AddDays(-filter.Days);
 
-        var opportunities = context.Opportunities.Where(o => o.CharityId == charityId);
+        var totalOpportunities = await unitOfWork.Repository<Opportunity>()
+            .GetCountWithSpecAsync(new CriteriaSpecification<Opportunity>(opportunity =>
+                opportunity.CharityId == charityId));
 
-        var totalOpportunities = await opportunities.CountAsync();
-        var openOpportunities = await opportunities.CountAsync(o => o.EndDate >= today);
+        var openOpportunities = await unitOfWork.Repository<Opportunity>()
+            .GetCountWithSpecAsync(new CriteriaSpecification<Opportunity>(opportunity =>
+                opportunity.CharityId == charityId && opportunity.EndDate >= today));
 
-        var applications = context.VolunteersInOpportunities
-            .Where(a => a.Opportunity.CharityId == charityId && a.ApplicationDate >= from);
+        var pending = await CountApplicationsAsync(charityId, from, VolunteerOpportunityStatus.Pending);
+        var approved = await CountApplicationsAsync(charityId, from, VolunteerOpportunityStatus.Approved);
+        var rejected = await CountApplicationsAsync(charityId, from, VolunteerOpportunityStatus.Rejected);
 
-        var pending = await applications.CountAsync(a => a.Status == VolunteerOpportunityStatus.Pending);
-        var approved = await applications.CountAsync(a => a.Status == VolunteerOpportunityStatus.Approved);
-        var rejected = await applications.CountAsync(a => a.Status == VolunteerOpportunityStatus.Rejected);
+        var pendingAttendances = await unitOfWork.Repository<Attendance>()
+            .GetCountWithSpecAsync(new CriteriaSpecification<Attendance>(attendance =>
+                attendance.CharityId == charityId
+                && attendance.CheckInTime >= from
+                && attendance.VerificationStatus == AttendanceVerificationStatus.Pending));
 
-        var attendance = context.Attendances.Where(a => a.CharityId == charityId && a.CheckInTime >= from);
+        var confirmedHours = await unitOfWork.Repository<Attendance>()
+            .SumAsync(new CriteriaSpecification<Attendance>(attendance =>
+                    attendance.CharityId == charityId
+                    && attendance.CheckInTime >= from
+                    && attendance.VerificationStatus == AttendanceVerificationStatus.Confirmed),
+                attendance => attendance.ConfirmedHours ?? 0);
 
-        var pendingAttendances = await attendance
-            .CountAsync(a => a.VerificationStatus == AttendanceVerificationStatus.Pending);
+        var topVolunteers = await unitOfWork.Repository<Attendance>()
+            .GetListAsync(new TopVolunteersForCharityQuerySpecification(charityId, from));
 
-        var confirmedHours = await attendance
-            .Where(a => a.VerificationStatus == AttendanceVerificationStatus.Confirmed)
-            .SumAsync(a => a.ConfirmedHours ?? 0);
-
-        var topVolunteers = await attendance
-            .Where(a => a.VerificationStatus == AttendanceVerificationStatus.Confirmed)
-            .GroupBy(a => new { a.VolunteerId, a.Volunteer.User.FullName })
-            .Select(g => new TopVolunteerResponse(g.Key.VolunteerId, g.Key.FullName,
-                g.Sum(a => a.ConfirmedHours ?? 0), g.Count()))
-            .OrderByDescending(v => v.Hours)
-            .Take(5)
-            .ToListAsync();
-
-        var topOpportunities = await opportunities
-            .OrderByDescending(o => o.VolunteerOpportunities.Count)
-            .Take(5)
-            .Select(o => new TopOpportunityResponse(o.Id, o.Title, o.StartDate,
-                o.VolunteerOpportunities.Count))
-            .ToListAsync();
+        var topOpportunities = await unitOfWork.Repository<Opportunity>()
+            .GetListAsync(new TopOpportunitiesForCharityQuerySpecification(charityId));
 
         return Result.Success(new CharityDashboardResponse(totalOpportunities, openOpportunities, pending,
             approved, rejected, pendingAttendances, confirmedHours, topVolunteers, topOpportunities));
@@ -64,35 +58,46 @@ public class DashboardService(Taw3nyContext context) : IDashboardService
         var from = DateTime.UtcNow.AddDays(-filter.Days);
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
 
-        var applications = context.VolunteersInOpportunities.Where(a => a.VolunteerId == volunteerId);
+        var total = await unitOfWork.Repository<VolunteerInOpportunity>()
+            .GetCountWithSpecAsync(new CriteriaSpecification<VolunteerInOpportunity>(application =>
+                application.VolunteerId == volunteerId));
 
-        var total = await applications.CountAsync();
-        var pending = await applications.CountAsync(a => a.Status == VolunteerOpportunityStatus.Pending);
-        var approved = await applications.CountAsync(a => a.Status == VolunteerOpportunityStatus.Approved);
+        var pending = await unitOfWork.Repository<VolunteerInOpportunity>()
+            .GetCountWithSpecAsync(new CriteriaSpecification<VolunteerInOpportunity>(application =>
+                application.VolunteerId == volunteerId
+                && application.Status == VolunteerOpportunityStatus.Pending));
 
-        var attendance = context.Attendances
-            .Where(a => a.VolunteerId == volunteerId && a.OpportunityId != null && a.CheckInTime >= from);
+        var approved = await unitOfWork.Repository<VolunteerInOpportunity>()
+            .GetCountWithSpecAsync(new CriteriaSpecification<VolunteerInOpportunity>(application =>
+                application.VolunteerId == volunteerId
+                && application.Status == VolunteerOpportunityStatus.Approved));
 
-        var scanned = await attendance.CountAsync();
-        var confirmedEvents = await attendance
-            .CountAsync(a => a.VerificationStatus == AttendanceVerificationStatus.Confirmed);
-        var hours = await attendance
-            .Where(a => a.VerificationStatus == AttendanceVerificationStatus.Confirmed)
-            .SumAsync(a => a.ConfirmedHours ?? 0);
+        var scanned = await unitOfWork.Repository<Attendance>()
+            .GetCountWithSpecAsync(new CriteriaSpecification<Attendance>(attendance =>
+                attendance.VolunteerId == volunteerId
+                && attendance.OpportunityId != null
+                && attendance.CheckInTime >= from));
 
-        var points = await context.Volunteers
-            .Where(v => v.Id == volunteerId)
-            .Select(v => v.TotalPoints)
-            .FirstOrDefaultAsync();
+        var confirmedEvents = await unitOfWork.Repository<Attendance>()
+            .GetCountWithSpecAsync(new CriteriaSpecification<Attendance>(attendance =>
+                attendance.VolunteerId == volunteerId
+                && attendance.OpportunityId != null
+                && attendance.CheckInTime >= from
+                && attendance.VerificationStatus == AttendanceVerificationStatus.Confirmed));
 
-        var upcoming = await context.Opportunities
-            .Where(o => o.StartDate >= today
-                        && o.VolunteerOpportunities.All(a => a.VolunteerId != volunteerId))
-            .OrderBy(o => o.StartDate)
-            .Take(5)
-            .Select(o => new TopOpportunityResponse(o.Id, o.Title, o.StartDate,
-                o.VolunteerOpportunities.Count))
-            .ToListAsync();
+        var hours = await unitOfWork.Repository<Attendance>()
+            .SumAsync(new CriteriaSpecification<Attendance>(attendance =>
+                    attendance.VolunteerId == volunteerId
+                    && attendance.OpportunityId != null
+                    && attendance.CheckInTime >= from
+                    && attendance.VerificationStatus == AttendanceVerificationStatus.Confirmed),
+                attendance => attendance.ConfirmedHours ?? 0);
+
+        var points = await unitOfWork.Repository<Volunteer>()
+            .GetSingleAsync(new VolunteerPointsQuerySpecification(volunteerId));
+
+        var upcoming = await unitOfWork.Repository<Opportunity>()
+            .GetListAsync(new UpcomingOpportunitiesForVolunteerQuerySpecification(volunteerId, today));
 
         var rate = scanned == 0 ? 0 : Math.Round((double)confirmedEvents / scanned * 100, 1);
 
@@ -105,30 +110,45 @@ public class DashboardService(Taw3nyContext context) : IDashboardService
         var from = DateTime.UtcNow.AddDays(-filter.Days);
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
 
-        var charities = await context.Charities.CountAsync();
-        var verified = await context.Charities
-            .CountAsync(c => c.VerificationStatus == CharityVerificationStatus.Approved);
-        var volunteers = await context.Volunteers.CountAsync();
-        var liveOpportunities = await context.Opportunities.CountAsync(o => o.EndDate >= today);
+        var charities = await unitOfWork.Repository<Charity>().GetCountAsync();
 
-        var applications = await context.VolunteersInOpportunities
-            .CountAsync(a => a.ApplicationDate >= from);
+        var verified = await unitOfWork.Repository<Charity>()
+            .GetCountWithSpecAsync(new CriteriaSpecification<Charity>(charity =>
+                charity.VerificationStatus == CharityVerificationStatus.Approved));
 
-        var attendance = context.Attendances.Where(a => a.CheckInTime >= from);
-        var confirmedAttendances = await attendance
-            .CountAsync(a => a.VerificationStatus == AttendanceVerificationStatus.Confirmed);
-        var hours = await attendance
-            .Where(a => a.VerificationStatus == AttendanceVerificationStatus.Confirmed)
-            .SumAsync(a => a.ConfirmedHours ?? 0);
+        var volunteers = await unitOfWork.Repository<Volunteer>().GetCountAsync();
 
-        var topCharities = await context.Charities
-            .Select(c => new TopCharityResponse(c.Id, c.User.FullName,
-                c.VolunteerOpportunities.Count, c.VolunteerCharities.Count))
-            .OrderByDescending(c => c.Opportunities)
-            .Take(5)
-            .ToListAsync();
+        var liveOpportunities = await unitOfWork.Repository<Opportunity>()
+            .GetCountWithSpecAsync(new CriteriaSpecification<Opportunity>(opportunity =>
+                opportunity.EndDate >= today));
+
+        var applications = await unitOfWork.Repository<VolunteerInOpportunity>()
+            .GetCountWithSpecAsync(new CriteriaSpecification<VolunteerInOpportunity>(application =>
+                application.ApplicationDate >= from));
+
+        var confirmedAttendances = await unitOfWork.Repository<Attendance>()
+            .GetCountWithSpecAsync(new CriteriaSpecification<Attendance>(attendance =>
+                attendance.CheckInTime >= from
+                && attendance.VerificationStatus == AttendanceVerificationStatus.Confirmed));
+
+        var hours = await unitOfWork.Repository<Attendance>()
+            .SumAsync(new CriteriaSpecification<Attendance>(attendance =>
+                    attendance.CheckInTime >= from
+                    && attendance.VerificationStatus == AttendanceVerificationStatus.Confirmed),
+                attendance => attendance.ConfirmedHours ?? 0);
+
+        var topCharities = await unitOfWork.Repository<Charity>()
+            .GetListAsync(new TopCharitiesQuerySpecification());
 
         return Result.Success(new AdminDashboardResponse(charities, verified, volunteers, liveOpportunities,
             applications, confirmedAttendances, hours, topCharities));
     }
+
+    private async Task<int> CountApplicationsAsync(string charityId, DateTime from,
+        VolunteerOpportunityStatus status)
+        => await unitOfWork.Repository<VolunteerInOpportunity>()
+            .GetCountWithSpecAsync(new CriteriaSpecification<VolunteerInOpportunity>(application =>
+                application.Opportunity.CharityId == charityId
+                && application.ApplicationDate >= from
+                && application.Status == status));
 }
