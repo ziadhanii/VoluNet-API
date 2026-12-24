@@ -11,7 +11,7 @@ A RESTful backend API for **Taw3ny**, a volunteer and charity management platfor
   - **Result Pattern:** `Result`, `Result<T>`, `Error`, and `ResultExtensions.ToProblem()` (`ProblemDetails`) with centralized static error classes under `Core/Errors/`
   - **Pagination:** `PaginatedList<T>` under `Core/Common/`
   - **Repository & Unit of Work:** Generic repository with Specifications (`SpecificationsEvaluator`)
-- **Validation:** FluentValidation (`ValidationFilter` + `record` DTOs)
+- **Validation:** FluentValidation (`ValidationFilter` + request contracts)
 - **Object Mapping:** Mapster (`Mapster` + `Mapster.DependencyInjection`) with unified `PictureUrlHelper`
 - **Authentication & Authorization:** ASP.NET Core Identity & JWT Bearer Authentication
 - **Real-Time & Caching:** SignalR (`NotificationHub`) & In-Memory Caching (`IMemoryCache`)
@@ -198,4 +198,5 @@ It runs only when `SeedData` is true, which defaults to the environment being `D
 
 ## Known issues
 
-- **Hardcoded Google Gemini API key.** The chatbot calls Gemini with a key written into the source in `Infrastructure/Services/ChatbotService.cs` and in `API/Program.cs` (`AddGeminiClient`). The repository is public, so the key should be revoked and replaced, and both places should read it from configuration (`Chatbot:GeminiApiKey`) instead.
+- **The old Google Gemini key is still in the repository history.** The chatbot now reads its key from `Chatbot:GeminiApiKey` (configuration, user secrets or the environment) instead of the source, but the key that used to be committed was in a public repository and must be revoked in Google AI Studio. A missing key makes the chatbot answer 500 instead of calling Gemini with an empty key.
+- **Mixed data access.** Most services read through `IUnitOfWork` and specifications; `AttendanceService`, `AuthService`, `VolunteerService`, `DashboardService` and `StatisticsService` still query `Taw3nyContext` directly. Their queries use bulk `RemoveRange`, explicit transactions, `IgnoreQueryFilters`, correlated subqueries and aggregate projections, which the current repository and specification API cannot express without changing the result sets.
