@@ -4,10 +4,8 @@
 
 namespace Infrastructure.Migrations
 {
-    /// <inheritdoc />
     public partial class RemoveVolunteerSkills : Migration
     {
-        /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropColumn(
@@ -15,7 +13,6 @@ namespace Infrastructure.Migrations
                 table: "Volunteers");
         }
 
-        /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.AddColumn<string>(
