@@ -47,20 +47,8 @@ public static class DatabaseSeeder
         await context.Volunteers.AddRangeAsync(volunteer, secondVolunteer);
 
         await context.VolunteerInCharities.AddRangeAsync(
-            new VolunteerInCharity
-            {
-                VolunteerId = volunteer.Id,
-                CharityId = charity.Id,
-                JoinedAt = now.AddDays(-18),
-                CreatedAt = now.AddDays(-18)
-            },
-            new VolunteerInCharity
-            {
-                VolunteerId = secondVolunteer.Id,
-                CharityId = charity.Id,
-                JoinedAt = now.AddDays(-12),
-                CreatedAt = now.AddDays(-12)
-            });
+            VolunteerInCharity.Join(volunteer.Id, charity, now.AddDays(-18)),
+            VolunteerInCharity.Join(secondVolunteer.Id, charity, now.AddDays(-12)));
 
         var educationOpportunity = Opportunity.Seed(charity, new OpportunityDetails(
                 "فصول محو الأمية للأطفال",

@@ -66,12 +66,7 @@ public class CharityService(
         if (existingMembership != null)
             return Result.Failure(CharityErrors.AlreadyMember);
 
-        var newMembership = new VolunteerInCharity
-        {
-            VolunteerId = volunteerId,
-            CharityId = charityId,
-            JoinedAt = DateTime.UtcNow
-        };
+        var newMembership = VolunteerInCharity.Join(volunteerId, charity, DateTime.UtcNow);
 
         await unitOfWork.Repository<VolunteerInCharity>().AddAsync(newMembership);
         charity.Raise(new VolunteerJoinedCharityEvent(charity.Id, charity.User.FullName, volunteerId,
