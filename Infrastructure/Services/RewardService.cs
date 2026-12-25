@@ -37,14 +37,7 @@ public class RewardService(
         if (volunteer.TotalPoints < reward.PointsRequired)
             return Result.Failure(RewardErrors.InsufficientPoints);
 
-        var volunteerReward = new VolunteerReward
-        {
-            VolunteerId = volunteerId,
-            RewardId = rewardId,
-            EarnedAt = DateTime.UtcNow,
-            IsRedeemed = true,
-            RedeemedAt = DateTime.UtcNow
-        };
+        var volunteerReward = VolunteerReward.Redeem(volunteer, reward, DateTime.UtcNow);
 
         volunteer.RedeemPoints(reward.PointsRequired);
 

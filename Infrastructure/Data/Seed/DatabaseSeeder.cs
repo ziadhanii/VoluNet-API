@@ -132,13 +132,7 @@ public static class DatabaseSeeder
 
         await context.Rewards.AddAsync(reward);
 
-        await context.VolunteerRewards.AddAsync(new VolunteerReward
-        {
-            VolunteerId = volunteer.Id,
-            Volunteer = volunteer,
-            Reward = reward,
-            EarnedAt = now.AddDays(-2)
-        });
+        await context.VolunteerRewards.AddAsync(VolunteerReward.Earn(volunteer, reward, now.AddDays(-2)));
 
         await context.HoursCertificates.AddAsync(new HoursCertificate
         {

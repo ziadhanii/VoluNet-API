@@ -2,15 +2,43 @@ namespace Core.Entities;
 
 public class VolunteerReward : BaseEntity
 {
-    public DateTime EarnedAt { get; set; } = DateTime.UtcNow;
-    public bool IsRedeemed { get; set; }
-    public DateTime? RedeemedAt { get; set; }
+    private VolunteerReward()
+    {
+    }
 
-    public string PictureUrl => Reward.PictureUrl;
+    public DateTime EarnedAt { get; private set; }
 
-    public string VolunteerId { get; set; }
-    public Volunteer Volunteer { get; set; }
+    public bool IsRedeemed { get; private set; }
 
-    public int RewardId { get; set; }
-    public Reward Reward { get; set; }
+    public DateTime? RedeemedAt { get; private set; }
+
+    public string? PictureUrl => Reward.PictureUrl;
+
+    public string VolunteerId { get; private set; } = string.Empty;
+
+    public Volunteer Volunteer { get; private set; } = null!;
+
+    public int RewardId { get; private set; }
+
+    public Reward Reward { get; private set; } = null!;
+
+    public static VolunteerReward Earn(Volunteer volunteer, Reward reward, DateTime earnedAt)
+        => new()
+        {
+            VolunteerId = volunteer.Id,
+            Volunteer = volunteer,
+            Reward = reward,
+            EarnedAt = earnedAt
+        };
+
+    public static VolunteerReward Redeem(Volunteer volunteer, Reward reward, DateTime now)
+        => new()
+        {
+            VolunteerId = volunteer.Id,
+            Volunteer = volunteer,
+            Reward = reward,
+            EarnedAt = now,
+            IsRedeemed = true,
+            RedeemedAt = now
+        };
 }
