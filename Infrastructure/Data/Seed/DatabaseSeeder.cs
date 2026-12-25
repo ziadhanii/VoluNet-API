@@ -122,14 +122,8 @@ public static class DatabaseSeeder
 
         await context.DailyTasks.AddAsync(dailyTask);
 
-        await context.VolunteerDailyTasks.AddAsync(new VolunteerDailyTask
-        {
-            VolunteerId = volunteer.Id,
-            Volunteer = volunteer,
-            DailyTask = dailyTask,
-            IsCompleted = true,
-            CompletedAt = now.AddDays(-3)
-        });
+        await context.VolunteerDailyTasks.AddAsync(
+            VolunteerDailyTask.Complete(volunteer, dailyTask, now.AddDays(-3)));
 
         var reward = Reward.Seed(new RewardDetails(
             "تيشيرت تطوعي",

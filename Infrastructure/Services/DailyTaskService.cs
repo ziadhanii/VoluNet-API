@@ -131,22 +131,16 @@ public class DailyTaskService(
 
         if (existingRecord == null)
         {
-            var volunteerDailyTask = new VolunteerDailyTask
-            {
-                VolunteerId = volunteer.Id,
-                Volunteer = volunteer,
-                DailyTaskId = id,
-                DailyTask = task,
-                IsCompleted = true,
-                CompletedAt = DateTime.UtcNow
-            };
+            var volunteerDailyTask = VolunteerDailyTask.Complete(volunteer, task, DateTime.UtcNow);
 
             await unitOfWork.Repository<VolunteerDailyTask>().AddAsync(volunteerDailyTask);
         }
         else
         {
-            existingRecord.IsCompleted = true;
-            existingRecord.CompletedAt = DateTime.UtcNow;
+            var completed = existingRecord.MarkCompleted(DateTime.UtcNow);
+            if (completed.IsFailure)
+                return Result.Failure(completed.Error);
+
             unitOfWork.Repository<VolunteerDailyTask>().Update(existingRecord);
         }
 
@@ -174,8 +168,10 @@ public class DailyTaskService(
         if (volunteerTask == null || !volunteerTask.IsCompleted)
             return Result.Failure(DailyTaskErrors.NotCompleted);
 
-        volunteerTask.IsCompleted = false;
-        volunteerTask.CompletedAt = null;
+        var reopened = volunteerTask.MarkIncomplete();
+        if (reopened.IsFailure)
+            return Result.Failure(reopened.Error);
+
         unitOfWork.Repository<VolunteerDailyTask>().Update(volunteerTask);
 
         volunteer.RevokeDailyTaskHours(task.Hours);
