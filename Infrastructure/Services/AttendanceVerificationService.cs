@@ -133,11 +133,7 @@ public class AttendanceVerificationService(
             if (saved.IsFailure)
                 return Result.Failure<AttendanceResponse>(saved.Error);
 
-            attendance.AddProof(new AttendanceProof
-            {
-                ImageUrl = saved.Value,
-                UploadedAt = DateTime.UtcNow
-            });
+            attendance.AddProof(AttendanceProof.Upload(attendance, saved.Value, DateTime.UtcNow));
         }
 
         await unitOfWork.CompleteAsync();

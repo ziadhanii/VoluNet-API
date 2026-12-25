@@ -105,12 +105,8 @@ public static class DatabaseSeeder
 
         await context.Attendances.AddRangeAsync(confirmedAttendance, pendingAttendance);
 
-        await context.AttendanceProofs.AddAsync(new AttendanceProof
-        {
-            Attendance = confirmedAttendance,
-            ImageUrl = "/images/seed/attendance-proof.png",
-            UploadedAt = now.AddDays(-7)
-        });
+        await context.AttendanceProofs.AddAsync(AttendanceProof.Upload(confirmedAttendance,
+            "/images/seed/attendance-proof.png", now.AddDays(-7)));
 
         var dailyTask = DailyTask.Seed(new DailyTaskDetails(
             "تجهيز وتوزيع كراتين رمضان",
