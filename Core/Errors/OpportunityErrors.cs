@@ -9,5 +9,8 @@ public static class OpportunityErrors
     public static readonly Error CharityNameRequired = new("Opportunity.CharityNameRequired", "Charity name is required.", 400);
     public static readonly Error InvalidMaxVolunteers = new("Opportunity.InvalidMaxVolunteers", "MaxVolunteers must be greater than zero.", 400);
     public static readonly Error InvalidTotalHours = new("Opportunity.InvalidTotalHours", "TotalHours must be greater than zero.", 400);
+    public static readonly Error TitleRequired = new("Opportunity.TitleRequired", "A title is required.", 400);
+    public static readonly Error LocationRequired = new("Opportunity.LocationRequired", "A location is required.", 400);
+    public static readonly Error InvalidDateRange = new("Opportunity.InvalidDateRange", "End date cannot be before the start date.", 400);
     public static readonly Error UnauthorizedAction = new("Opportunity.UnauthorizedAction", "You are not authorized to modify this opportunity.", 401);
 }

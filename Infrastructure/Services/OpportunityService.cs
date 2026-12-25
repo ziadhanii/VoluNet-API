@@ -106,18 +106,17 @@ public class OpportunityService(
         if (charity == null)
             return Result.Failure<OpportunityResponse>(CharityErrors.NotFound);
 
-        if (request.MaxVolunteers <= 0)
-            return Result.Failure<OpportunityResponse>(OpportunityErrors.InvalidMaxVolunteers);
-
-        if (request.TotalHours <= 0)
-            return Result.Failure<OpportunityResponse>(OpportunityErrors.InvalidTotalHours);
-
         if (charity.VerificationStatus != CharityVerificationStatus.Approved)
             return Result.Failure<OpportunityResponse>(CharityErrors.NotVerified);
 
-        var opportunity = mapper.Map<Opportunity>(request);
-        opportunity.CharityId = charity.Id;
-        opportunity.Charity = charity;
+        var published = Opportunity.Publish(charity, new OpportunityDetails(request.Title, request.Description,
+            request.Location, request.StartDate, request.EndDate, request.Requirements, request.Category,
+            request.MaxVolunteers, request.TotalHours));
+
+        if (published.IsFailure)
+            return Result.Failure<OpportunityResponse>(published.Error);
+
+        var opportunity = published.Value!;
 
         if (request.OpportunityPicture != null)
         {
@@ -125,7 +124,7 @@ public class OpportunityService(
             if (saved.IsFailure)
                 return Result.Failure<OpportunityResponse>(saved.Error);
 
-            opportunity.PictureUrl = saved.Value;
+            opportunity.ChangePicture(saved.Value);
         }
 
         await unitOfWork.Repository<Opportunity>().AddAsync(opportunity);
@@ -151,13 +150,12 @@ public class OpportunityService(
         if (opportunity.CharityId != userId)
             return Result.Failure<OpportunityResponse>(OpportunityErrors.UnauthorizedAction);
 
-        if (request.MaxVolunteers <= 0)
-            return Result.Failure<OpportunityResponse>(OpportunityErrors.InvalidMaxVolunteers);
+        var updated = opportunity.Update(new OpportunityChanges(request.Title, request.Description,
+            request.Location, request.StartDate, request.EndDate, request.Requirements, request.Category,
+            request.MaxVolunteers, request.TotalHours));
 
-        if (request.TotalHours <= 0)
-            return Result.Failure<OpportunityResponse>(OpportunityErrors.InvalidTotalHours);
-
-        mapper.Map(request, opportunity);
+        if (updated.IsFailure)
+            return Result.Failure<OpportunityResponse>(updated.Error);
 
         if (request.OpportunityPicture != null)
         {
@@ -166,11 +164,8 @@ public class OpportunityService(
             if (replaced.IsFailure)
                 return Result.Failure<OpportunityResponse>(replaced.Error);
 
-            opportunity.PictureUrl = replaced.Value;
+            opportunity.ChangePicture(replaced.Value);
         }
-
-        opportunity.CharityId = charity.Id;
-        opportunity.Charity = charity;
 
         unitOfWork.Repository<Opportunity>().Update(opportunity);
         await unitOfWork.CompleteAsync();

@@ -62,47 +62,41 @@ public static class DatabaseSeeder
                 CreatedAt = now.AddDays(-12)
             });
 
-        var educationOpportunity = new Opportunity
-        {
-            CharityId = charity.Id,
-            Title = "فصول محو الأمية للأطفال",
-            Description = "دعم دراسي لأطفال المرحلة الابتدائية في القرية، مرتين أسبوعياً.",
-            Location = "طنطا، الغربية",
-            StartDate = DateOnly.FromDateTime(now.AddDays(3)),
-            EndDate = DateOnly.FromDateTime(now.AddDays(10)),
-            Category = CategoryTypeEnum.Education,
-            MaxVolunteers = 20,
-            TotalHours = 20,
-            CreatedAt = now.AddDays(-6)
-        };
+        var educationOpportunity = Opportunity.Seed(charity, new OpportunityDetails(
+                "فصول محو الأمية للأطفال",
+                "دعم دراسي لأطفال المرحلة الابتدائية في القرية، مرتين أسبوعياً.",
+                "طنطا، الغربية",
+                DateOnly.FromDateTime(now.AddDays(3)),
+                DateOnly.FromDateTime(now.AddDays(10)),
+                null,
+                CategoryTypeEnum.Education,
+                20,
+                20),
+            now.AddDays(-6));
 
-        var environmentOpportunity = new Opportunity
-        {
-            CharityId = charity.Id,
-            Title = "حملة تنظيف كورنيش الإسكندرية",
-            Description = "حملة تنظيف على مدار يوم واحد بالتعاون مع أهالي المنطقة.",
-            Location = "الإسكندرية، الإسكندرية",
-            StartDate = DateOnly.FromDateTime(now.AddDays(-7)),
-            EndDate = DateOnly.FromDateTime(now.AddDays(-7)),
-            Category = CategoryTypeEnum.Environment,
-            MaxVolunteers = 50,
-            TotalHours = 8,
-            CreatedAt = now.AddDays(-20)
-        };
+        var environmentOpportunity = Opportunity.Seed(charity, new OpportunityDetails(
+                "حملة تنظيف كورنيش الإسكندرية",
+                "حملة تنظيف على مدار يوم واحد بالتعاون مع أهالي المنطقة.",
+                "الإسكندرية، الإسكندرية",
+                DateOnly.FromDateTime(now.AddDays(-7)),
+                DateOnly.FromDateTime(now.AddDays(-7)),
+                null,
+                CategoryTypeEnum.Environment,
+                50,
+                8),
+            now.AddDays(-20));
 
-        var healthOpportunity = new Opportunity
-        {
-            CharityId = pendingCharity.Id,
-            Title = "قافلة طبية في قرى المنوفية",
-            Description = "قافلة كشف مجاني وتوعية صحية لأهالي القرى.",
-            Location = "شبين الكوم، المنوفية",
-            StartDate = DateOnly.FromDateTime(now.AddDays(14)),
-            EndDate = DateOnly.FromDateTime(now.AddDays(15)),
-            Category = CategoryTypeEnum.Health,
-            MaxVolunteers = 15,
-            TotalHours = 16,
-            CreatedAt = now.AddDays(-1)
-        };
+        var healthOpportunity = Opportunity.Seed(pendingCharity, new OpportunityDetails(
+                "قافلة طبية في قرى المنوفية",
+                "قافلة كشف مجاني وتوعية صحية لأهالي القرى.",
+                "شبين الكوم، المنوفية",
+                DateOnly.FromDateTime(now.AddDays(14)),
+                DateOnly.FromDateTime(now.AddDays(15)),
+                null,
+                CategoryTypeEnum.Health,
+                15,
+                16),
+            now.AddDays(-1));
 
         await context.Opportunities.AddRangeAsync(educationOpportunity, environmentOpportunity, healthOpportunity);
 
