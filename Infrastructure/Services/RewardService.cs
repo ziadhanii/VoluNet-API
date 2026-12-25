@@ -101,7 +101,11 @@ public class RewardService(
 
     public async Task<Result> CreateRewardAsync(CreateRewardRequest request)
     {
-        var reward = mapper.Map<Reward>(request);
+        var created = Reward.Create(new RewardDetails(request.Name, request.Description, request.PointsRequired));
+        if (created.IsFailure)
+            return Result.Failure(created.Error);
+
+        var reward = created.Value!;
 
         if (request.RewardImage != null)
         {
@@ -109,10 +113,8 @@ public class RewardService(
             if (saved.IsFailure)
                 return Result.Failure(saved.Error);
 
-            reward.PictureUrl = saved.Value;
+            reward.ChangePicture(saved.Value);
         }
-
-        reward.CreatedAt = DateTime.UtcNow;
 
         await unitOfWork.Repository<Reward>().AddAsync(reward);
         await unitOfWork.CompleteAsync();
@@ -131,7 +133,11 @@ public class RewardService(
         if (existingReward is null)
             return Result.Failure(RewardErrors.NotFound);
 
-        var reward = mapper.Map<Reward>(request);
+        var updated = existingReward.Update(new RewardChanges(request.Name, request.Description,
+            request.PointsRequired));
+
+        if (updated.IsFailure)
+            return Result.Failure(updated.Error);
 
         if (request.RewardImage != null)
         {
@@ -140,17 +146,8 @@ public class RewardService(
             if (replaced.IsFailure)
                 return Result.Failure(replaced.Error);
 
-            reward.PictureUrl = replaced.Value;
+            existingReward.ChangePicture(replaced.Value);
         }
-        else
-        {
-            reward.PictureUrl = existingReward.PictureUrl;
-        }
-
-        existingReward.Name = reward.Name;
-        existingReward.Description = reward.Description;
-        existingReward.PointsRequired = reward.PointsRequired;
-        existingReward.PictureUrl = reward.PictureUrl;
 
         unitOfWork.Repository<Reward>().Update(existingReward);
         await unitOfWork.CompleteAsync();

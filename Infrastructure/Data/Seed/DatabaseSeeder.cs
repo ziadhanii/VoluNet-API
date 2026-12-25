@@ -143,13 +143,10 @@ public static class DatabaseSeeder
             CompletedAt = now.AddDays(-3)
         });
 
-        var reward = new Reward
-        {
-            Name = "تيشيرت تطوعي",
-            Description = "تيشيرت بشعار المنصة.",
-            PointsRequired = 100,
-            PictureUrl = "/images/seed/reward.png"
-        };
+        var reward = Reward.Seed(new RewardDetails(
+            "تيشيرت تطوعي",
+            "تيشيرت بشعار المنصة.",
+            100), "/images/seed/reward.png");
 
         await context.Rewards.AddAsync(reward);
 
