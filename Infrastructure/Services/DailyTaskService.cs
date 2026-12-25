@@ -64,7 +64,13 @@ public class DailyTaskService(
 
     public async Task<Result<DailyTaskResponse>> CreateDailyTaskAsync(CreateDailyTaskRequest request)
     {
-        var task = mapper.Map<DailyTask>(request);
+        var created = DailyTask.Create(new DailyTaskDetails(request.Title, request.Description, request.Hours,
+            request.Instructions, request.Benefits, request.Location));
+
+        if (created.IsFailure)
+            return Result.Failure<DailyTaskResponse>(created.Error);
+
+        var task = created.Value!;
 
         if (request.TaskPicture != null)
         {
@@ -72,7 +78,7 @@ public class DailyTaskService(
             if (saved.IsFailure)
                 return Result.Failure<DailyTaskResponse>(saved.Error);
 
-            task.PictureUrl = saved.Value;
+            task.ChangePicture(saved.Value);
         }
 
         await unitOfWork.Repository<DailyTask>().AddAsync(task);
@@ -87,7 +93,11 @@ public class DailyTaskService(
         if (task == null)
             return Result.Failure<DailyTaskResponse>(DailyTaskErrors.NotFound);
 
-        mapper.Map(request, task);
+        var updated = task.Update(new DailyTaskChanges(request.Title, request.Description, request.Hours,
+            request.Instructions, request.Benefits, request.Location));
+
+        if (updated.IsFailure)
+            return Result.Failure<DailyTaskResponse>(updated.Error);
 
         if (request.TaskPicture != null)
         {
@@ -95,7 +105,7 @@ public class DailyTaskService(
             if (replaced.IsFailure)
                 return Result.Failure<DailyTaskResponse>(replaced.Error);
 
-            task.PictureUrl = replaced.Value;
+            task.ChangePicture(replaced.Value);
         }
 
         unitOfWork.Repository<DailyTask>().Update(task);

@@ -6,12 +6,5 @@ public static class DailyTaskMappings
     {
         config.NewConfig<DailyTask, DailyTaskResponse>()
             .Ignore(destination => destination.IsCompletedByCurrentUser);
-
-        config.NewConfig<CreateDailyTaskRequest, DailyTask>()
-            .Ignore(destination => destination.PictureUrl!);
-
-        config.NewConfig<UpdateDailyTaskRequest, DailyTask>()
-            .IgnoreNullValues(true)
-            .Ignore(destination => destination.PictureUrl!);
     }
 }

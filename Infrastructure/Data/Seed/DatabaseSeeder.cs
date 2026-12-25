@@ -124,14 +124,13 @@ public static class DatabaseSeeder
             UploadedAt = now.AddDays(-7)
         });
 
-        var dailyTask = new DailyTask
-        {
-            Title = "تجهيز وتوزيع كراتين رمضان",
-            Description = "مساعدة في تجهيز وتوزيع كراتين المواد الغذائية على الأسر الأولى بالرعاية.",
-            Hours = 4,
-            Location = "طنطا، الغربية",
-            Instructions = "الحضور الساعة 9 صباحاً."
-        };
+        var dailyTask = DailyTask.Seed(new DailyTaskDetails(
+            "تجهيز وتوزيع كراتين رمضان",
+            "مساعدة في تجهيز وتوزيع كراتين المواد الغذائية على الأسر الأولى بالرعاية.",
+            4,
+            "الحضور الساعة 9 صباحاً.",
+            null,
+            "طنطا، الغربية"));
 
         await context.DailyTasks.AddAsync(dailyTask);
 
