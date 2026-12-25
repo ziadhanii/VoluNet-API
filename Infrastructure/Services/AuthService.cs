@@ -61,14 +61,10 @@ public class AuthService(
 
         await accountManager.AddToRoleAsync(user, Roles.Charity);
 
-        await unitOfWork.Repository<Charity>().AddAsync(new Charity
-        {
-            Id = user.Id,
-            FacebookLink = model.FacebookLink,
-            InstagramLink = model.InstagramLink,
-            WebsiteUrl = model.WebsiteUrl,
-            RegistrationNumber = model.RegistrationNumber
-        });
+        var charity = Charity.Register(user.Id, new CharityProfileDetails(model.WebsiteUrl, model.FacebookLink,
+            model.InstagramLink, model.RegistrationNumber));
+
+        await unitOfWork.Repository<Charity>().AddAsync(charity);
         user.Raise(new CharityRegisteredEvent(user.Id, user.FullName));
 
         await unitOfWork.CompleteAsync();

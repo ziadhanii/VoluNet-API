@@ -95,7 +95,9 @@ public class ProfileService(
         if (charity == null)
             return Result.Failure<CharityProfileResponse>(CharityErrors.NotFound);
 
-        mapper.Map(request, charity);
+        charity.UpdateProfile(new CharityProfileDetails(request.WebsiteUrl, request.FacebookLink,
+            request.InstagramLink, request.RegistrationNumber));
+
         user.UpdateProfile(new UserProfileDetails(request.FullName, request.UserName, request.Email,
             request.PhoneNumber, request.Address, request.Description));
 

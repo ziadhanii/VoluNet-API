@@ -12,9 +12,6 @@ public static class CharityMappings
             .Map(destination => destination.Address, source => source.User.Address)
             .Map(destination => destination.Description, source => source.User.Description);
 
-        config.NewConfig<UpdateCharityProfileRequest, Charity>()
-            .IgnoreNullValues(true);
-
         config.NewConfig<Charity, CharityResponse>()
             .Map(destination => destination.Id, source => source.Id)
             .Map(destination => destination.FullName, source => source.User.FullName)
